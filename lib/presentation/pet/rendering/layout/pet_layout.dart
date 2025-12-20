@@ -66,12 +66,12 @@ class PetLayout {
       ),
 
       PetAnchor.leftEarBase: Offset(
-        headRect.left + headRect.width * 0.25,
-        headRect.top + headRect.height * 0.10,
+        headRect.left + headRect.width * 0.32,
+        headRect.top + headRect.height * 0.18,
       ),
       PetAnchor.rightEarBase: Offset(
-        headRect.right - headRect.width * 0.25,
-        headRect.top + headRect.height * 0.10,
+        headRect.right - headRect.width * 0.32,
+        headRect.top + headRect.height * 0.18,
       ),
     });
 

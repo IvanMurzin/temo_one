@@ -13,6 +13,7 @@ class BodyLayer {
 
   BodyLayer(this._paths);
 
+  // Только база. Весь объем — в FxLayer одним проходом.
   void paint({
     required Canvas canvas,
     required PetLayoutData layout,
@@ -21,30 +22,6 @@ class BodyLayer {
     required BodyShape bodyShape,
   }) {
     final bodyPath = _paths.bodyPath(bodyShape, layout.bodyRect);
-
-    final basePaint = Paint()..color = paints.base;
-    canvas.drawPath(bodyPath, basePaint);
-
-    final bellyPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          paints.belly.withValues(alpha: 0.10 + 0.18 * paints.highlightStrength),
-          Colors.transparent,
-        ],
-      ).createShader(layout.bodyRect);
-    canvas.drawPath(bodyPath, bellyPaint);
-
-    final shadePaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          Colors.transparent,
-          Colors.black.withValues(alpha: 0.10 + 0.16 * paints.shadowStrength),
-        ],
-      ).createShader(layout.bodyRect);
-    canvas.drawPath(bodyPath, shadePaint);
+    canvas.drawPath(bodyPath, Paint()..color = paints.base);
   }
 }

@@ -25,7 +25,7 @@ class Shading {
         colors: [
           Colors.transparent,
           Colors.black.withValues(
-            alpha: (0.06 + 0.14 * paints.shadowStrength * s).clamp(0.06, 0.22),
+            alpha: (0.04 + 0.10 * paints.shadowStrength * s).clamp(0.04, 0.14),
           ),
         ],
       ).createShader(bounds);
@@ -38,7 +38,7 @@ class Shading {
         colors: [
           Colors.transparent,
           Colors.black.withValues(
-            alpha: (0.05 + 0.10 * paints.shadowStrength * s).clamp(0.05, 0.16),
+            alpha: (0.04 + 0.08 * paints.shadowStrength * s).clamp(0.04, 0.12),
           ),
         ],
         stops: const [0.55, 1.0],
@@ -51,7 +51,7 @@ class Shading {
         radius: 0.85,
         colors: [
           Colors.white.withValues(
-            alpha: (0.05 + 0.18 * paints.highlightStrength * s).clamp(0.05, 0.22),
+            alpha: (0.04 + 0.14 * paints.highlightStrength * s).clamp(0.04, 0.18),
           ),
           Colors.transparent,
         ],

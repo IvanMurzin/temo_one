@@ -55,12 +55,16 @@ import 'package:temo_one/presentation/pet/rendering/face/muzzle_painter.dart'
     as _i80;
 import 'package:temo_one/presentation/pet/rendering/face/nose_painter.dart'
     as _i786;
+import 'package:temo_one/presentation/pet/rendering/geometry/head_geometry.dart'
+    as _i866;
 import 'package:temo_one/presentation/pet/rendering/geometry/path_builders.dart'
     as _i476;
 import 'package:temo_one/presentation/pet/rendering/layers/accessories_layer.dart'
     as _i78;
 import 'package:temo_one/presentation/pet/rendering/layers/body_layer.dart'
     as _i873;
+import 'package:temo_one/presentation/pet/rendering/layers/ear_inner_layer.dart'
+    as _i912;
 import 'package:temo_one/presentation/pet/rendering/layers/face_layer.dart'
     as _i1068;
 import 'package:temo_one/presentation/pet/rendering/layers/fx_layer.dart'
@@ -138,23 +142,30 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i470.PetPaintFactory>(() => _i470.PetPaintFactory());
     gh.lazySingleton<_i802.Shading>(() => const _i802.Shading());
     gh.lazySingleton<_i659.PetDnaGenerator>(() => _i610.PetDnaGeneratorImpl());
+    gh.lazySingleton<_i866.HeadGeometry>(
+      () => _i866.HeadGeometry(gh<_i476.PathBuilders>()),
+    );
+    gh.lazySingleton<_i912.EarInnerLayer>(
+      () => _i912.EarInnerLayer(gh<_i866.HeadGeometry>()),
+    );
+    gh.lazySingleton<_i370.HeadLayer>(
+      () => _i370.HeadLayer(gh<_i866.HeadGeometry>()),
+    );
     gh.lazySingleton<_i578.PetSeedGenerator>(
       () => _i252.PetSeedGeneratorImpl(),
     );
-    gh.lazySingleton<_i859.FxLayer>(
-      () => _i859.FxLayer(gh<_i476.PathBuilders>(), gh<_i802.Shading>()),
-    );
     gh.lazySingleton<_i873.BodyLayer>(
       () => _i873.BodyLayer(gh<_i476.PathBuilders>()),
-    );
-    gh.lazySingleton<_i370.HeadLayer>(
-      () => _i370.HeadLayer(gh<_i476.PathBuilders>()),
     );
     gh.lazySingleton<_i367.LimbsLayer>(
       () => _i367.LimbsLayer(gh<_i476.PathBuilders>()),
     );
     gh.lazySingleton<_i586.OutlineLayer>(
-      () => _i586.OutlineLayer(gh<_i476.PathBuilders>(), gh<_i202.Outline>()),
+      () => _i586.OutlineLayer(
+        gh<_i476.PathBuilders>(),
+        gh<_i866.HeadGeometry>(),
+        gh<_i202.Outline>(),
+      ),
     );
     gh.lazySingleton<_i72.TailLayer>(
       () => _i72.TailLayer(gh<_i476.PathBuilders>(), gh<_i202.Outline>()),
@@ -208,6 +219,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i690.ScarfAccessory>(),
       ),
     );
+    gh.lazySingleton<_i859.FxLayer>(
+      () => _i859.FxLayer(
+        gh<_i476.PathBuilders>(),
+        gh<_i802.Shading>(),
+        gh<_i866.HeadGeometry>(),
+      ),
+    );
     gh.lazySingleton<_i78.AccessoriesLayer>(
       () => _i78.AccessoriesLayer(gh<_i787.AccessoryRegistry>()),
     );
@@ -223,7 +241,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i367.LimbsLayer>(),
         gh<_i1068.FaceLayer>(),
         gh<_i859.FxLayer>(),
-        gh<_i586.OutlineLayer>(),
+        gh<_i912.EarInnerLayer>(),
         gh<_i78.AccessoriesLayer>(),
         gh<_i491.StateOverlaysLayer>(),
       ),
