@@ -99,3 +99,111 @@
 - Performance: ✅ Optimized
 - Single Source of Truth: ✅ Complete (regenerate through GameRepository)
 - Thresholds: ✅ Complete (all thresholds from GameConfig, no hardcoded values)
+
+## Task: Status HUD
+- Created PetStatusHud widget showing 5 stats: satiety, cleanliness, alertness, mood, energy
+- Uses BlocSelector to minimize rebuilds (only rebuilds when pet.states or configSnapshot changes)
+- Warning highlighting via PetConditionService (isHungry, isDirty, isSleepy)
+- Stable layout with LinearProgressIndicator and numeric values
+- Positioned at top of screen (under app bar) to avoid covering pet state badges
+- Files: pet_status_hud.dart (new), pet_page.dart
+
+## Task: ProgressionReport (runtime diagnostics)
+- Created ProgressionReport model (presentation layer, in-memory only, not persisted)
+- Added lastProgressionReport to GameCubitState.ready() as optional field
+- GameCubit generates report on load() and applyTimeProgression() before applying service
+- Report captures: lastSeenUtcBefore, nowUtc, rawDelta, appliedDelta, wasClamped, timeAnomalyDetected, maxDeltaHours
+- Report generation mirrors TimeProgressionService logic (deterministic, consistent)
+- Files: progression_report.dart (new), game_state.dart, game_cubit.dart, pet_page.dart (updated ready callback)
+
+## Task: Progression Debug Overlay
+- Created ProgressionDebugOverlay widget (debug-only, kDebugMode gated)
+- Collapsible card in bottom-right corner (doesn't cover pet badges)
+- Displays ProgressionReport details (lastSeenUtcBefore, nowUtc, rawDelta, appliedDelta, maxDeltaHours, wasClamped, timeAnomalyDetected)
+- Shows thresholds from GameConfig.thresholds (isHungry, isDirty, isSleepy + render starts)
+- Shows raw pet states (hunger, dirtiness, sleepiness)
+- Shows resolved booleans via PetConditionService (isHungry, isDirty, isSleepy)
+- Uses BlocSelector to minimize rebuilds (only listens to ProgressionReport + PetStates + GameConfig.thresholds)
+- Files: progression_debug_overlay.dart (new), pet_page.dart
+
+## Task: App Resume Time Progression
+- Added WidgetsBindingObserver to _PetViewState to detect app lifecycle changes
+- Implemented didChangeAppLifecycleState handler for AppLifecycleState.resumed
+- Added onAppResumed() method to GameCubit that applies time progression (reuses applyTimeProgression logic)
+- Added debouncing: ignores resume events if last apply was < 1 second ago (prevents double-applies on quick transitions)
+- ProgressionReport is automatically updated on resume via existing applyTimeProgression flow
+- Files: game_cubit.dart, pet_page.dart
+
+## Task: Optimize Rebuild Scope for HUD and Debug Overlay
+- Status HUD: Now selects only PetStates + ThresholdsConfig (not full GameConfig)
+- Status HUD: Removed PetConditionService dependency, computes warnings directly from thresholds (hunger >= isHungry)
+- Debug Overlay: Now selects only ProgressionReport + primitive ints (hunger, dirtiness, sleepiness) + ThresholdsConfig
+- Debug Overlay: Creates minimal PetStates/GameConfig locally for PetConditionService (only when expanded)
+- Both widgets avoid selecting full GameState/GameConfig, preventing rebuilds on lastSeenUtc updates
+- PetCanvas subtree is isolated and won't rebuild due to HUD/overlay changes
+- Files: pet_status_hud.dart, progression_debug_overlay.dart
+
+## Task: Prevent Double Progression on Cold Start
+- Added _hasLoadedOnce flag to GameCubit to track when initial load() completes
+- Flag is set to true only after load() successfully emits ready state (both paths: existing save and new save)
+- onAppResumed() now checks _hasLoadedOnce flag first and returns early if false (prevents double-apply during cold start)
+- Existing 1s debounce in _handleAppResumed() still applies for subsequent resume events after load completes
+- Guard rule: onAppResumed() ignores resume events until _hasLoadedOnce == true (ensures exactly one apply on startup)
+- Files: game_cubit.dart
+
+## Task: Reduce Status HUD to 3 Core Care Metrics
+- Removed Mood and Energy rows from PetStatusHud
+- HUD now shows only 3 core care metrics: Satiety, Cleanliness, Alertness
+- Warning highlighting unchanged: uses thresholds directly (hunger >= isHungry, etc.)
+- Layout remains stable and compact (same padding/spacing, no jumping)
+- Selectors still listen to minimal fields (PetStates + ThresholdsConfig)
+- Files: pet_status_hud.dart
+
+## Task: Fix HUD Not Updating After Time Progression
+- Added proper equality implementation to _HudData class (states.hashCode ^ thresholds.hashCode)
+- Added debug logging in GameCubit.applyTimeProgression() to trace state changes (BEFORE/AFTER hunger/dirtiness/sleepiness)
+- Added debug logging in PetStatusHud.build() to trace received states
+- Fixed issue: _HudData didn't implement equality, so BlocSelector might not detect changes properly
+- Verified that applyTimeProgression emits progressed GameState with updated pet.states
+- Files: game_cubit.dart, pet_status_hud.dart
+
+## Task: Fix TimeProgressionService to Actually Change States
+- Verified and clarified formula: hoursPassed = (delta.inSeconds / 3600.0).clamp(0.0, maxProgressHours)
+- Ensured directions: hunger/dirtiness/sleepiness INCREASE (badness stats), happiness/energy DECREASE (goodness stats)
+- Formula: deltaValue = ratePerHour * hoursPassed, newStat = (oldStat ± deltaValue).round().clamp(min, max)
+- Added explicit variable extraction for clarity (hungerDelta, dirtinessDelta, etc.)
+- For 20 minutes with hungerPerHour=5.0: hoursPassed=0.333, hungerDelta=1.667, newHunger=2 (from 0)
+- Code was already correct; clarified comments and structure for maintainability
+- Files: time_progression_service.dart
+
+## Task: Add Diagnostics for Time Progression Pipeline
+- Added comprehensive logger-based diagnostics in GameCubit.applyTimeProgression() and load()
+- Logs BEFORE: hunger/dirtiness/sleepiness, lastSeenUtc, nowUtc, rawDelta, rawHoursPassed, hoursPassedApplied, decay rates
+- Logs AFTER: updated states and lastSeenUtc
+- Logs EMIT: confirmation that progressed GameState is being emitted
+- Added decay rates display to ProgressionDebugOverlay (hungerPerHour, dirtinessPerHour, sleepinessPerHour)
+- Updated overlay selector to include DecayConfig (not just ThresholdsConfig)
+- Fixed overlay to use actual decay config (was using const DecayConfig() with defaults)
+- Files: game_cubit.dart, progression_debug_overlay.dart
+
+## Task: In-Session Periodic Stat Updates
+- Added tickInSession() method to GameCubit: applies progression, compares states, only commits if changed
+- Commit condition: only emit/persist when pet.states actually change (preserves fractional deltas)
+- Added Timer.periodic (60s) in PetPage for in-session updates
+- Timer starts on initState() and on AppLifecycleState.resumed
+- Timer stops on dispose(), AppLifecycleState.paused, and AppLifecycleState.inactive
+- Guard: only one timer exists (checks if active before creating new one)
+- Debug logging: logs commit only when states actually change (no spam)
+- Tick interval: 60 seconds
+- Files: game_cubit.dart, pet_page.dart
+
+## Task: Redesign PetStatusHud to Polished Game-Like Card
+- Redesigned HUD as single floating card with 3 mini-meters in horizontal row
+- Each meter: icon (restaurant/cleaning/sun), label (SAT/CLEAN/ALERT), animated progress bar, numeric value
+- Visual style: rounded corners (16px), subtle shadow, semi-transparent background using Theme/ColorScheme
+- Warning states: determined via PetConditionService (isHungry/isDirty/isSleepy) with minimal GameConfig
+- Warning styling: error color for progress/border/icon/text, thicker border (1.5px vs 1px)
+- Smooth animation: progress bar animates over 250ms with easeOutCubic curve
+- Layout: SafeArea + Center, fixed width meters (80px each), consistent spacing (12px between meters)
+- Performance: BlocSelector still selects only PetStates + ThresholdsConfig (minimal rebuild scope)
+- Files: pet_status_hud.dart

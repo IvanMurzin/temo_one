@@ -1,18 +1,22 @@
+import "dart:async";
+
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
 import "package:temo_one/core/di/injection.dart";
 import "package:temo_one/domain/pet/entity/pet_cosmetics.dart";
 import "package:temo_one/domain/pet/entity/pet_states.dart";
-import "package:temo_one/presentation/game/bloc/game_cubit.dart";
-import "package:temo_one/presentation/game/bloc/game_state.dart";
 import "package:temo_one/presentation/debug/pet_cosmetics_debug_panel.dart";
 import "package:temo_one/presentation/debug/pet_states_debug_panel.dart";
+import "package:temo_one/presentation/debug/progression_debug_overlay.dart";
+import "package:temo_one/presentation/game/bloc/game_cubit.dart";
+import "package:temo_one/presentation/game/bloc/game_state.dart";
 import "package:temo_one/presentation/pet/preview/pet_cosmetics_preview_cubit.dart";
 import "package:temo_one/presentation/pet/preview/pet_preview_cubit.dart";
 import "package:temo_one/presentation/pet/preview/pet_state_badges.dart";
 import "package:temo_one/presentation/pet/preview/pet_state_scene_overlay.dart";
 import "package:temo_one/presentation/pet/widget/pet_canvas.dart";
+import "package:temo_one/presentation/pet/widgets/pet_status_hud.dart";
 
 class PetPage extends StatelessWidget {
   const PetPage({super.key});
@@ -30,15 +34,71 @@ class _PetView extends StatefulWidget {
   State<_PetView> createState() => _PetViewState();
 }
 
-class _PetViewState extends State<_PetView> {
+class _PetViewState extends State<_PetView> with WidgetsBindingObserver {
   PetPreviewCubit? _previewCubit;
   PetCosmeticsPreviewCubit? _cosmeticsCubit;
+  DateTime? _lastResumeAppliedAt;
+  Timer? _sessionTickTimer;
+  bool _isAppResumed = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _startSessionTick();
+  }
 
   @override
   void dispose() {
+    _stopSessionTick();
+    WidgetsBinding.instance.removeObserver(this);
     _previewCubit?.close();
     _cosmeticsCubit?.close();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _isAppResumed = true;
+      _handleAppResumed();
+      _startSessionTick();
+    } else if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
+      _isAppResumed = false;
+      _stopSessionTick();
+    }
+  }
+
+  void _startSessionTick() {
+    if (!_isAppResumed) return;
+    if (_sessionTickTimer != null && _sessionTickTimer!.isActive) return;
+
+    _sessionTickTimer = Timer.periodic(const Duration(seconds: 60), (_) {
+      if (!mounted || !_isAppResumed) {
+        _stopSessionTick();
+        return;
+      }
+      context.read<GameCubit>().tickInSession();
+    });
+  }
+
+  void _stopSessionTick() {
+    _sessionTickTimer?.cancel();
+    _sessionTickTimer = null;
+  }
+
+  void _handleAppResumed() {
+    // Debounce: ignore if last apply was < 1 second ago
+    final now = DateTime.now();
+    if (_lastResumeAppliedAt != null) {
+      final timeSinceLastApply = now.difference(_lastResumeAppliedAt!);
+      if (timeSinceLastApply < const Duration(seconds: 1)) {
+        return;
+      }
+    }
+
+    _lastResumeAppliedAt = now;
+    context.read<GameCubit>().onAppResumed();
   }
 
   void _initializePreviewCubits(PetStates initialStates, EquippedCosmetics initialCosmetics) {
@@ -114,7 +174,7 @@ class _PetViewState extends State<_PetView> {
               padding: const EdgeInsets.all(16),
               child: Text(message, textAlign: TextAlign.center),
             ),
-            ready: (gameState) {
+            ready: (gameState, _) {
               final pet = gameState.pet;
               _initializePreviewCubits(pet.states, pet.cosmetics);
               return MultiBlocProvider(
@@ -160,6 +220,12 @@ class _PetViewState extends State<_PetView> {
                             enabled: true,
                           ),
                         ),
+
+                        // Status HUD (floating card, centered near top)
+                        const Positioned(top: 0, left: 0, right: 0, child: PetStatusHud()),
+
+                        // Debug overlay (bottom-right, debug only)
+                        if (kDebugMode) const ProgressionDebugOverlay(),
                       ],
                     );
                   },

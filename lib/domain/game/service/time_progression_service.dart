@@ -34,6 +34,8 @@ class TimeProgressionService {
       return state.copyWith(lastSeenUtc: nowUtc);
     }
 
+    // Compute elapsed hours as DOUBLE with fractional precision
+    // Example: 20 minutes = 1200 seconds / 3600.0 = 0.333... hours
     final rawHoursPassed = delta.inSeconds / 3600.0;
 
     // Rule 2: Clamp to maximum progression hours (anti-cheat protection)
@@ -50,33 +52,32 @@ class TimeProgressionService {
   }
 
   /// Applies decay/increase to pet states based on config rates and hours passed.
+  /// Uses fractional hours for precision (e.g., 20 minutes = 0.333 hours).
   PetStates _applyDecay(PetStates states, GameConfig config, double hoursPassed) {
     final decay = config.decay;
     final limits = config.limits;
 
-    // Hunger, dirtiness, sleepiness: increase (0 = good, 100 = bad)
-    final newHunger = (states.hunger + decay.hungerPerHour * hoursPassed).round().clamp(
-      limits.min,
-      limits.max,
-    );
-    final newDirtiness = (states.dirtiness + decay.dirtinessPerHour * hoursPassed).round().clamp(
-      limits.min,
-      limits.max,
-    );
-    final newSleepiness = (states.sleepiness + decay.sleepinessPerHour * hoursPassed).round().clamp(
+    // Hunger, dirtiness, sleepiness: INCREASE with time (0 = good, 100 = bad)
+    // Formula: newStat = (oldStat + ratePerHour * hoursPassed).round().clamp(min, max)
+    final hungerDelta = decay.hungerPerHour * hoursPassed;
+    final newHunger = (states.hunger + hungerDelta).round().clamp(limits.min, limits.max);
+
+    final dirtinessDelta = decay.dirtinessPerHour * hoursPassed;
+    final newDirtiness = (states.dirtiness + dirtinessDelta).round().clamp(limits.min, limits.max);
+
+    final sleepinessDelta = decay.sleepinessPerHour * hoursPassed;
+    final newSleepiness = (states.sleepiness + sleepinessDelta).round().clamp(
       limits.min,
       limits.max,
     );
 
-    // Happiness, energy: decrease (0 = bad, 100 = good)
-    final newHappiness = (states.happiness - decay.happinessPerHour * hoursPassed).round().clamp(
-      limits.min,
-      limits.max,
-    );
-    final newEnergy = (states.energy - decay.energyPerHour * hoursPassed).round().clamp(
-      limits.min,
-      limits.max,
-    );
+    // Happiness, energy: DECREASE with time (0 = bad, 100 = good)
+    // Formula: newStat = (oldStat - ratePerHour * hoursPassed).round().clamp(min, max)
+    final happinessDelta = decay.happinessPerHour * hoursPassed;
+    final newHappiness = (states.happiness - happinessDelta).round().clamp(limits.min, limits.max);
+
+    final energyDelta = decay.energyPerHour * hoursPassed;
+    final newEnergy = (states.energy - energyDelta).round().clamp(limits.min, limits.max);
 
     return states.copyWith(
       hunger: newHunger,

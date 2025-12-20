@@ -1,0 +1,261 @@
+import "package:flutter/foundation.dart";
+import "package:flutter/material.dart";
+import "package:flutter_bloc/flutter_bloc.dart";
+import "package:temo_one/domain/game/entity/game_config.dart";
+import "package:temo_one/domain/pet/entity/pet_states.dart";
+import "package:temo_one/domain/pet/service/pet_condition_service.dart";
+import "package:temo_one/presentation/game/bloc/game_cubit.dart";
+import "package:temo_one/presentation/game/bloc/game_state.dart";
+import "package:temo_one/presentation/game/model/progression_report.dart";
+
+/// Debug-only overlay showing ProgressionReport and threshold diagnostics.
+/// Only visible in debug builds (kDebugMode).
+class ProgressionDebugOverlay extends StatefulWidget {
+  const ProgressionDebugOverlay({super.key});
+
+  @override
+  State<ProgressionDebugOverlay> createState() => _ProgressionDebugOverlayState();
+}
+
+class _ProgressionDebugOverlayState extends State<ProgressionDebugOverlay> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!kDebugMode) return const SizedBox.shrink();
+
+    return BlocSelector<GameCubit, GameCubitState, _DebugData?>(
+      selector: (state) {
+        return state.maybeWhen(
+          ready: (gameState, report) {
+            final states = gameState.pet.states;
+            return _DebugData(
+              report: report,
+              hunger: states.hunger,
+              dirtiness: states.dirtiness,
+              sleepiness: states.sleepiness,
+              thresholds: gameState.configSnapshot.thresholds,
+              decay: gameState.configSnapshot.decay,
+            );
+          },
+          orElse: () => null,
+        );
+      },
+      builder: (context, data) {
+        if (data == null) return const SizedBox.shrink();
+
+        return Positioned(
+          bottom: 8,
+          right: 8,
+          child: Material(
+            elevation: 4,
+            borderRadius: BorderRadius.circular(8),
+            color: Colors.black.withValues(alpha: 0.85),
+            child: InkWell(
+              onTap: () => setState(() => _expanded = !_expanded),
+              borderRadius: BorderRadius.circular(8),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: _expanded ? 320 : 120,
+                padding: const EdgeInsets.all(8),
+                child: _expanded ? _ExpandedContent(data: data) : const _CollapsedContent(),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _DebugData {
+  final ProgressionReport? report;
+  final int hunger;
+  final int dirtiness;
+  final int sleepiness;
+  final ThresholdsConfig thresholds;
+  final DecayConfig decay;
+
+  _DebugData({
+    required this.report,
+    required this.hunger,
+    required this.dirtiness,
+    required this.sleepiness,
+    required this.thresholds,
+    required this.decay,
+  });
+}
+
+class _CollapsedContent extends StatelessWidget {
+  const _CollapsedContent();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.bug_report, color: Colors.orange, size: 16),
+        SizedBox(width: 4),
+        Text("Progression", style: TextStyle(color: Colors.white, fontSize: 11)),
+      ],
+    );
+  }
+}
+
+class _ExpandedContent extends StatelessWidget {
+  final _DebugData data;
+
+  const _ExpandedContent({required this.data});
+
+  String _formatDuration(Duration d) {
+    final hours = d.inHours;
+    final minutes = d.inMinutes % 60;
+    if (hours > 0) {
+      return "${hours}h ${minutes}m";
+    }
+    return "${minutes}m";
+  }
+
+  String _formatDateTime(DateTime dt) {
+    return "${dt.hour.toString().padLeft(2, "0")}:${dt.minute.toString().padLeft(2, "0")}:${dt.second.toString().padLeft(2, "0")}";
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final report = data.report;
+    final thresholds = data.thresholds;
+    final decay = data.decay;
+
+    // Create minimal PetStates for condition service (only need hunger/dirtiness/sleepiness)
+    final minimalStates = PetStates(
+      hunger: data.hunger,
+      dirtiness: data.dirtiness,
+      sleepiness: data.sleepiness,
+    );
+
+    // Create minimal GameConfig for condition service (only need thresholds and decay)
+    final minimalConfig = GameConfig(
+      decay: decay,
+      thresholds: thresholds,
+      limits: const LimitsConfig(),
+      rewards: const RewardsConfig(),
+      shop: const ShopConfig(),
+    );
+
+    final conditionService = PetConditionService();
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Row(
+          children: [
+            Icon(Icons.bug_report, color: Colors.orange, size: 16),
+            SizedBox(width: 4),
+            Text(
+              "Progression Debug",
+              style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        if (report != null) ...[
+          const Text(
+            "Report:",
+            style: TextStyle(color: Colors.orange, fontSize: 11, fontWeight: FontWeight.w600),
+          ),
+          _InfoRow("lastSeen", _formatDateTime(report.lastSeenUtcBefore)),
+          _InfoRow("nowUtc", _formatDateTime(report.nowUtc)),
+          _InfoRow("rawDelta", _formatDuration(report.rawDelta)),
+          _InfoRow("appliedDelta", _formatDuration(report.appliedDelta)),
+          _InfoRow("maxDeltaHours", "${report.maxDeltaHours.toStringAsFixed(1)}h"),
+          _InfoRow("wasClamped", report.wasClamped.toString(), isWarning: report.wasClamped),
+          _InfoRow(
+            "timeAnomaly",
+            report.timeAnomalyDetected.toString(),
+            isWarning: report.timeAnomalyDetected,
+          ),
+          const SizedBox(height: 4),
+        ] else
+          const Text("No report yet", style: TextStyle(color: Colors.grey, fontSize: 10)),
+        const Text(
+          "Decay Rates:",
+          style: TextStyle(color: Colors.purple, fontSize: 11, fontWeight: FontWeight.w600),
+        ),
+        _InfoRow("hungerPerHour", "${data.decay.hungerPerHour}"),
+        _InfoRow("dirtinessPerHour", "${data.decay.dirtinessPerHour}"),
+        _InfoRow("sleepinessPerHour", "${data.decay.sleepinessPerHour}"),
+        const SizedBox(height: 4),
+        const Text(
+          "Thresholds:",
+          style: TextStyle(color: Colors.cyan, fontSize: 11, fontWeight: FontWeight.w600),
+        ),
+        _InfoRow("isHungry", "${thresholds.isHungry}"),
+        _InfoRow("isDirty", "${thresholds.isDirty}"),
+        _InfoRow("isSleepy", "${thresholds.isSleepy}"),
+        _InfoRow("hungerRenderStart", "${thresholds.hungerRenderStart}"),
+        _InfoRow("dirtinessRenderStart", "${thresholds.dirtinessRenderStart}"),
+        _InfoRow("sleepinessRenderStart", "${thresholds.sleepinessRenderStart}"),
+        const SizedBox(height: 4),
+        const Text(
+          "States (raw):",
+          style: TextStyle(color: Colors.lightGreen, fontSize: 11, fontWeight: FontWeight.w600),
+        ),
+        _InfoRow("hunger", "${data.hunger}"),
+        _InfoRow("dirtiness", "${data.dirtiness}"),
+        _InfoRow("sleepiness", "${data.sleepiness}"),
+        const SizedBox(height: 4),
+        const Text(
+          "Resolved:",
+          style: TextStyle(color: Colors.yellow, fontSize: 11, fontWeight: FontWeight.w600),
+        ),
+        _InfoRow(
+          "isHungry",
+          conditionService.isHungry(minimalStates, minimalConfig).toString(),
+          isWarning: conditionService.isHungry(minimalStates, minimalConfig),
+        ),
+        _InfoRow(
+          "isDirty",
+          conditionService.isDirty(minimalStates, minimalConfig).toString(),
+          isWarning: conditionService.isDirty(minimalStates, minimalConfig),
+        ),
+        _InfoRow(
+          "isSleepy",
+          conditionService.isSleepy(minimalStates, minimalConfig).toString(),
+          isWarning: conditionService.isSleepy(minimalStates, minimalConfig),
+        ),
+      ],
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  final String label;
+  final String value;
+  final bool isWarning;
+
+  const _InfoRow(this.label, this.value, {this.isWarning = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 8, top: 2),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 100,
+            child: Text("$label:", style: const TextStyle(color: Colors.white70, fontSize: 10)),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              color: isWarning ? Colors.orange : Colors.white,
+              fontSize: 10,
+              fontWeight: isWarning ? FontWeight.w600 : FontWeight.normal,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
