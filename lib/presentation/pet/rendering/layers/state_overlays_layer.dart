@@ -27,7 +27,9 @@ class StateOverlaysLayer {
     required PetAnimParams anim,
   }) {
     _dirt.paint(canvas: canvas, layout: layout, paints: paints, dna: dna, states: states);
-    _hungry.paint(canvas: canvas, layout: layout, paints: paints, states: states, anim: anim);
-    _sleepy.paint(canvas: canvas, layout: layout, paints: paints, states: states, anim: anim);
+    // _hungry.paint отключен — используем PetStateBadges вместо этого
+    // _hungry.paint(canvas: canvas, layout: layout, paints: paints, states: states, anim: anim);
+    // _sleepy.paint отключен — используем PetStateBadges вместо этого
+    // _sleepy.paint(canvas: canvas, layout: layout, paints: paints, states: states, anim: anim);
   }
 }

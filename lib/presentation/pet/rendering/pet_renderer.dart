@@ -6,6 +6,7 @@ import "package:injectable/injectable.dart";
 
 import "layers/accessories_layer.dart";
 import "layers/body_layer.dart";
+import "layers/dirt_overlay_layer.dart";
 import "layers/ear_inner_layer.dart";
 import "layers/face_layer.dart";
 import "layers/fx_layer.dart";
@@ -33,6 +34,7 @@ class PetRenderer {
   final PawDetailsLayer _pawDetails;
   final FaceLayer _face;
   final FxLayer _fx;
+  final DirtOverlayLayer _dirt;
   final EarInnerLayer _earInner;
   final AccessoriesLayer _accessories;
   final StateOverlaysLayer _overlays;
@@ -49,6 +51,7 @@ class PetRenderer {
     this._pawDetails,
     this._face,
     this._fx,
+    this._dirt,
     this._earInner,
     this._accessories,
     this._overlays,
@@ -146,6 +149,14 @@ class PetRenderer {
     _face.paint(canvas: canvas, layout: layout, paints: paints, anim: input.anim, face: dna.face);
 
     _fx.paint(canvas: canvas, layout: layout, paints: paints, dna: dna);
+
+    _dirt.paint(
+      canvas: canvas,
+      layout: layout,
+      paints: paints,
+      dna: dna,
+      dirtiness: input.states.dirtiness,
+    );
 
     _earInner.paint(canvas: canvas, layout: layout, paints: paints, dna: dna);
 
