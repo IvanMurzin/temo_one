@@ -1,0 +1,26 @@
+# Build outputs
+build/
+.dart_tool/
+**/.dart_tool/
+
+# Generated files
+**/*.g.dart
+**/*.freezed.dart
+**/*.config.dart
+
+# iOS / Android build artifacts
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/App.framework/
+ios/Flutter/Flutter.framework/
+ios/Flutter/engine/
+ios/Flutter/ephemeral/
+
+android/.gradle/
+android/app/build/
+
+# IDE junk
+**/.idea/
+**/.vscode/
+**/*.iml
+.DS_Store

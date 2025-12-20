@@ -1,0 +1,74 @@
+You are working in a production-minded Flutter project: temo_one (virtual pet / tamagotchi).
+The goal is an MVP that does NOT break determinism, save compatibility, or architecture boundaries.
+Follow these rules strictly.
+
+====================================================================
+ARCHITECTURE (Clean boundaries)
+====================================================================
+- domain/ is pure: NO Flutter imports, NO plugins, NO IO, NO shared_preferences, NO secure_storage.
+- data/ depends on domain/ (DTOs, datasources, repository implementations, mappers).
+- presentation/ depends on domain/ (UI, Cubits/BLoCs, view models, render widgets).
+- core/ contains cross-cutting utilities (Result, Clock, seeded RNG, DI, storage wrappers).
+
+- Prefer feature-first when adding NEW code:
+  lib/
+    features/<feature_name>/{domain,data,presentation}
+  Existing code may still be under lib/domain, lib/data, lib/presentation.
+  Do NOT reorganize the whole repo unless explicitly instructed.
+
+====================================================================
+STATE & MUTATIONS (Single source of truth)
+====================================================================
+- UI must NOT mutate domain entities directly.
+- All mutations go through Cubit/UseCase and the action pipeline (GameAction -> reducer/service).
+- No logic in Widgets other than presentation concerns.
+
+====================================================================
+DETERMINISM (Hard requirement)
+====================================================================
+- Pet generation must remain deterministic for a given seed.
+- Never use Random() without a seed for domain logic.
+- All time-based logic must be testable and deterministic via Clock abstraction.
+- Use UTC for persisted timestamps and calculations.
+
+====================================================================
+SAVE COMPATIBILITY (Hard requirement)
+====================================================================
+- Persisted save must have schemaVersion.
+- Any change in save structure requires migration (SaveMigrator).
+- Never silently break old saves. If fallback is needed, it must be explicit and documented.
+
+====================================================================
+CODEGEN
+====================================================================
+- Do NOT hand-edit generated files: **/*.g.dart, **/*.freezed.dart, **/*.config.dart
+- If you change codegen-annotated models, ensure build_runner passes.
+
+====================================================================
+ERROR HANDLING
+====================================================================
+- Use a single error strategy across boundaries (Result<T> preferred).
+- Avoid throwing exceptions across layers; convert to Result at boundaries.
+
+====================================================================
+PERFORMANCE
+====================================================================
+- Avoid heavy work inside build().
+- Avoid unnecessary rebuilds of large widget trees.
+- PetCanvas / CustomPainter should use RepaintBoundary and repaint signals correctly.
+
+====================================================================
+SCOPE CONTROL (No AI sprawl)
+====================================================================
+- Keep diffs small and focused. Do not refactor unrelated code.
+- Touch ONLY the explicitly allowed files for the task (SCOPE).
+- Do not introduce new dependencies unless explicitly justified and approved.
+
+====================================================================
+DELIVERABLES
+====================================================================
+For every change, output:
+1) Short summary
+2) List of files changed
+3) How to verify (commands to run)
+4) Notes about determinism/save/schema impact (if any)
