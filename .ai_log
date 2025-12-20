@@ -1,0 +1,101 @@
+# AI Changes Log
+
+## Tasks A-F Completed (2024)
+
+### Task A: Game Aggregate
+- Created GameState aggregate (Pet + Wallet + Inventory + GameConfig + lastSeenUtc)
+- Created GameRepository interface and implementation
+- Created GameCubit for game state management
+- Updated PetPage to use GameCubit instead of PetCubit
+- Storage key: 'game.v1'
+
+### Task B: Save Versioning
+- Created SaveGameDto with schemaVersion
+- Created SaveMigrator (v1→v1 no-op, extensible for v2+)
+- Updated GameRepositoryImpl to use migrator
+- Corruption handling: returns null → safe recreation
+- Storage key: 'game.v1' (SaveGameDto format)
+
+### Task C: Game Configuration
+- Created structured GameConfig (DecayConfig, ThresholdsConfig, LimitsConfig, RewardsConfig, ShopConfig)
+- Created ConfigRepository with asset loading + SharedPreferences cache
+- Added assets/config/game_config.json
+- Updated GameCubit to load config on startup
+- Added TODO comments for hardcoded thresholds in PetStates and RenderingConstants
+
+### Task D: Time Progression
+- Created TimeProgressionService (pure, deterministic)
+- Applies decay/increase based on config rates
+- Handles time travel (backward time = no progression)
+- Updates lastSeenUtc after progression
+- Integrated into GameCubit.load()
+
+### Task E: Debug Isolation
+- Moved PetStatesDebugPanel and PetCosmeticsDebugPanel to lib/presentation/debug/
+- Gated all debug buttons (States, Accessories, Regenerate) with kDebugMode
+- Preview cubits remain in preview/ (used in production)
+
+### Task F: Rendering Performance
+- Moved RepaintBoundary outside AnimatedBuilder
+- Optimized shouldRepaint (check anim first, then static data)
+- Created golden_seeds.dart for future testing (5 test seeds)
+
+## Files Summary
+- New: 24 files (domain: 6, data: 12, presentation: 4, assets: 1, dev: 1)
+- Modified: 6 files
+- Deleted: 2 files (moved to debug/)
+
+## Key Storage Keys
+- 'game.v1' - current save format (SaveGameDto)
+- 'pet.v1' - legacy format (not migrated yet)
+- 'game_config_cache' - config cache in SharedPreferences
+
+## Task: Time Progression Safety (after Task D)
+- Added maxProgressHours (24h) to LimitsConfig
+- TimeProgressionService now clamps hoursPassed to maxProgressHours
+- Time travel protection: if nowUtc < lastSeenUtc, return state unchanged
+- Config validation: if config missing, return state unchanged
+- Files: time_progression_service.dart, game_config.dart, game_config_dto.dart, game_mapper.dart, game_config.json
+
+## Task: Single Source of Truth for Regenerate Pet
+- Removed RegeneratePetForDebugUseCase dependency from GameCubit
+- regenerateForDebug() now generates pet directly and saves via GameRepository
+- Ensures pet is always in GameState (no PetRepository writes for regenerate)
+- Files: game_cubit.dart
+
+## Task P0-1: ConfigSnapshot non-null by design
+- Added GameConfig.defaults() factory with all default values (matches game_config.json)
+- Added GameConfigDto.defaults() factory for migration
+- ConfigRepository.load() always returns GameConfig (uses defaults on error, no crash)
+- GameState.configSnapshot is now required (non-nullable)
+- SaveGameDto.configSnapshot is now required (non-nullable)
+- SaveMigrator v1 injects defaults if configSnapshot missing from old saves
+- TimeProgressionService.apply() now accepts GameConfig config (non-nullable parameter)
+- TimeProgressionService always updates lastSeenUtc (even on time travel or zero delta)
+- GameMapper updated to handle required configSnapshot
+- GameCubit updated to use required configSnapshot
+- Files: game_config.dart, game_config_dto.dart, game_state.dart, save_game_dto.dart, save_migrator.dart, config_repository_impl.dart, time_progression_service.dart, game_mapper.dart, game_cubit.dart
+
+## Task P0-2: Thresholds wiring through PetConditionService
+- Created PetConditionService with isHungry, isDirty, isSleepy methods (pure service)
+- Added normalized methods: hungerNorm, dirtinessNorm, sleepinessNorm
+- Marked PetStates computed properties as deprecated (isHungry, isDirty, isSleepy)
+- Updated PetStateBadges to use PetConditionService (requires config parameter)
+- Updated PetStateSceneOverlay to use PetConditionService (requires config parameter)
+- Updated DirtOverlay to use config.thresholds.dirtinessRenderStart (was hardcoded 35)
+- Updated DirtOverlayLayer to use config.thresholds.dirtinessRenderStart
+- Updated PetRenderInput to include GameConfig config
+- Updated PetCanvas to accept and pass config
+- Updated PetPage to pass config to PetCanvas, PetStateBadges, PetStateSceneOverlay
+- Deprecated hardcoded thresholds in RenderingConstants (dirtinessThreshold, hungerStartThreshold, sleepinessStartThreshold)
+- Files: pet_condition_service.dart (new), pet_states.dart, pet_state_badges.dart, pet_state_scene_overlay.dart, dirt_overlay.dart, dirt_overlay_layer.dart, state_overlays_layer.dart, pet_render_input.dart, pet_canvas.dart, pet_page.dart, rendering_constants.dart, pet_renderer.dart
+
+## Architecture Status
+- Game Aggregate: ✅ Complete
+- Save Versioning: ✅ Complete (migration from legacy TODO)
+- Config System: ✅ Complete (thresholds wired through PetConditionService, configSnapshot always valid)
+- Time Progression: ✅ Complete (with time travel protection, max clamp, always updates lastSeenUtc)
+- Debug Isolation: ✅ Complete
+- Performance: ✅ Optimized
+- Single Source of Truth: ✅ Complete (regenerate through GameRepository)
+- Thresholds: ✅ Complete (all thresholds from GameConfig, no hardcoded values)

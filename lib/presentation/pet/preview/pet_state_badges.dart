@@ -3,13 +3,21 @@ import "dart:ui";
 
 import "package:flutter/material.dart";
 
+import "package:temo_one/domain/game/entity/game_config.dart";
 import "package:temo_one/domain/pet/entity/pet_states.dart";
+import "package:temo_one/domain/pet/service/pet_condition_service.dart";
 
 class PetStateBadges extends StatefulWidget {
   final PetStates states;
+  final GameConfig config;
   final bool enabled;
 
-  const PetStateBadges({super.key, required this.states, required this.enabled});
+  const PetStateBadges({
+    super.key,
+    required this.states,
+    required this.config,
+    required this.enabled,
+  });
 
   @override
   State<PetStateBadges> createState() => _PetStateBadgesState();
@@ -30,18 +38,14 @@ class _PetStateBadgesState extends State<PetStateBadges> with SingleTickerProvid
     super.dispose();
   }
 
-  double _t(int v, {int start = 60}) {
-    final x = (v - start) / (100 - start);
-    return x.clamp(0.0, 1.0);
-  }
-
   @override
   Widget build(BuildContext context) {
     if (!widget.enabled) return const SizedBox.shrink();
 
-    final hungry = _t(widget.states.hunger, start: 55);
-    final dirty = _t(widget.states.dirtiness, start: 55);
-    final sleepy = _t(widget.states.sleepiness, start: 60);
+    final conditionService = PetConditionService();
+    final hungry = conditionService.hungerNorm(widget.states, widget.config);
+    final dirty = conditionService.dirtinessNorm(widget.states, widget.config);
+    final sleepy = conditionService.sleepinessNorm(widget.states, widget.config);
 
     return IgnorePointer(
       child: AnimatedBuilder(

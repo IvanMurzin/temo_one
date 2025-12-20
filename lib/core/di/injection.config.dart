@@ -17,13 +17,27 @@ import 'package:temo_one/core/di/modules/secure_storage_module.dart' as _i307;
 import 'package:temo_one/core/persistance/key_value_store.dart' as _i657;
 import 'package:temo_one/core/persistance/secure_key_value_store.dart' as _i499;
 import 'package:temo_one/core/time/clock.dart' as _i497;
+import 'package:temo_one/data/config/repository/config_repository_impl.dart'
+    as _i1036;
+import 'package:temo_one/data/game/datasource/game_local_datasource.dart'
+    as _i707;
+import 'package:temo_one/data/game/mapper/game_mapper.dart' as _i659;
+import 'package:temo_one/data/game/migration/save_migrator.dart' as _i480;
+import 'package:temo_one/data/game/repository/game_repository_impl.dart'
+    as _i583;
 import 'package:temo_one/data/pet/datasource/pet_local_datasource.dart' as _i87;
 import 'package:temo_one/data/pet/mapper/pet_mapper.dart' as _i982;
 import 'package:temo_one/data/pet/repository/pet_repository_impl.dart' as _i9;
 import 'package:temo_one/data/pet/service/pet_dna_generator_impl.dart' as _i610;
 import 'package:temo_one/data/pet/service/pet_seed_generator_impl.dart'
     as _i252;
+import 'package:temo_one/domain/config/repository/config_repository.dart'
+    as _i840;
+import 'package:temo_one/domain/game/repository/game_repository.dart' as _i780;
+import 'package:temo_one/domain/game/service/time_progression_service.dart'
+    as _i350;
 import 'package:temo_one/domain/pet/repository/pet_repository.dart' as _i667;
+import 'package:temo_one/domain/pet/service/pet_condition_service.dart' as _i10;
 import 'package:temo_one/domain/pet/service/pet_dna_generator.dart' as _i659;
 import 'package:temo_one/domain/pet/service/pet_seed_generator.dart' as _i578;
 import 'package:temo_one/domain/pet/usecase/apply_cosmetic_usecase.dart'
@@ -36,6 +50,7 @@ import 'package:temo_one/domain/pet/usecase/regenerate_pet_for_debug_usecase.dar
 import 'package:temo_one/domain/pet/usecase/save_pet_usecase.dart' as _i435;
 import 'package:temo_one/domain/pet/usecase/set_pet_states_usecase.dart'
     as _i769;
+import 'package:temo_one/presentation/game/bloc/game_cubit.dart' as _i1001;
 import 'package:temo_one/presentation/pet/bloc/pet_cubit.dart' as _i608;
 import 'package:temo_one/presentation/pet/rendering/accessories/accessory_registry.dart'
     as _i787;
@@ -122,10 +137,15 @@ extension GetItInjectableX on _i174.GetIt {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final coreModule = _$CoreModule();
     final secureStorageModule = _$SecureStorageModule();
+    gh.factory<_i350.TimeProgressionService>(
+      () => _i350.TimeProgressionService(),
+    );
+    gh.factory<_i10.PetConditionService>(() => _i10.PetConditionService());
     gh.lazySingleton<_i497.Clock>(() => coreModule.clock());
     gh.lazySingleton<_i558.FlutterSecureStorage>(
       () => secureStorageModule.secureStorage(),
     );
+    gh.lazySingleton<_i480.SaveMigrator>(() => _i480.SaveMigrator());
     gh.lazySingleton<_i982.PetMapper>(() => _i982.PetMapper());
     gh.lazySingleton<_i455.WristbandsAccessory>(
       () => _i455.WristbandsAccessory(),
@@ -153,6 +173,9 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i491.StateOverlaysLayer(gh<_i280.DirtOverlay>()),
     );
     gh.lazySingleton<_i659.PetDnaGenerator>(() => _i610.PetDnaGeneratorImpl());
+    gh.lazySingleton<_i659.GameMapper>(
+      () => _i659.GameMapper(gh<_i982.PetMapper>()),
+    );
     gh.lazySingleton<_i866.HeadGeometry>(
       () => _i866.HeadGeometry(gh<_i476.PathBuilders>()),
     );
@@ -161,6 +184,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i370.HeadLayer>(
       () => _i370.HeadLayer(gh<_i866.HeadGeometry>()),
+    );
+    gh.lazySingleton<_i840.ConfigRepository>(
+      () => _i1036.ConfigRepositoryImpl(),
     );
     gh.lazySingleton<_i578.PetSeedGenerator>(
       () => _i252.PetSeedGeneratorImpl(),
@@ -255,6 +281,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i491.StateOverlaysLayer>(),
       ),
     );
+    gh.lazySingleton<_i707.GameLocalDataSource>(
+      () => _i707.GameLocalDataSource(gh<_i657.KeyValueStore>()),
+    );
     gh.lazySingleton<_i87.PetLocalDataSource>(
       () => _i87.PetLocalDataSource(gh<_i657.KeyValueStore>()),
     );
@@ -262,6 +291,13 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i9.PetRepositoryImpl(
         gh<_i87.PetLocalDataSource>(),
         gh<_i982.PetMapper>(),
+      ),
+    );
+    gh.lazySingleton<_i780.GameRepository>(
+      () => _i583.GameRepositoryImpl(
+        gh<_i707.GameLocalDataSource>(),
+        gh<_i659.GameMapper>(),
+        gh<_i480.SaveMigrator>(),
       ),
     );
     gh.factory<_i682.ApplyCosmeticUseCase>(
@@ -287,6 +323,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i601.RegeneratePetForDebugUseCase>(
       () => _i601.RegeneratePetForDebugUseCase(
         gh<_i667.PetRepository>(),
+        gh<_i578.PetSeedGenerator>(),
+        gh<_i659.PetDnaGenerator>(),
+        gh<_i497.Clock>(),
+      ),
+    );
+    gh.factory<_i1001.GameCubit>(
+      () => _i1001.GameCubit(
+        gh<_i780.GameRepository>(),
+        gh<_i840.ConfigRepository>(),
+        gh<_i350.TimeProgressionService>(),
+        gh<_i151.EnsurePetExistsUseCase>(),
         gh<_i578.PetSeedGenerator>(),
         gh<_i659.PetDnaGenerator>(),
         gh<_i497.Clock>(),

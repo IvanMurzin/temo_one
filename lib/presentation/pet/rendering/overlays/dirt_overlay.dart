@@ -2,6 +2,7 @@ import "package:flutter/material.dart";
 import "package:injectable/injectable.dart";
 
 import "package:temo_one/core/random/seeded_rng.dart";
+import "package:temo_one/domain/game/entity/game_config.dart";
 import "package:temo_one/domain/pet/entity/pet_dna.dart";
 import "package:temo_one/domain/pet/entity/pet_states.dart";
 import "../layout/pet_layout.dart";
@@ -15,11 +16,13 @@ class DirtOverlay {
     required PetPaints paints,
     required PetDna dna,
     required PetStates states,
+    required GameConfig config,
   }) {
     final dirt = states.dirtiness.clamp(0, 100);
-    if (dirt < 35) return;
+    final threshold = config.thresholds.dirtinessRenderStart;
+    if (dirt < threshold) return;
 
-    final t = ((dirt - 35) / 65).clamp(0.0, 1.0);
+    final t = ((dirt - threshold) / (100 - threshold)).clamp(0.0, 1.0);
     final rng = SeededRng(dna.pattern.seedOffset ^ 0xD1A7);
 
     final dirtColor = Color.lerp(

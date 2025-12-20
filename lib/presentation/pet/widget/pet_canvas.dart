@@ -3,6 +3,7 @@ import "dart:math";
 
 import "package:flutter/material.dart";
 import "package:temo_one/core/di/injection.dart";
+import "package:temo_one/domain/game/entity/game_config.dart";
 import "package:temo_one/domain/pet/entity/pet.dart";
 import "package:temo_one/presentation/pet/rendering/anim/pet_anim_params.dart";
 import "package:temo_one/presentation/pet/rendering/model/pet_render_input.dart";
@@ -10,8 +11,9 @@ import "package:temo_one/presentation/pet/rendering/pet_renderer.dart";
 
 class PetCanvas extends StatefulWidget {
   final Pet pet;
+  final GameConfig config;
 
-  const PetCanvas({super.key, required this.pet});
+  const PetCanvas({super.key, required this.pet, required this.config});
 
   @override
   State<PetCanvas> createState() => _PetCanvasState();
@@ -69,31 +71,34 @@ class _PetCanvasState extends State<PetCanvas> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: Listenable.merge([_idle, _blink]),
-      builder: (_, __) {
-        final t = _idle.value;
-        final bob = sin(t * pi);
-        final breath = (sin(t * 2 * pi) + 1) * 0.5;
-        final blink = _blink.value;
+    // RepaintBoundary outside AnimatedBuilder to prevent widget rebuilds
+    // Only the painter delegate changes, not the widget tree
+    return RepaintBoundary(
+      child: SizedBox(
+        width: 280,
+        height: 280,
+        child: AnimatedBuilder(
+          animation: Listenable.merge([_idle, _blink]),
+          builder: (_, __) {
+            final t = _idle.value;
+            final bob = sin(t * pi);
+            final breath = (sin(t * 2 * pi) + 1) * 0.5;
+            final blink = _blink.value;
 
-        final input = PetRenderInput(
-          dna: widget.pet.dna,
-          states: widget.pet.states,
-          cosmetics: widget.pet.cosmetics,
-          anim: PetAnimParams(idleT: t, bob: bob, breath: breath, blink: blink),
-        );
+            final input = PetRenderInput(
+              dna: widget.pet.dna,
+              states: widget.pet.states,
+              cosmetics: widget.pet.cosmetics,
+              anim: PetAnimParams(idleT: t, bob: bob, breath: breath, blink: blink),
+              config: widget.config,
+            );
 
-        return RepaintBoundary(
-          child: SizedBox(
-            width: 280,
-            height: 280,
-            child: CustomPaint(
+            return CustomPaint(
               painter: _PetPainter(renderer: _renderer, input: input, seed: widget.pet.seed.value),
-            ),
-          ),
-        );
-      },
+            );
+          },
+        ),
+      ),
     );
   }
 }
@@ -112,10 +117,12 @@ class _PetPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _PetPainter oldDelegate) {
-    return oldDelegate.seed != seed ||
-        oldDelegate.input.anim != input.anim ||
-        oldDelegate.input.dna != input.dna ||
-        oldDelegate.input.states != input.states ||
-        oldDelegate.input.cosmetics != input.cosmetics;
+    // Optimize: check anim first (changes every frame), then static data
+    if (oldDelegate.input.anim != input.anim) return true;
+    if (oldDelegate.seed != seed) return true;
+    if (oldDelegate.input.dna != input.dna) return true;
+    if (oldDelegate.input.states != input.states) return true;
+    if (oldDelegate.input.cosmetics != input.cosmetics) return true;
+    return false;
   }
 }

@@ -4,14 +4,14 @@ import "package:flutter_bloc/flutter_bloc.dart";
 import "package:temo_one/core/di/injection.dart";
 import "package:temo_one/domain/pet/entity/pet_cosmetics.dart";
 import "package:temo_one/domain/pet/entity/pet_states.dart";
-import "package:temo_one/presentation/pet/bloc/pet_cubit.dart";
-import "package:temo_one/presentation/pet/bloc/pet_state.dart";
-import "package:temo_one/presentation/pet/preview/pet_cosmetics_debug_panel.dart";
+import "package:temo_one/presentation/game/bloc/game_cubit.dart";
+import "package:temo_one/presentation/game/bloc/game_state.dart";
+import "package:temo_one/presentation/debug/pet_cosmetics_debug_panel.dart";
+import "package:temo_one/presentation/debug/pet_states_debug_panel.dart";
 import "package:temo_one/presentation/pet/preview/pet_cosmetics_preview_cubit.dart";
 import "package:temo_one/presentation/pet/preview/pet_preview_cubit.dart";
 import "package:temo_one/presentation/pet/preview/pet_state_badges.dart";
 import "package:temo_one/presentation/pet/preview/pet_state_scene_overlay.dart";
-import "package:temo_one/presentation/pet/preview/pet_states_debug_panel.dart";
 import "package:temo_one/presentation/pet/widget/pet_canvas.dart";
 
 class PetPage extends StatelessWidget {
@@ -19,7 +19,7 @@ class PetPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(create: (_) => getIt<PetCubit>()..load(), child: const _PetView());
+    return BlocProvider(create: (_) => getIt<GameCubit>()..load(), child: const _PetView());
   }
 }
 
@@ -82,7 +82,7 @@ class _PetViewState extends State<_PetView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<PetCubit, PetState>(
+    return BlocBuilder<GameCubit, GameCubitState>(
       builder: (context, state) {
         return Scaffold(
           appBar: AppBar(
@@ -99,12 +99,12 @@ class _PetViewState extends State<_PetView> {
                   onPressed: _cosmeticsCubit != null ? () => _openCosmeticsPanel(context) : null,
                   icon: const Icon(Icons.checkroom),
                 ),
+                IconButton(
+                  tooltip: "Regenerate (debug)",
+                  onPressed: () => context.read<GameCubit>().regenerateForDebug(),
+                  icon: const Icon(Icons.casino),
+                ),
               ],
-              IconButton(
-                tooltip: "Regenerate (debug)",
-                onPressed: () => context.read<PetCubit>().regenerateForDebug(),
-                icon: const Icon(Icons.casino),
-              ),
             ],
           ),
           body: state.when(
@@ -114,7 +114,8 @@ class _PetViewState extends State<_PetView> {
               padding: const EdgeInsets.all(16),
               child: Text(message, textAlign: TextAlign.center),
             ),
-            ready: (pet) {
+            ready: (gameState) {
+              final pet = gameState.pet;
               _initializePreviewCubits(pet.states, pet.cosmetics);
               return MultiBlocProvider(
                 providers: [
@@ -139,19 +140,23 @@ class _PetViewState extends State<_PetView> {
                         Positioned.fill(
                           child: PetStateSceneOverlay(
                             states: preview.enabled ? preview.states : pet.states,
+                            config: gameState.configSnapshot,
                             enabled: true,
                           ),
                         ),
 
                         // Main canvas
                         Positioned.fill(
-                          child: Center(child: PetCanvas(pet: petForRender)),
+                          child: Center(
+                            child: PetCanvas(pet: petForRender, config: gameState.configSnapshot),
+                          ),
                         ),
 
                         // State badges/effects
                         Positioned.fill(
                           child: PetStateBadges(
                             states: preview.enabled ? preview.states : pet.states,
+                            config: gameState.configSnapshot,
                             enabled: true,
                           ),
                         ),

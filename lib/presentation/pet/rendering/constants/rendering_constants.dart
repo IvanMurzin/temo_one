@@ -50,9 +50,14 @@ class RenderingConstants {
   static const double frontPawLiftMultiplier = 0.010;
 
   // === State Thresholds ===
-  static const int dirtinessThreshold = 35;
-  static const int hungerStartThreshold = 55;
-  static const int sleepinessStartThreshold = 60;
+  // @deprecated Use GameConfig.thresholds instead (passed via PetRenderInput.config).
+  // These constants are kept for backward compatibility but should not be used for new code.
+  @Deprecated("Use GameConfig.thresholds.dirtinessRenderStart instead")
+  static const int dirtinessThreshold = 35; // config.thresholds.dirtinessRenderStart
+  @Deprecated("Use GameConfig.thresholds.hungerRenderStart instead")
+  static const int hungerStartThreshold = 55; // config.thresholds.hungerRenderStart
+  @Deprecated("Use GameConfig.thresholds.sleepinessRenderStart instead")
+  static const int sleepinessStartThreshold = 60; // config.thresholds.sleepinessRenderStart
 
   // === Seed Offsets (for deterministic randomness) ===
   static const int seedOffsetDirt = 0xD17D17;

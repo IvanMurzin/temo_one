@@ -4,6 +4,7 @@ import "package:flutter/material.dart";
 import "package:injectable/injectable.dart";
 import "dart:ui" show lerpDouble;
 
+import "package:temo_one/domain/game/entity/game_config.dart";
 import "package:temo_one/domain/pet/entity/pet_dna.dart";
 import "../constants/rendering_constants.dart";
 import "../geometry/head_geometry.dart";
@@ -24,12 +25,12 @@ class DirtOverlayLayer {
     required PetPaints paints,
     required PetDna dna,
     required int dirtiness, // 0..100
+    required GameConfig config,
   }) {
-    if (dirtiness < RenderingConstants.dirtinessThreshold) return;
+    final threshold = config.thresholds.dirtinessRenderStart;
+    if (dirtiness < threshold) return;
 
-    final k =
-        ((dirtiness - RenderingConstants.dirtinessThreshold) / RenderingConstants.dirtinessRange)
-            .clamp(0.0, 1.0);
+    final k = ((dirtiness - threshold) / RenderingConstants.dirtinessRange).clamp(0.0, 1.0);
     final bodyPath = _paths.bodyPath(dna.morphology.bodyShape, layout.bodyRect);
     final head = _headGeo.build(
       layout: layout,

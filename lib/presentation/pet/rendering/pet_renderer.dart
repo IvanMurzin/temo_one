@@ -165,6 +165,7 @@ class PetRenderer {
       paints: paints,
       dna: dna,
       dirtiness: input.states.dirtiness,
+      config: input.config,
     );
 
     _earInner.paint(canvas: canvas, layout: layout, paints: paints, dna: dna);
@@ -185,6 +186,7 @@ class PetRenderer {
       dna: dna,
       states: input.states,
       anim: input.anim,
+      config: input.config,
     );
 
     canvas.restore();

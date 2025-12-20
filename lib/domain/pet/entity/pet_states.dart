@@ -21,7 +21,18 @@ abstract class PetStates with _$PetStates {
     @Default(false) bool isSick,
   }) = _PetStates;
 
+  /// @deprecated Use PetConditionService.isHungry(states, config) instead.
+  /// This getter uses hardcoded threshold and will be removed.
+  @Deprecated("Use PetConditionService.isHungry(states, config) instead")
   bool get isHungry => hunger >= 60;
+
+  /// @deprecated Use PetConditionService.isDirty(states, config) instead.
+  /// This getter uses hardcoded threshold and will be removed.
+  @Deprecated("Use PetConditionService.isDirty(states, config) instead")
   bool get isDirty => dirtiness >= 60;
+
+  /// @deprecated Use PetConditionService.isSleepy(states, config) instead.
+  /// This getter uses hardcoded threshold and will be removed.
+  @Deprecated("Use PetConditionService.isSleepy(states, config) instead")
   bool get isSleepy => sleepiness >= 60;
 }

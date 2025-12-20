@@ -2,25 +2,23 @@ import "dart:math" as math;
 
 import "package:flutter/material.dart";
 
+import "package:temo_one/domain/game/entity/game_config.dart";
 import "package:temo_one/domain/pet/entity/pet_states.dart";
+import "package:temo_one/domain/pet/service/pet_condition_service.dart";
 
 class PetStateSceneOverlay extends StatelessWidget {
   final PetStates states;
+  final GameConfig config;
   final bool enabled;
   final Duration duration;
 
   const PetStateSceneOverlay({
     super.key,
     required this.states,
+    required this.config,
     required this.enabled,
     this.duration = const Duration(milliseconds: 280),
   });
-
-  double _t(int v, {int start = 55}) {
-    // 0..1 after threshold
-    final x = (v - start) / (100 - start);
-    return x.clamp(0.0, 1.0);
-  }
 
   Color _mix3(Color a, double wa, Color b, double wb, Color c, double wc) {
     final s = wa + wb + wc;
@@ -41,10 +39,11 @@ class PetStateSceneOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!enabled) return const SizedBox.shrink();
 
-    // Targets
-    final ht = _t(states.hunger);
-    final dt = _t(states.dirtiness);
-    final st = _t(states.sleepiness);
+    final conditionService = PetConditionService();
+    // Normalized values (0..1) after thresholds
+    final ht = conditionService.hungerNorm(states, config);
+    final dt = conditionService.dirtinessNorm(states, config);
+    final st = conditionService.sleepinessNorm(states, config);
 
     // Animate each channel (works great even with sliders)
     return IgnorePointer(

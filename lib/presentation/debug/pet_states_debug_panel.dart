@@ -1,7 +1,7 @@
 import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
 
-import "pet_preview_cubit.dart";
+import "package:temo_one/presentation/pet/preview/pet_preview_cubit.dart";
 
 class PetStatesDebugPanel extends StatelessWidget {
   const PetStatesDebugPanel({super.key});
