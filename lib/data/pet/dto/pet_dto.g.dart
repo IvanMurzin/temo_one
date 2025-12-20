@@ -75,8 +75,8 @@ _EquippedCosmeticsDto _$EquippedCosmeticsDtoFromJson(
 ) => _EquippedCosmeticsDto(
   head: json['head'] as String?,
   face: json['face'] as String?,
-  neck: json['neck'] as String?,
   back: json['back'] as String?,
+  paws: json['paws'] as String?,
   hand: json['hand'] as String?,
 );
 
@@ -85,8 +85,8 @@ Map<String, dynamic> _$EquippedCosmeticsDtoToJson(
 ) => <String, dynamic>{
   'head': instance.head,
   'face': instance.face,
-  'neck': instance.neck,
   'back': instance.back,
+  'paws': instance.paws,
   'hand': instance.hand,
 };
 

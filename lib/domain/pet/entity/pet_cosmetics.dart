@@ -2,7 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'pet_cosmetics.freezed.dart';
 
-enum CosmeticSlot { head, face, neck, back, hand }
+enum CosmeticSlot { head, face, back, paws, hand }
 
 @freezed
 abstract class CosmeticItemId with _$CosmeticItemId {
@@ -18,8 +18,8 @@ abstract class EquippedCosmetics with _$EquippedCosmetics {
   const factory EquippedCosmetics({
     CosmeticItemId? head,
     CosmeticItemId? face,
-    CosmeticItemId? neck,
     CosmeticItemId? back,
+    CosmeticItemId? paws,
     CosmeticItemId? hand,
   }) = _EquippedCosmetics;
 }

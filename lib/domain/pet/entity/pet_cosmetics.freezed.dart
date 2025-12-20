@@ -271,7 +271,7 @@ as String,
 /// @nodoc
 mixin _$EquippedCosmetics {
 
- CosmeticItemId? get head; CosmeticItemId? get face; CosmeticItemId? get neck; CosmeticItemId? get back; CosmeticItemId? get hand;
+ CosmeticItemId? get head; CosmeticItemId? get face; CosmeticItemId? get back; CosmeticItemId? get paws; CosmeticItemId? get hand;
 /// Create a copy of EquippedCosmetics
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -282,16 +282,16 @@ $EquippedCosmeticsCopyWith<EquippedCosmetics> get copyWith => _$EquippedCosmetic
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EquippedCosmetics&&(identical(other.head, head) || other.head == head)&&(identical(other.face, face) || other.face == face)&&(identical(other.neck, neck) || other.neck == neck)&&(identical(other.back, back) || other.back == back)&&(identical(other.hand, hand) || other.hand == hand));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EquippedCosmetics&&(identical(other.head, head) || other.head == head)&&(identical(other.face, face) || other.face == face)&&(identical(other.back, back) || other.back == back)&&(identical(other.paws, paws) || other.paws == paws)&&(identical(other.hand, hand) || other.hand == hand));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,head,face,neck,back,hand);
+int get hashCode => Object.hash(runtimeType,head,face,back,paws,hand);
 
 @override
 String toString() {
-  return 'EquippedCosmetics(head: $head, face: $face, neck: $neck, back: $back, hand: $hand)';
+  return 'EquippedCosmetics(head: $head, face: $face, back: $back, paws: $paws, hand: $hand)';
 }
 
 
@@ -302,11 +302,11 @@ abstract mixin class $EquippedCosmeticsCopyWith<$Res>  {
   factory $EquippedCosmeticsCopyWith(EquippedCosmetics value, $Res Function(EquippedCosmetics) _then) = _$EquippedCosmeticsCopyWithImpl;
 @useResult
 $Res call({
- CosmeticItemId? head, CosmeticItemId? face, CosmeticItemId? neck, CosmeticItemId? back, CosmeticItemId? hand
+ CosmeticItemId? head, CosmeticItemId? face, CosmeticItemId? back, CosmeticItemId? paws, CosmeticItemId? hand
 });
 
 
-$CosmeticItemIdCopyWith<$Res>? get head;$CosmeticItemIdCopyWith<$Res>? get face;$CosmeticItemIdCopyWith<$Res>? get neck;$CosmeticItemIdCopyWith<$Res>? get back;$CosmeticItemIdCopyWith<$Res>? get hand;
+$CosmeticItemIdCopyWith<$Res>? get head;$CosmeticItemIdCopyWith<$Res>? get face;$CosmeticItemIdCopyWith<$Res>? get back;$CosmeticItemIdCopyWith<$Res>? get paws;$CosmeticItemIdCopyWith<$Res>? get hand;
 
 }
 /// @nodoc
@@ -319,12 +319,12 @@ class _$EquippedCosmeticsCopyWithImpl<$Res>
 
 /// Create a copy of EquippedCosmetics
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? head = freezed,Object? face = freezed,Object? neck = freezed,Object? back = freezed,Object? hand = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? head = freezed,Object? face = freezed,Object? back = freezed,Object? paws = freezed,Object? hand = freezed,}) {
   return _then(_self.copyWith(
 head: freezed == head ? _self.head : head // ignore: cast_nullable_to_non_nullable
 as CosmeticItemId?,face: freezed == face ? _self.face : face // ignore: cast_nullable_to_non_nullable
-as CosmeticItemId?,neck: freezed == neck ? _self.neck : neck // ignore: cast_nullable_to_non_nullable
 as CosmeticItemId?,back: freezed == back ? _self.back : back // ignore: cast_nullable_to_non_nullable
+as CosmeticItemId?,paws: freezed == paws ? _self.paws : paws // ignore: cast_nullable_to_non_nullable
 as CosmeticItemId?,hand: freezed == hand ? _self.hand : hand // ignore: cast_nullable_to_non_nullable
 as CosmeticItemId?,
   ));
@@ -357,18 +357,6 @@ $CosmeticItemIdCopyWith<$Res>? get face {
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$CosmeticItemIdCopyWith<$Res>? get neck {
-    if (_self.neck == null) {
-    return null;
-  }
-
-  return $CosmeticItemIdCopyWith<$Res>(_self.neck!, (value) {
-    return _then(_self.copyWith(neck: value));
-  });
-}/// Create a copy of EquippedCosmetics
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
 $CosmeticItemIdCopyWith<$Res>? get back {
     if (_self.back == null) {
     return null;
@@ -376,6 +364,18 @@ $CosmeticItemIdCopyWith<$Res>? get back {
 
   return $CosmeticItemIdCopyWith<$Res>(_self.back!, (value) {
     return _then(_self.copyWith(back: value));
+  });
+}/// Create a copy of EquippedCosmetics
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$CosmeticItemIdCopyWith<$Res>? get paws {
+    if (_self.paws == null) {
+    return null;
+  }
+
+  return $CosmeticItemIdCopyWith<$Res>(_self.paws!, (value) {
+    return _then(_self.copyWith(paws: value));
   });
 }/// Create a copy of EquippedCosmetics
 /// with the given fields replaced by the non-null parameter values.
@@ -471,10 +471,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CosmeticItemId? head,  CosmeticItemId? face,  CosmeticItemId? neck,  CosmeticItemId? back,  CosmeticItemId? hand)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CosmeticItemId? head,  CosmeticItemId? face,  CosmeticItemId? back,  CosmeticItemId? paws,  CosmeticItemId? hand)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _EquippedCosmetics() when $default != null:
-return $default(_that.head,_that.face,_that.neck,_that.back,_that.hand);case _:
+return $default(_that.head,_that.face,_that.back,_that.paws,_that.hand);case _:
   return orElse();
 
 }
@@ -492,10 +492,10 @@ return $default(_that.head,_that.face,_that.neck,_that.back,_that.hand);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CosmeticItemId? head,  CosmeticItemId? face,  CosmeticItemId? neck,  CosmeticItemId? back,  CosmeticItemId? hand)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CosmeticItemId? head,  CosmeticItemId? face,  CosmeticItemId? back,  CosmeticItemId? paws,  CosmeticItemId? hand)  $default,) {final _that = this;
 switch (_that) {
 case _EquippedCosmetics():
-return $default(_that.head,_that.face,_that.neck,_that.back,_that.hand);case _:
+return $default(_that.head,_that.face,_that.back,_that.paws,_that.hand);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -512,10 +512,10 @@ return $default(_that.head,_that.face,_that.neck,_that.back,_that.hand);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CosmeticItemId? head,  CosmeticItemId? face,  CosmeticItemId? neck,  CosmeticItemId? back,  CosmeticItemId? hand)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CosmeticItemId? head,  CosmeticItemId? face,  CosmeticItemId? back,  CosmeticItemId? paws,  CosmeticItemId? hand)?  $default,) {final _that = this;
 switch (_that) {
 case _EquippedCosmetics() when $default != null:
-return $default(_that.head,_that.face,_that.neck,_that.back,_that.hand);case _:
+return $default(_that.head,_that.face,_that.back,_that.paws,_that.hand);case _:
   return null;
 
 }
@@ -527,13 +527,13 @@ return $default(_that.head,_that.face,_that.neck,_that.back,_that.hand);case _:
 
 
 class _EquippedCosmetics extends EquippedCosmetics {
-  const _EquippedCosmetics({this.head, this.face, this.neck, this.back, this.hand}): super._();
+  const _EquippedCosmetics({this.head, this.face, this.back, this.paws, this.hand}): super._();
   
 
 @override final  CosmeticItemId? head;
 @override final  CosmeticItemId? face;
-@override final  CosmeticItemId? neck;
 @override final  CosmeticItemId? back;
+@override final  CosmeticItemId? paws;
 @override final  CosmeticItemId? hand;
 
 /// Create a copy of EquippedCosmetics
@@ -546,16 +546,16 @@ _$EquippedCosmeticsCopyWith<_EquippedCosmetics> get copyWith => __$EquippedCosme
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _EquippedCosmetics&&(identical(other.head, head) || other.head == head)&&(identical(other.face, face) || other.face == face)&&(identical(other.neck, neck) || other.neck == neck)&&(identical(other.back, back) || other.back == back)&&(identical(other.hand, hand) || other.hand == hand));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _EquippedCosmetics&&(identical(other.head, head) || other.head == head)&&(identical(other.face, face) || other.face == face)&&(identical(other.back, back) || other.back == back)&&(identical(other.paws, paws) || other.paws == paws)&&(identical(other.hand, hand) || other.hand == hand));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,head,face,neck,back,hand);
+int get hashCode => Object.hash(runtimeType,head,face,back,paws,hand);
 
 @override
 String toString() {
-  return 'EquippedCosmetics(head: $head, face: $face, neck: $neck, back: $back, hand: $hand)';
+  return 'EquippedCosmetics(head: $head, face: $face, back: $back, paws: $paws, hand: $hand)';
 }
 
 
@@ -566,11 +566,11 @@ abstract mixin class _$EquippedCosmeticsCopyWith<$Res> implements $EquippedCosme
   factory _$EquippedCosmeticsCopyWith(_EquippedCosmetics value, $Res Function(_EquippedCosmetics) _then) = __$EquippedCosmeticsCopyWithImpl;
 @override @useResult
 $Res call({
- CosmeticItemId? head, CosmeticItemId? face, CosmeticItemId? neck, CosmeticItemId? back, CosmeticItemId? hand
+ CosmeticItemId? head, CosmeticItemId? face, CosmeticItemId? back, CosmeticItemId? paws, CosmeticItemId? hand
 });
 
 
-@override $CosmeticItemIdCopyWith<$Res>? get head;@override $CosmeticItemIdCopyWith<$Res>? get face;@override $CosmeticItemIdCopyWith<$Res>? get neck;@override $CosmeticItemIdCopyWith<$Res>? get back;@override $CosmeticItemIdCopyWith<$Res>? get hand;
+@override $CosmeticItemIdCopyWith<$Res>? get head;@override $CosmeticItemIdCopyWith<$Res>? get face;@override $CosmeticItemIdCopyWith<$Res>? get back;@override $CosmeticItemIdCopyWith<$Res>? get paws;@override $CosmeticItemIdCopyWith<$Res>? get hand;
 
 }
 /// @nodoc
@@ -583,12 +583,12 @@ class __$EquippedCosmeticsCopyWithImpl<$Res>
 
 /// Create a copy of EquippedCosmetics
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? head = freezed,Object? face = freezed,Object? neck = freezed,Object? back = freezed,Object? hand = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? head = freezed,Object? face = freezed,Object? back = freezed,Object? paws = freezed,Object? hand = freezed,}) {
   return _then(_EquippedCosmetics(
 head: freezed == head ? _self.head : head // ignore: cast_nullable_to_non_nullable
 as CosmeticItemId?,face: freezed == face ? _self.face : face // ignore: cast_nullable_to_non_nullable
-as CosmeticItemId?,neck: freezed == neck ? _self.neck : neck // ignore: cast_nullable_to_non_nullable
 as CosmeticItemId?,back: freezed == back ? _self.back : back // ignore: cast_nullable_to_non_nullable
+as CosmeticItemId?,paws: freezed == paws ? _self.paws : paws // ignore: cast_nullable_to_non_nullable
 as CosmeticItemId?,hand: freezed == hand ? _self.hand : hand // ignore: cast_nullable_to_non_nullable
 as CosmeticItemId?,
   ));
@@ -622,18 +622,6 @@ $CosmeticItemIdCopyWith<$Res>? get face {
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$CosmeticItemIdCopyWith<$Res>? get neck {
-    if (_self.neck == null) {
-    return null;
-  }
-
-  return $CosmeticItemIdCopyWith<$Res>(_self.neck!, (value) {
-    return _then(_self.copyWith(neck: value));
-  });
-}/// Create a copy of EquippedCosmetics
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
 $CosmeticItemIdCopyWith<$Res>? get back {
     if (_self.back == null) {
     return null;
@@ -641,6 +629,18 @@ $CosmeticItemIdCopyWith<$Res>? get back {
 
   return $CosmeticItemIdCopyWith<$Res>(_self.back!, (value) {
     return _then(_self.copyWith(back: value));
+  });
+}/// Create a copy of EquippedCosmetics
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$CosmeticItemIdCopyWith<$Res>? get paws {
+    if (_self.paws == null) {
+    return null;
+  }
+
+  return $CosmeticItemIdCopyWith<$Res>(_self.paws!, (value) {
+    return _then(_self.copyWith(paws: value));
   });
 }/// Create a copy of EquippedCosmetics
 /// with the given fields replaced by the non-null parameter values.

@@ -146,6 +146,15 @@ class PetRenderer {
 
     _pawDetails.paintSeparator(canvas: canvas, layout: layout, paints: paints, dna: dna);
 
+    _accessories.paintPaws(
+      canvas: canvas,
+      layout: layout,
+      paints: paints,
+      dna: dna,
+      anim: input.anim,
+      cosmetics: input.cosmetics,
+    );
+
     _face.paint(canvas: canvas, layout: layout, paints: paints, anim: input.anim, face: dna.face);
 
     _fx.paint(canvas: canvas, layout: layout, paints: paints, dna: dna);

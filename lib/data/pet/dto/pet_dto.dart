@@ -50,8 +50,8 @@ abstract class EquippedCosmeticsDto with _$EquippedCosmeticsDto {
   const factory EquippedCosmeticsDto({
     String? head,
     String? face,
-    String? neck,
     String? back,
+    String? paws,
     String? hand,
   }) = _EquippedCosmeticsDto;
 

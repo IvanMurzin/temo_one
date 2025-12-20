@@ -33,8 +33,8 @@ final class ApplyCosmeticUseCase implements UseCase<Result<Pet>, ApplyCosmeticPa
     final next = switch (slot) {
       CosmeticSlot.head => c.copyWith(head: item),
       CosmeticSlot.face => c.copyWith(face: item),
-      CosmeticSlot.neck => c.copyWith(neck: item),
       CosmeticSlot.back => c.copyWith(back: item),
+      CosmeticSlot.paws => c.copyWith(paws: item),
       CosmeticSlot.hand => c.copyWith(hand: item),
     };
 

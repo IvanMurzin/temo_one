@@ -43,8 +43,8 @@ import 'package:temo_one/presentation/pet/rendering/accessories/bow_accessory.da
     as _i230;
 import 'package:temo_one/presentation/pet/rendering/accessories/glasses_accessory.dart'
     as _i605;
-import 'package:temo_one/presentation/pet/rendering/accessories/scarf_accessory.dart'
-    as _i690;
+import 'package:temo_one/presentation/pet/rendering/accessories/items/wristbands_accessory.dart'
+    as _i455;
 import 'package:temo_one/presentation/pet/rendering/face/cheeks_painter.dart'
     as _i384;
 import 'package:temo_one/presentation/pet/rendering/face/eye_painter.dart'
@@ -127,6 +127,9 @@ extension GetItInjectableX on _i174.GetIt {
       () => secureStorageModule.secureStorage(),
     );
     gh.lazySingleton<_i982.PetMapper>(() => _i982.PetMapper());
+    gh.lazySingleton<_i455.WristbandsAccessory>(
+      () => _i455.WristbandsAccessory(),
+    );
     gh.lazySingleton<_i384.CheeksPainter>(() => _i384.CheeksPainter());
     gh.lazySingleton<_i893.EyePainter>(() => _i893.EyePainter());
     gh.lazySingleton<_i977.MouthPainter>(() => _i977.MouthPainter());
@@ -213,18 +216,15 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i605.GlassesAccessory>(
       () => _i605.GlassesAccessory(gh<_i202.Outline>()),
     );
-    gh.lazySingleton<_i690.ScarfAccessory>(
-      () => _i690.ScarfAccessory(gh<_i202.Outline>()),
-    );
-    gh.lazySingleton<_i657.KeyValueStore>(
-      () => _i499.SecureKeyValueStore(gh<_i558.FlutterSecureStorage>()),
-    );
     gh.lazySingleton<_i787.AccessoryRegistry>(
       () => _i787.AccessoryRegistry(
         gh<_i230.BowAccessory>(),
         gh<_i605.GlassesAccessory>(),
-        gh<_i690.ScarfAccessory>(),
+        gh<_i455.WristbandsAccessory>(),
       ),
+    );
+    gh.lazySingleton<_i657.KeyValueStore>(
+      () => _i499.SecureKeyValueStore(gh<_i558.FlutterSecureStorage>()),
     );
     gh.lazySingleton<_i859.FxLayer>(
       () => _i859.FxLayer(

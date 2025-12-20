@@ -40,8 +40,8 @@ class PetMapper {
       cosmetics: EquippedCosmetics(
         head: dto.cosmetics.head == null ? null : CosmeticItemId(dto.cosmetics.head!),
         face: dto.cosmetics.face == null ? null : CosmeticItemId(dto.cosmetics.face!),
-        neck: dto.cosmetics.neck == null ? null : CosmeticItemId(dto.cosmetics.neck!),
         back: dto.cosmetics.back == null ? null : CosmeticItemId(dto.cosmetics.back!),
+        paws: dto.cosmetics.paws == null ? null : CosmeticItemId(dto.cosmetics.paws!),
         hand: dto.cosmetics.hand == null ? null : CosmeticItemId(dto.cosmetics.hand!),
       ),
     );
@@ -71,8 +71,8 @@ class PetMapper {
       cosmetics: EquippedCosmeticsDto(
         head: pet.cosmetics.head?.value,
         face: pet.cosmetics.face?.value,
-        neck: pet.cosmetics.neck?.value,
         back: pet.cosmetics.back?.value,
+        paws: pet.cosmetics.paws?.value,
         hand: pet.cosmetics.hand?.value,
       ),
     );

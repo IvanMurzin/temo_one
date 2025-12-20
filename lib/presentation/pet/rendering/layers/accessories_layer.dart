@@ -29,10 +29,25 @@ class AccessoriesLayer {
       acc.paint(canvas: canvas, layout: layout, paints: paints, dna: dna, anim: anim);
     }
 
-    paintId(cosmetics.back);
-    paintId(cosmetics.neck);
-    paintId(cosmetics.face);
+    // Rendering order: head (bow) -> face (glasses) -> back -> hand
     paintId(cosmetics.head);
+    paintId(cosmetics.face);
+    paintId(cosmetics.back);
     paintId(cosmetics.hand);
+  }
+
+  void paintPaws({
+    required Canvas canvas,
+    required PetLayoutData layout,
+    required PetPaints paints,
+    required PetDna dna,
+    required PetAnimParams anim,
+    required EquippedCosmetics cosmetics,
+  }) {
+    final id = cosmetics.paws;
+    if (id == null) return;
+    final a = _registry.byId(id.value);
+    if (a == null) return;
+    a.paint(canvas: canvas, layout: layout, paints: paints, dna: dna, anim: anim);
   }
 }
