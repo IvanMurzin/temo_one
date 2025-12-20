@@ -67,7 +67,7 @@ class _StatusHudContent extends StatelessWidget {
   Widget build(BuildContext context) {
     if (kDebugMode) {
       logger.d(
-        "[PetStatusHud] build: hunger=${states.hunger}, dirtiness=${states.dirtiness}, sleepiness=${states.sleepiness}",
+        "[PetStatusHud] build: hunger=${states.hunger}, dirtiness=${states.dirtiness}, boredom=${states.boredom}",
       );
     }
 
@@ -77,7 +77,7 @@ class _StatusHudContent extends StatelessWidget {
     // Calculate positive metrics (0-100, where 100 = best)
     final satiety = 100 - states.hunger;
     final cleanliness = 100 - states.dirtiness;
-    final alertness = 100 - states.sleepiness;
+    final fun = 100 - states.boredom;
 
     // Check warning states via PetConditionService
     final conditionService = PetConditionService();
@@ -90,7 +90,7 @@ class _StatusHudContent extends StatelessWidget {
     );
     final isHungryWarning = conditionService.isHungry(states, minimalConfig);
     final isDirtyWarning = conditionService.isDirty(states, minimalConfig);
-    final isSleepyWarning = conditionService.isSleepy(states, minimalConfig);
+    final isBoredWarning = conditionService.isBored(states, minimalConfig);
 
     return SafeArea(
       child: Center(
@@ -129,10 +129,10 @@ class _StatusHudContent extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               _MiniMeter(
-                icon: Icons.wb_sunny_rounded,
-                label: "ALERT",
-                value: alertness,
-                isWarning: isSleepyWarning,
+                icon: Icons.toys_rounded,
+                label: "FUN",
+                value: fun,
+                isWarning: isBoredWarning,
                 colorScheme: colorScheme,
               ),
             ],
@@ -164,7 +164,7 @@ class _MiniMeter extends StatefulWidget {
 
 class _MiniMeterState extends State<_MiniMeter> with SingleTickerProviderStateMixin {
   late final AnimationController _animationController;
-  late final Animation<double> _progressAnimation;
+  late Animation<double> _progressAnimation;
   double _previousValue = 0.0;
 
   @override

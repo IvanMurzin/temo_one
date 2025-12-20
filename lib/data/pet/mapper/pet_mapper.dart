@@ -23,9 +23,7 @@ class PetMapper {
       states: PetStates(
         hunger: dto.states.hunger,
         dirtiness: dto.states.dirtiness,
-        sleepiness: dto.states.sleepiness,
-        happiness: dto.states.happiness,
-        energy: dto.states.energy,
+        boredom: dto.states.boredom,
         isSick: dto.states.isSick,
       ),
       lifecycle: PetLifecycle(
@@ -58,9 +56,7 @@ class PetMapper {
       states: PetStatesDto(
         hunger: pet.states.hunger,
         dirtiness: pet.states.dirtiness,
-        sleepiness: pet.states.sleepiness,
-        happiness: pet.states.happiness,
-        energy: pet.states.energy,
+        boredom: pet.states.boredom,
         isSick: pet.states.isSick,
       ),
       lifecycle: PetLifecycleDto(

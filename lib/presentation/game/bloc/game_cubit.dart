@@ -117,8 +117,8 @@ class GameCubit extends Cubit<GameCubitState> {
               "  rawDelta: ${delta.inHours}h ${delta.inMinutes % 60}m\n"
               "  rawHoursPassed: $rawHoursPassed\n"
               "  hoursPassedApplied: $hoursPassedApplied\n"
-              "  decay rates: hunger=${config.decay.hungerPerHour}, dirtiness=${config.decay.dirtinessPerHour}, sleepiness=${config.decay.sleepinessPerHour}\n"
-              "  states: hunger=${before.hunger}, dirtiness=${before.dirtiness}, sleepiness=${before.sleepiness}",
+              "  decay rates: hunger=${config.decay.hungerPerHour}, dirtiness=${config.decay.dirtinessPerHour}, boredom=${config.decay.boredomPerHour}\n"
+              "  states: hunger=${before.hunger}, dirtiness=${before.dirtiness}, boredom=${before.boredom}",
             );
           }
 
@@ -133,7 +133,7 @@ class GameCubit extends Cubit<GameCubitState> {
             logger.d(
               "load() applyTimeProgression AFTER:\n"
               "  lastSeenUtc: ${progressed.lastSeenUtc}\n"
-              "  states: hunger=${after.hunger}, dirtiness=${after.dirtiness}, sleepiness=${after.sleepiness}",
+              "  states: hunger=${after.hunger}, dirtiness=${after.dirtiness}, boredom=${after.boredom}",
             );
           }
 
@@ -145,7 +145,7 @@ class GameCubit extends Cubit<GameCubitState> {
               // Ensure we emit the UPDATED GameState (with progressed pet.states)
               if (kDebugMode) {
                 logger.d(
-                  "load() EMIT: emitting progressed GameState with hunger=${progressed.pet.states.hunger}, dirtiness=${progressed.pet.states.dirtiness}, sleepiness=${progressed.pet.states.sleepiness}",
+                  "load() EMIT: emitting progressed GameState with hunger=${progressed.pet.states.hunger}, dirtiness=${progressed.pet.states.dirtiness}, boredom=${progressed.pet.states.boredom}",
                 );
               }
               emit(GameCubitState.ready(gameState: progressed, lastProgressionReport: report));
@@ -259,8 +259,8 @@ class GameCubit extends Cubit<GameCubitState> {
         "  rawDelta: ${delta.inHours}h ${delta.inMinutes % 60}m\n"
         "  rawHoursPassed: $rawHoursPassed\n"
         "  hoursPassedApplied: $hoursPassedApplied\n"
-        "  decay rates: hunger=${config.decay.hungerPerHour}, dirtiness=${config.decay.dirtinessPerHour}, sleepiness=${config.decay.sleepinessPerHour}\n"
-        "  states: hunger=${before.hunger}, dirtiness=${before.dirtiness}, sleepiness=${before.sleepiness}",
+        "  decay rates: hunger=${config.decay.hungerPerHour}, dirtiness=${config.decay.dirtinessPerHour}, boredom=${config.decay.boredomPerHour}\n"
+        "  states: hunger=${before.hunger}, dirtiness=${before.dirtiness}, boredom=${before.boredom}",
       );
     }
 
@@ -275,7 +275,7 @@ class GameCubit extends Cubit<GameCubitState> {
       logger.d(
         "applyTimeProgression AFTER:\n"
         "  lastSeenUtc: ${progressed.lastSeenUtc}\n"
-        "  states: hunger=${after.hunger}, dirtiness=${after.dirtiness}, sleepiness=${after.sleepiness}",
+        "  states: hunger=${after.hunger}, dirtiness=${after.dirtiness}, boredom=${after.boredom}",
       );
     }
 
@@ -286,7 +286,7 @@ class GameCubit extends Cubit<GameCubitState> {
         // Do NOT emit a state where only ProgressionReport changes
         if (kDebugMode) {
           logger.d(
-            "applyTimeProgression EMIT: emitting progressed GameState with hunger=${progressed.pet.states.hunger}, dirtiness=${progressed.pet.states.dirtiness}, sleepiness=${progressed.pet.states.sleepiness}",
+            "applyTimeProgression EMIT: emitting progressed GameState with hunger=${progressed.pet.states.hunger}, dirtiness=${progressed.pet.states.dirtiness}, boredom=${progressed.pet.states.boredom}",
           );
         }
         emit(GameCubitState.ready(gameState: progressed, lastProgressionReport: report));
@@ -335,9 +335,7 @@ class GameCubit extends Cubit<GameCubitState> {
     final statesChanged =
         currentStates.hunger != candidateStates.hunger ||
         currentStates.dirtiness != candidateStates.dirtiness ||
-        currentStates.sleepiness != candidateStates.sleepiness ||
-        currentStates.happiness != candidateStates.happiness ||
-        currentStates.energy != candidateStates.energy;
+        currentStates.boredom != candidateStates.boredom;
 
     if (!statesChanged) {
       // No change: do nothing (preserve fractional delta, no emit, no persist)
@@ -349,7 +347,7 @@ class GameCubit extends Cubit<GameCubitState> {
       logger.d(
         "tickInSession COMMIT: hunger ${currentStates.hunger}->${candidateStates.hunger}, "
         "dirtiness ${currentStates.dirtiness}->${candidateStates.dirtiness}, "
-        "sleepiness ${currentStates.sleepiness}->${candidateStates.sleepiness}",
+        "boredom ${currentStates.boredom}->${candidateStates.boredom}",
       );
     }
 

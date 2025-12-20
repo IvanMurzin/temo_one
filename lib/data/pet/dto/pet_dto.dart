@@ -25,9 +25,7 @@ abstract class PetStatesDto with _$PetStatesDto {
   const factory PetStatesDto({
     required int hunger,
     required int dirtiness,
-    required int sleepiness,
-    required int happiness,
-    required int energy,
+    required int boredom,
     required bool isSick,
   }) = _PetStatesDto;
 

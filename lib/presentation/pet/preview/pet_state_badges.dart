@@ -45,7 +45,7 @@ class _PetStateBadgesState extends State<PetStateBadges> with SingleTickerProvid
     final conditionService = PetConditionService();
     final hungry = conditionService.hungerNorm(widget.states, widget.config);
     final dirty = conditionService.dirtinessNorm(widget.states, widget.config);
-    final sleepy = conditionService.sleepinessNorm(widget.states, widget.config);
+    final bored = conditionService.boredomNorm(widget.states, widget.config);
 
     return IgnorePointer(
       child: AnimatedBuilder(
@@ -62,12 +62,12 @@ class _PetStateBadgesState extends State<PetStateBadges> with SingleTickerProvid
                 intensity: hungry,
               ),
 
-              // Sleepy: small bubble near face (closer to pet)
-              _SleepyBubble(
-                visible: sleepy > 0,
+              // Bored: small bubble near face (closer to pet)
+              _BoredBubble(
+                visible: bored > 0,
                 alignment: const Alignment(-0.22, -0.18), // left side near muzzle
                 phase: _c.value,
-                intensity: sleepy,
+                intensity: bored,
               ),
 
               // Dirty: particles + small badge near bottom
@@ -378,19 +378,19 @@ class _HungryBubble extends _BaseStateBubble {
        );
 }
 
-class _SleepyBubble extends _BaseStateBubble {
-  _SleepyBubble({
+class _BoredBubble extends _BaseStateBubble {
+  _BoredBubble({
     required super.visible,
     required super.alignment,
     required super.phase,
     required super.intensity,
   }) : super(
          tint: const Color(0xFF7E8BFF),
-         icon: Icons.bedtime_rounded,
+         icon: Icons.toys_rounded,
          textBuilder: (phase) {
-           // z / zz / zzz
-           final zCount = 1 + ((phase * 3) % 3).floor();
-           return "z" * zCount;
+           // ... / .. / .
+           final dotsCount = 1 + ((phase * 3) % 3).floor();
+           return "." * dotsCount;
          },
        );
 }

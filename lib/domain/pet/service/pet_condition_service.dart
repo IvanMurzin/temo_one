@@ -16,9 +16,9 @@ class PetConditionService {
     return states.dirtiness >= config.thresholds.isDirty;
   }
 
-  /// Returns true if pet is sleepy (sleepiness >= config.thresholds.isSleepy).
-  bool isSleepy(PetStates states, GameConfig config) {
-    return states.sleepiness >= config.thresholds.isSleepy;
+  /// Returns true if pet is bored (boredom >= config.thresholds.isBored).
+  bool isBored(PetStates states, GameConfig config) {
+    return states.boredom >= config.thresholds.isBored;
   }
 
   /// Returns normalized hunger value (0..1) after threshold.
@@ -39,12 +39,13 @@ class PetConditionService {
     return x.clamp(0.0, 1.0);
   }
 
-  /// Returns normalized sleepiness value (0..1) after threshold.
+  /// Returns normalized boredom value (0..1) after threshold.
   /// 0 = below threshold, 1 = at max (100).
-  double sleepinessNorm(PetStates states, GameConfig config) {
-    final threshold = config.thresholds.sleepinessRenderStart;
-    if (states.sleepiness < threshold) return 0.0;
-    final x = (states.sleepiness - threshold) / (100 - threshold);
+  double boredomNorm(PetStates states, GameConfig config) {
+    final threshold = config.thresholds.boredomRenderStart;
+    if (states.boredom < threshold) return 0.0;
+    final x = (states.boredom - threshold) / (100 - threshold);
     return x.clamp(0.0, 1.0);
   }
 }
+

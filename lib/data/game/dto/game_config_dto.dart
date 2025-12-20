@@ -19,28 +19,16 @@ abstract class GameConfigDto with _$GameConfigDto {
   /// Default configuration DTO (matches GameConfig.defaults()).
   /// Used in migration when configSnapshot is missing from old saves.
   factory GameConfigDto.defaults() => const GameConfigDto(
-    decay: DecayConfigDto(
-      hungerPerHour: 5.0,
-      dirtinessPerHour: 3.0,
-      sleepinessPerHour: 4.0,
-      happinessPerHour: 2.0,
-      energyPerHour: 3.0,
-    ),
+    decay: DecayConfigDto(hungerPerHour: 5.0, dirtinessPerHour: 3.0, boredomPerHour: 4.0),
     thresholds: ThresholdsConfigDto(
       isHungry: 60,
       isDirty: 60,
-      isSleepy: 60,
+      isBored: 60,
       dirtinessRenderStart: 35,
       hungerRenderStart: 55,
-      sleepinessRenderStart: 60,
+      boredomRenderStart: 60,
     ),
-    limits: LimitsConfigDto(
-      min: 0,
-      max: 100,
-      defaultHappiness: 80,
-      defaultEnergy: 80,
-      maxProgressHours: 24,
-    ),
+    limits: LimitsConfigDto(min: 0, max: 100, maxProgressHours: 24),
     rewards: RewardsConfigDto(minigameBase: 10, rewardedAdBase: 25),
     shop: ShopConfigDto(accessoryPrices: {"bow": 50, "glasses": 75, "wristbands": 30}),
   );
@@ -51,9 +39,7 @@ abstract class DecayConfigDto with _$DecayConfigDto {
   const factory DecayConfigDto({
     @Default(5.0) double hungerPerHour,
     @Default(3.0) double dirtinessPerHour,
-    @Default(4.0) double sleepinessPerHour,
-    @Default(2.0) double happinessPerHour,
-    @Default(3.0) double energyPerHour,
+    @Default(4.0) double boredomPerHour,
   }) = _DecayConfigDto;
 
   factory DecayConfigDto.fromJson(Map<String, dynamic> json) => _$DecayConfigDtoFromJson(json);
@@ -64,10 +50,10 @@ abstract class ThresholdsConfigDto with _$ThresholdsConfigDto {
   const factory ThresholdsConfigDto({
     @Default(60) int isHungry,
     @Default(60) int isDirty,
-    @Default(60) int isSleepy,
+    @Default(60) int isBored,
     @Default(35) int dirtinessRenderStart,
     @Default(55) int hungerRenderStart,
-    @Default(60) int sleepinessRenderStart,
+    @Default(60) int boredomRenderStart,
   }) = _ThresholdsConfigDto;
 
   factory ThresholdsConfigDto.fromJson(Map<String, dynamic> json) =>
@@ -79,8 +65,6 @@ abstract class LimitsConfigDto with _$LimitsConfigDto {
   const factory LimitsConfigDto({
     @Default(0) int min,
     @Default(100) int max,
-    @Default(80) int defaultHappiness,
-    @Default(80) int defaultEnergy,
     @Default(24) int maxProgressHours,
   }) = _LimitsConfigDto;
 

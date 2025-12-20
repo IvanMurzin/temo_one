@@ -32,6 +32,6 @@ class StateOverlaysLayer {
       states: states,
       config: config,
     );
-    // Note: hungry and sleepy overlays are now handled by PetStateBadges widget
+    // Note: hungry and bored overlays are now handled by PetStateBadges widget
   }
 }

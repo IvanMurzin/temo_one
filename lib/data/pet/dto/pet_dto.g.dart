@@ -38,9 +38,7 @@ _PetStatesDto _$PetStatesDtoFromJson(Map<String, dynamic> json) =>
     _PetStatesDto(
       hunger: (json['hunger'] as num).toInt(),
       dirtiness: (json['dirtiness'] as num).toInt(),
-      sleepiness: (json['sleepiness'] as num).toInt(),
-      happiness: (json['happiness'] as num).toInt(),
-      energy: (json['energy'] as num).toInt(),
+      boredom: (json['boredom'] as num).toInt(),
       isSick: json['isSick'] as bool,
     );
 
@@ -48,9 +46,7 @@ Map<String, dynamic> _$PetStatesDtoToJson(_PetStatesDto instance) =>
     <String, dynamic>{
       'hunger': instance.hunger,
       'dirtiness': instance.dirtiness,
-      'sleepiness': instance.sleepiness,
-      'happiness': instance.happiness,
-      'energy': instance.energy,
+      'boredom': instance.boredom,
       'isSick': instance.isSick,
     };
 

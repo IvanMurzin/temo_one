@@ -380,7 +380,7 @@ $ShopConfigCopyWith<$Res> get shop {
 /// @nodoc
 mixin _$DecayConfig {
 
- double get hungerPerHour; double get dirtinessPerHour; double get sleepinessPerHour; double get happinessPerHour; double get energyPerHour;
+ double get hungerPerHour; double get dirtinessPerHour; double get boredomPerHour;
 /// Create a copy of DecayConfig
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -393,16 +393,16 @@ $DecayConfigCopyWith<DecayConfig> get copyWith => _$DecayConfigCopyWithImpl<Deca
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DecayConfig&&(identical(other.hungerPerHour, hungerPerHour) || other.hungerPerHour == hungerPerHour)&&(identical(other.dirtinessPerHour, dirtinessPerHour) || other.dirtinessPerHour == dirtinessPerHour)&&(identical(other.sleepinessPerHour, sleepinessPerHour) || other.sleepinessPerHour == sleepinessPerHour)&&(identical(other.happinessPerHour, happinessPerHour) || other.happinessPerHour == happinessPerHour)&&(identical(other.energyPerHour, energyPerHour) || other.energyPerHour == energyPerHour));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DecayConfig&&(identical(other.hungerPerHour, hungerPerHour) || other.hungerPerHour == hungerPerHour)&&(identical(other.dirtinessPerHour, dirtinessPerHour) || other.dirtinessPerHour == dirtinessPerHour)&&(identical(other.boredomPerHour, boredomPerHour) || other.boredomPerHour == boredomPerHour));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,hungerPerHour,dirtinessPerHour,sleepinessPerHour,happinessPerHour,energyPerHour);
+int get hashCode => Object.hash(runtimeType,hungerPerHour,dirtinessPerHour,boredomPerHour);
 
 @override
 String toString() {
-  return 'DecayConfig(hungerPerHour: $hungerPerHour, dirtinessPerHour: $dirtinessPerHour, sleepinessPerHour: $sleepinessPerHour, happinessPerHour: $happinessPerHour, energyPerHour: $energyPerHour)';
+  return 'DecayConfig(hungerPerHour: $hungerPerHour, dirtinessPerHour: $dirtinessPerHour, boredomPerHour: $boredomPerHour)';
 }
 
 
@@ -413,7 +413,7 @@ abstract mixin class $DecayConfigCopyWith<$Res>  {
   factory $DecayConfigCopyWith(DecayConfig value, $Res Function(DecayConfig) _then) = _$DecayConfigCopyWithImpl;
 @useResult
 $Res call({
- double hungerPerHour, double dirtinessPerHour, double sleepinessPerHour, double happinessPerHour, double energyPerHour
+ double hungerPerHour, double dirtinessPerHour, double boredomPerHour
 });
 
 
@@ -430,13 +430,11 @@ class _$DecayConfigCopyWithImpl<$Res>
 
 /// Create a copy of DecayConfig
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? hungerPerHour = null,Object? dirtinessPerHour = null,Object? sleepinessPerHour = null,Object? happinessPerHour = null,Object? energyPerHour = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? hungerPerHour = null,Object? dirtinessPerHour = null,Object? boredomPerHour = null,}) {
   return _then(_self.copyWith(
 hungerPerHour: null == hungerPerHour ? _self.hungerPerHour : hungerPerHour // ignore: cast_nullable_to_non_nullable
 as double,dirtinessPerHour: null == dirtinessPerHour ? _self.dirtinessPerHour : dirtinessPerHour // ignore: cast_nullable_to_non_nullable
-as double,sleepinessPerHour: null == sleepinessPerHour ? _self.sleepinessPerHour : sleepinessPerHour // ignore: cast_nullable_to_non_nullable
-as double,happinessPerHour: null == happinessPerHour ? _self.happinessPerHour : happinessPerHour // ignore: cast_nullable_to_non_nullable
-as double,energyPerHour: null == energyPerHour ? _self.energyPerHour : energyPerHour // ignore: cast_nullable_to_non_nullable
+as double,boredomPerHour: null == boredomPerHour ? _self.boredomPerHour : boredomPerHour // ignore: cast_nullable_to_non_nullable
 as double,
   ));
 }
@@ -522,10 +520,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( double hungerPerHour,  double dirtinessPerHour,  double sleepinessPerHour,  double happinessPerHour,  double energyPerHour)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( double hungerPerHour,  double dirtinessPerHour,  double boredomPerHour)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DecayConfig() when $default != null:
-return $default(_that.hungerPerHour,_that.dirtinessPerHour,_that.sleepinessPerHour,_that.happinessPerHour,_that.energyPerHour);case _:
+return $default(_that.hungerPerHour,_that.dirtinessPerHour,_that.boredomPerHour);case _:
   return orElse();
 
 }
@@ -543,10 +541,10 @@ return $default(_that.hungerPerHour,_that.dirtinessPerHour,_that.sleepinessPerHo
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( double hungerPerHour,  double dirtinessPerHour,  double sleepinessPerHour,  double happinessPerHour,  double energyPerHour)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( double hungerPerHour,  double dirtinessPerHour,  double boredomPerHour)  $default,) {final _that = this;
 switch (_that) {
 case _DecayConfig():
-return $default(_that.hungerPerHour,_that.dirtinessPerHour,_that.sleepinessPerHour,_that.happinessPerHour,_that.energyPerHour);case _:
+return $default(_that.hungerPerHour,_that.dirtinessPerHour,_that.boredomPerHour);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -563,10 +561,10 @@ return $default(_that.hungerPerHour,_that.dirtinessPerHour,_that.sleepinessPerHo
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( double hungerPerHour,  double dirtinessPerHour,  double sleepinessPerHour,  double happinessPerHour,  double energyPerHour)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( double hungerPerHour,  double dirtinessPerHour,  double boredomPerHour)?  $default,) {final _that = this;
 switch (_that) {
 case _DecayConfig() when $default != null:
-return $default(_that.hungerPerHour,_that.dirtinessPerHour,_that.sleepinessPerHour,_that.happinessPerHour,_that.energyPerHour);case _:
+return $default(_that.hungerPerHour,_that.dirtinessPerHour,_that.boredomPerHour);case _:
   return null;
 
 }
@@ -578,14 +576,12 @@ return $default(_that.hungerPerHour,_that.dirtinessPerHour,_that.sleepinessPerHo
 @JsonSerializable()
 
 class _DecayConfig implements DecayConfig {
-  const _DecayConfig({this.hungerPerHour = 5.0, this.dirtinessPerHour = 3.0, this.sleepinessPerHour = 4.0, this.happinessPerHour = 2.0, this.energyPerHour = 3.0});
+  const _DecayConfig({this.hungerPerHour = 5.0, this.dirtinessPerHour = 3.0, this.boredomPerHour = 4.0});
   factory _DecayConfig.fromJson(Map<String, dynamic> json) => _$DecayConfigFromJson(json);
 
 @override@JsonKey() final  double hungerPerHour;
 @override@JsonKey() final  double dirtinessPerHour;
-@override@JsonKey() final  double sleepinessPerHour;
-@override@JsonKey() final  double happinessPerHour;
-@override@JsonKey() final  double energyPerHour;
+@override@JsonKey() final  double boredomPerHour;
 
 /// Create a copy of DecayConfig
 /// with the given fields replaced by the non-null parameter values.
@@ -600,16 +596,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DecayConfig&&(identical(other.hungerPerHour, hungerPerHour) || other.hungerPerHour == hungerPerHour)&&(identical(other.dirtinessPerHour, dirtinessPerHour) || other.dirtinessPerHour == dirtinessPerHour)&&(identical(other.sleepinessPerHour, sleepinessPerHour) || other.sleepinessPerHour == sleepinessPerHour)&&(identical(other.happinessPerHour, happinessPerHour) || other.happinessPerHour == happinessPerHour)&&(identical(other.energyPerHour, energyPerHour) || other.energyPerHour == energyPerHour));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DecayConfig&&(identical(other.hungerPerHour, hungerPerHour) || other.hungerPerHour == hungerPerHour)&&(identical(other.dirtinessPerHour, dirtinessPerHour) || other.dirtinessPerHour == dirtinessPerHour)&&(identical(other.boredomPerHour, boredomPerHour) || other.boredomPerHour == boredomPerHour));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,hungerPerHour,dirtinessPerHour,sleepinessPerHour,happinessPerHour,energyPerHour);
+int get hashCode => Object.hash(runtimeType,hungerPerHour,dirtinessPerHour,boredomPerHour);
 
 @override
 String toString() {
-  return 'DecayConfig(hungerPerHour: $hungerPerHour, dirtinessPerHour: $dirtinessPerHour, sleepinessPerHour: $sleepinessPerHour, happinessPerHour: $happinessPerHour, energyPerHour: $energyPerHour)';
+  return 'DecayConfig(hungerPerHour: $hungerPerHour, dirtinessPerHour: $dirtinessPerHour, boredomPerHour: $boredomPerHour)';
 }
 
 
@@ -620,7 +616,7 @@ abstract mixin class _$DecayConfigCopyWith<$Res> implements $DecayConfigCopyWith
   factory _$DecayConfigCopyWith(_DecayConfig value, $Res Function(_DecayConfig) _then) = __$DecayConfigCopyWithImpl;
 @override @useResult
 $Res call({
- double hungerPerHour, double dirtinessPerHour, double sleepinessPerHour, double happinessPerHour, double energyPerHour
+ double hungerPerHour, double dirtinessPerHour, double boredomPerHour
 });
 
 
@@ -637,13 +633,11 @@ class __$DecayConfigCopyWithImpl<$Res>
 
 /// Create a copy of DecayConfig
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? hungerPerHour = null,Object? dirtinessPerHour = null,Object? sleepinessPerHour = null,Object? happinessPerHour = null,Object? energyPerHour = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? hungerPerHour = null,Object? dirtinessPerHour = null,Object? boredomPerHour = null,}) {
   return _then(_DecayConfig(
 hungerPerHour: null == hungerPerHour ? _self.hungerPerHour : hungerPerHour // ignore: cast_nullable_to_non_nullable
 as double,dirtinessPerHour: null == dirtinessPerHour ? _self.dirtinessPerHour : dirtinessPerHour // ignore: cast_nullable_to_non_nullable
-as double,sleepinessPerHour: null == sleepinessPerHour ? _self.sleepinessPerHour : sleepinessPerHour // ignore: cast_nullable_to_non_nullable
-as double,happinessPerHour: null == happinessPerHour ? _self.happinessPerHour : happinessPerHour // ignore: cast_nullable_to_non_nullable
-as double,energyPerHour: null == energyPerHour ? _self.energyPerHour : energyPerHour // ignore: cast_nullable_to_non_nullable
+as double,boredomPerHour: null == boredomPerHour ? _self.boredomPerHour : boredomPerHour // ignore: cast_nullable_to_non_nullable
 as double,
   ));
 }
@@ -655,7 +649,7 @@ as double,
 /// @nodoc
 mixin _$ThresholdsConfig {
 
- int get isHungry; int get isDirty; int get isSleepy; int get dirtinessRenderStart; int get hungerRenderStart; int get sleepinessRenderStart;
+ int get isHungry; int get isDirty; int get isBored; int get dirtinessRenderStart; int get hungerRenderStart; int get boredomRenderStart;
 /// Create a copy of ThresholdsConfig
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -668,16 +662,16 @@ $ThresholdsConfigCopyWith<ThresholdsConfig> get copyWith => _$ThresholdsConfigCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ThresholdsConfig&&(identical(other.isHungry, isHungry) || other.isHungry == isHungry)&&(identical(other.isDirty, isDirty) || other.isDirty == isDirty)&&(identical(other.isSleepy, isSleepy) || other.isSleepy == isSleepy)&&(identical(other.dirtinessRenderStart, dirtinessRenderStart) || other.dirtinessRenderStart == dirtinessRenderStart)&&(identical(other.hungerRenderStart, hungerRenderStart) || other.hungerRenderStart == hungerRenderStart)&&(identical(other.sleepinessRenderStart, sleepinessRenderStart) || other.sleepinessRenderStart == sleepinessRenderStart));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ThresholdsConfig&&(identical(other.isHungry, isHungry) || other.isHungry == isHungry)&&(identical(other.isDirty, isDirty) || other.isDirty == isDirty)&&(identical(other.isBored, isBored) || other.isBored == isBored)&&(identical(other.dirtinessRenderStart, dirtinessRenderStart) || other.dirtinessRenderStart == dirtinessRenderStart)&&(identical(other.hungerRenderStart, hungerRenderStart) || other.hungerRenderStart == hungerRenderStart)&&(identical(other.boredomRenderStart, boredomRenderStart) || other.boredomRenderStart == boredomRenderStart));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,isHungry,isDirty,isSleepy,dirtinessRenderStart,hungerRenderStart,sleepinessRenderStart);
+int get hashCode => Object.hash(runtimeType,isHungry,isDirty,isBored,dirtinessRenderStart,hungerRenderStart,boredomRenderStart);
 
 @override
 String toString() {
-  return 'ThresholdsConfig(isHungry: $isHungry, isDirty: $isDirty, isSleepy: $isSleepy, dirtinessRenderStart: $dirtinessRenderStart, hungerRenderStart: $hungerRenderStart, sleepinessRenderStart: $sleepinessRenderStart)';
+  return 'ThresholdsConfig(isHungry: $isHungry, isDirty: $isDirty, isBored: $isBored, dirtinessRenderStart: $dirtinessRenderStart, hungerRenderStart: $hungerRenderStart, boredomRenderStart: $boredomRenderStart)';
 }
 
 
@@ -688,7 +682,7 @@ abstract mixin class $ThresholdsConfigCopyWith<$Res>  {
   factory $ThresholdsConfigCopyWith(ThresholdsConfig value, $Res Function(ThresholdsConfig) _then) = _$ThresholdsConfigCopyWithImpl;
 @useResult
 $Res call({
- int isHungry, int isDirty, int isSleepy, int dirtinessRenderStart, int hungerRenderStart, int sleepinessRenderStart
+ int isHungry, int isDirty, int isBored, int dirtinessRenderStart, int hungerRenderStart, int boredomRenderStart
 });
 
 
@@ -705,14 +699,14 @@ class _$ThresholdsConfigCopyWithImpl<$Res>
 
 /// Create a copy of ThresholdsConfig
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? isHungry = null,Object? isDirty = null,Object? isSleepy = null,Object? dirtinessRenderStart = null,Object? hungerRenderStart = null,Object? sleepinessRenderStart = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? isHungry = null,Object? isDirty = null,Object? isBored = null,Object? dirtinessRenderStart = null,Object? hungerRenderStart = null,Object? boredomRenderStart = null,}) {
   return _then(_self.copyWith(
 isHungry: null == isHungry ? _self.isHungry : isHungry // ignore: cast_nullable_to_non_nullable
 as int,isDirty: null == isDirty ? _self.isDirty : isDirty // ignore: cast_nullable_to_non_nullable
-as int,isSleepy: null == isSleepy ? _self.isSleepy : isSleepy // ignore: cast_nullable_to_non_nullable
+as int,isBored: null == isBored ? _self.isBored : isBored // ignore: cast_nullable_to_non_nullable
 as int,dirtinessRenderStart: null == dirtinessRenderStart ? _self.dirtinessRenderStart : dirtinessRenderStart // ignore: cast_nullable_to_non_nullable
 as int,hungerRenderStart: null == hungerRenderStart ? _self.hungerRenderStart : hungerRenderStart // ignore: cast_nullable_to_non_nullable
-as int,sleepinessRenderStart: null == sleepinessRenderStart ? _self.sleepinessRenderStart : sleepinessRenderStart // ignore: cast_nullable_to_non_nullable
+as int,boredomRenderStart: null == boredomRenderStart ? _self.boredomRenderStart : boredomRenderStart // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -798,10 +792,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int isHungry,  int isDirty,  int isSleepy,  int dirtinessRenderStart,  int hungerRenderStart,  int sleepinessRenderStart)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int isHungry,  int isDirty,  int isBored,  int dirtinessRenderStart,  int hungerRenderStart,  int boredomRenderStart)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ThresholdsConfig() when $default != null:
-return $default(_that.isHungry,_that.isDirty,_that.isSleepy,_that.dirtinessRenderStart,_that.hungerRenderStart,_that.sleepinessRenderStart);case _:
+return $default(_that.isHungry,_that.isDirty,_that.isBored,_that.dirtinessRenderStart,_that.hungerRenderStart,_that.boredomRenderStart);case _:
   return orElse();
 
 }
@@ -819,10 +813,10 @@ return $default(_that.isHungry,_that.isDirty,_that.isSleepy,_that.dirtinessRende
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int isHungry,  int isDirty,  int isSleepy,  int dirtinessRenderStart,  int hungerRenderStart,  int sleepinessRenderStart)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int isHungry,  int isDirty,  int isBored,  int dirtinessRenderStart,  int hungerRenderStart,  int boredomRenderStart)  $default,) {final _that = this;
 switch (_that) {
 case _ThresholdsConfig():
-return $default(_that.isHungry,_that.isDirty,_that.isSleepy,_that.dirtinessRenderStart,_that.hungerRenderStart,_that.sleepinessRenderStart);case _:
+return $default(_that.isHungry,_that.isDirty,_that.isBored,_that.dirtinessRenderStart,_that.hungerRenderStart,_that.boredomRenderStart);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -839,10 +833,10 @@ return $default(_that.isHungry,_that.isDirty,_that.isSleepy,_that.dirtinessRende
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int isHungry,  int isDirty,  int isSleepy,  int dirtinessRenderStart,  int hungerRenderStart,  int sleepinessRenderStart)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int isHungry,  int isDirty,  int isBored,  int dirtinessRenderStart,  int hungerRenderStart,  int boredomRenderStart)?  $default,) {final _that = this;
 switch (_that) {
 case _ThresholdsConfig() when $default != null:
-return $default(_that.isHungry,_that.isDirty,_that.isSleepy,_that.dirtinessRenderStart,_that.hungerRenderStart,_that.sleepinessRenderStart);case _:
+return $default(_that.isHungry,_that.isDirty,_that.isBored,_that.dirtinessRenderStart,_that.hungerRenderStart,_that.boredomRenderStart);case _:
   return null;
 
 }
@@ -854,15 +848,15 @@ return $default(_that.isHungry,_that.isDirty,_that.isSleepy,_that.dirtinessRende
 @JsonSerializable()
 
 class _ThresholdsConfig implements ThresholdsConfig {
-  const _ThresholdsConfig({this.isHungry = 60, this.isDirty = 60, this.isSleepy = 60, this.dirtinessRenderStart = 35, this.hungerRenderStart = 55, this.sleepinessRenderStart = 60});
+  const _ThresholdsConfig({this.isHungry = 60, this.isDirty = 60, this.isBored = 60, this.dirtinessRenderStart = 35, this.hungerRenderStart = 55, this.boredomRenderStart = 60});
   factory _ThresholdsConfig.fromJson(Map<String, dynamic> json) => _$ThresholdsConfigFromJson(json);
 
 @override@JsonKey() final  int isHungry;
 @override@JsonKey() final  int isDirty;
-@override@JsonKey() final  int isSleepy;
+@override@JsonKey() final  int isBored;
 @override@JsonKey() final  int dirtinessRenderStart;
 @override@JsonKey() final  int hungerRenderStart;
-@override@JsonKey() final  int sleepinessRenderStart;
+@override@JsonKey() final  int boredomRenderStart;
 
 /// Create a copy of ThresholdsConfig
 /// with the given fields replaced by the non-null parameter values.
@@ -877,16 +871,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ThresholdsConfig&&(identical(other.isHungry, isHungry) || other.isHungry == isHungry)&&(identical(other.isDirty, isDirty) || other.isDirty == isDirty)&&(identical(other.isSleepy, isSleepy) || other.isSleepy == isSleepy)&&(identical(other.dirtinessRenderStart, dirtinessRenderStart) || other.dirtinessRenderStart == dirtinessRenderStart)&&(identical(other.hungerRenderStart, hungerRenderStart) || other.hungerRenderStart == hungerRenderStart)&&(identical(other.sleepinessRenderStart, sleepinessRenderStart) || other.sleepinessRenderStart == sleepinessRenderStart));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ThresholdsConfig&&(identical(other.isHungry, isHungry) || other.isHungry == isHungry)&&(identical(other.isDirty, isDirty) || other.isDirty == isDirty)&&(identical(other.isBored, isBored) || other.isBored == isBored)&&(identical(other.dirtinessRenderStart, dirtinessRenderStart) || other.dirtinessRenderStart == dirtinessRenderStart)&&(identical(other.hungerRenderStart, hungerRenderStart) || other.hungerRenderStart == hungerRenderStart)&&(identical(other.boredomRenderStart, boredomRenderStart) || other.boredomRenderStart == boredomRenderStart));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,isHungry,isDirty,isSleepy,dirtinessRenderStart,hungerRenderStart,sleepinessRenderStart);
+int get hashCode => Object.hash(runtimeType,isHungry,isDirty,isBored,dirtinessRenderStart,hungerRenderStart,boredomRenderStart);
 
 @override
 String toString() {
-  return 'ThresholdsConfig(isHungry: $isHungry, isDirty: $isDirty, isSleepy: $isSleepy, dirtinessRenderStart: $dirtinessRenderStart, hungerRenderStart: $hungerRenderStart, sleepinessRenderStart: $sleepinessRenderStart)';
+  return 'ThresholdsConfig(isHungry: $isHungry, isDirty: $isDirty, isBored: $isBored, dirtinessRenderStart: $dirtinessRenderStart, hungerRenderStart: $hungerRenderStart, boredomRenderStart: $boredomRenderStart)';
 }
 
 
@@ -897,7 +891,7 @@ abstract mixin class _$ThresholdsConfigCopyWith<$Res> implements $ThresholdsConf
   factory _$ThresholdsConfigCopyWith(_ThresholdsConfig value, $Res Function(_ThresholdsConfig) _then) = __$ThresholdsConfigCopyWithImpl;
 @override @useResult
 $Res call({
- int isHungry, int isDirty, int isSleepy, int dirtinessRenderStart, int hungerRenderStart, int sleepinessRenderStart
+ int isHungry, int isDirty, int isBored, int dirtinessRenderStart, int hungerRenderStart, int boredomRenderStart
 });
 
 
@@ -914,14 +908,14 @@ class __$ThresholdsConfigCopyWithImpl<$Res>
 
 /// Create a copy of ThresholdsConfig
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? isHungry = null,Object? isDirty = null,Object? isSleepy = null,Object? dirtinessRenderStart = null,Object? hungerRenderStart = null,Object? sleepinessRenderStart = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? isHungry = null,Object? isDirty = null,Object? isBored = null,Object? dirtinessRenderStart = null,Object? hungerRenderStart = null,Object? boredomRenderStart = null,}) {
   return _then(_ThresholdsConfig(
 isHungry: null == isHungry ? _self.isHungry : isHungry // ignore: cast_nullable_to_non_nullable
 as int,isDirty: null == isDirty ? _self.isDirty : isDirty // ignore: cast_nullable_to_non_nullable
-as int,isSleepy: null == isSleepy ? _self.isSleepy : isSleepy // ignore: cast_nullable_to_non_nullable
+as int,isBored: null == isBored ? _self.isBored : isBored // ignore: cast_nullable_to_non_nullable
 as int,dirtinessRenderStart: null == dirtinessRenderStart ? _self.dirtinessRenderStart : dirtinessRenderStart // ignore: cast_nullable_to_non_nullable
 as int,hungerRenderStart: null == hungerRenderStart ? _self.hungerRenderStart : hungerRenderStart // ignore: cast_nullable_to_non_nullable
-as int,sleepinessRenderStart: null == sleepinessRenderStart ? _self.sleepinessRenderStart : sleepinessRenderStart // ignore: cast_nullable_to_non_nullable
+as int,boredomRenderStart: null == boredomRenderStart ? _self.boredomRenderStart : boredomRenderStart // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -933,7 +927,7 @@ as int,
 /// @nodoc
 mixin _$LimitsConfig {
 
- int get min; int get max; int get defaultHappiness; int get defaultEnergy; int get maxProgressHours;
+ int get min; int get max; int get maxProgressHours;
 /// Create a copy of LimitsConfig
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -946,16 +940,16 @@ $LimitsConfigCopyWith<LimitsConfig> get copyWith => _$LimitsConfigCopyWithImpl<L
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LimitsConfig&&(identical(other.min, min) || other.min == min)&&(identical(other.max, max) || other.max == max)&&(identical(other.defaultHappiness, defaultHappiness) || other.defaultHappiness == defaultHappiness)&&(identical(other.defaultEnergy, defaultEnergy) || other.defaultEnergy == defaultEnergy)&&(identical(other.maxProgressHours, maxProgressHours) || other.maxProgressHours == maxProgressHours));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LimitsConfig&&(identical(other.min, min) || other.min == min)&&(identical(other.max, max) || other.max == max)&&(identical(other.maxProgressHours, maxProgressHours) || other.maxProgressHours == maxProgressHours));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,min,max,defaultHappiness,defaultEnergy,maxProgressHours);
+int get hashCode => Object.hash(runtimeType,min,max,maxProgressHours);
 
 @override
 String toString() {
-  return 'LimitsConfig(min: $min, max: $max, defaultHappiness: $defaultHappiness, defaultEnergy: $defaultEnergy, maxProgressHours: $maxProgressHours)';
+  return 'LimitsConfig(min: $min, max: $max, maxProgressHours: $maxProgressHours)';
 }
 
 
@@ -966,7 +960,7 @@ abstract mixin class $LimitsConfigCopyWith<$Res>  {
   factory $LimitsConfigCopyWith(LimitsConfig value, $Res Function(LimitsConfig) _then) = _$LimitsConfigCopyWithImpl;
 @useResult
 $Res call({
- int min, int max, int defaultHappiness, int defaultEnergy, int maxProgressHours
+ int min, int max, int maxProgressHours
 });
 
 
@@ -983,12 +977,10 @@ class _$LimitsConfigCopyWithImpl<$Res>
 
 /// Create a copy of LimitsConfig
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? min = null,Object? max = null,Object? defaultHappiness = null,Object? defaultEnergy = null,Object? maxProgressHours = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? min = null,Object? max = null,Object? maxProgressHours = null,}) {
   return _then(_self.copyWith(
 min: null == min ? _self.min : min // ignore: cast_nullable_to_non_nullable
 as int,max: null == max ? _self.max : max // ignore: cast_nullable_to_non_nullable
-as int,defaultHappiness: null == defaultHappiness ? _self.defaultHappiness : defaultHappiness // ignore: cast_nullable_to_non_nullable
-as int,defaultEnergy: null == defaultEnergy ? _self.defaultEnergy : defaultEnergy // ignore: cast_nullable_to_non_nullable
 as int,maxProgressHours: null == maxProgressHours ? _self.maxProgressHours : maxProgressHours // ignore: cast_nullable_to_non_nullable
 as int,
   ));
@@ -1075,10 +1067,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int min,  int max,  int defaultHappiness,  int defaultEnergy,  int maxProgressHours)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int min,  int max,  int maxProgressHours)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LimitsConfig() when $default != null:
-return $default(_that.min,_that.max,_that.defaultHappiness,_that.defaultEnergy,_that.maxProgressHours);case _:
+return $default(_that.min,_that.max,_that.maxProgressHours);case _:
   return orElse();
 
 }
@@ -1096,10 +1088,10 @@ return $default(_that.min,_that.max,_that.defaultHappiness,_that.defaultEnergy,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int min,  int max,  int defaultHappiness,  int defaultEnergy,  int maxProgressHours)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int min,  int max,  int maxProgressHours)  $default,) {final _that = this;
 switch (_that) {
 case _LimitsConfig():
-return $default(_that.min,_that.max,_that.defaultHappiness,_that.defaultEnergy,_that.maxProgressHours);case _:
+return $default(_that.min,_that.max,_that.maxProgressHours);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1116,10 +1108,10 @@ return $default(_that.min,_that.max,_that.defaultHappiness,_that.defaultEnergy,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int min,  int max,  int defaultHappiness,  int defaultEnergy,  int maxProgressHours)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int min,  int max,  int maxProgressHours)?  $default,) {final _that = this;
 switch (_that) {
 case _LimitsConfig() when $default != null:
-return $default(_that.min,_that.max,_that.defaultHappiness,_that.defaultEnergy,_that.maxProgressHours);case _:
+return $default(_that.min,_that.max,_that.maxProgressHours);case _:
   return null;
 
 }
@@ -1131,13 +1123,11 @@ return $default(_that.min,_that.max,_that.defaultHappiness,_that.defaultEnergy,_
 @JsonSerializable()
 
 class _LimitsConfig implements LimitsConfig {
-  const _LimitsConfig({this.min = 0, this.max = 100, this.defaultHappiness = 80, this.defaultEnergy = 80, this.maxProgressHours = 24});
+  const _LimitsConfig({this.min = 0, this.max = 100, this.maxProgressHours = 24});
   factory _LimitsConfig.fromJson(Map<String, dynamic> json) => _$LimitsConfigFromJson(json);
 
 @override@JsonKey() final  int min;
 @override@JsonKey() final  int max;
-@override@JsonKey() final  int defaultHappiness;
-@override@JsonKey() final  int defaultEnergy;
 @override@JsonKey() final  int maxProgressHours;
 
 /// Create a copy of LimitsConfig
@@ -1153,16 +1143,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LimitsConfig&&(identical(other.min, min) || other.min == min)&&(identical(other.max, max) || other.max == max)&&(identical(other.defaultHappiness, defaultHappiness) || other.defaultHappiness == defaultHappiness)&&(identical(other.defaultEnergy, defaultEnergy) || other.defaultEnergy == defaultEnergy)&&(identical(other.maxProgressHours, maxProgressHours) || other.maxProgressHours == maxProgressHours));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LimitsConfig&&(identical(other.min, min) || other.min == min)&&(identical(other.max, max) || other.max == max)&&(identical(other.maxProgressHours, maxProgressHours) || other.maxProgressHours == maxProgressHours));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,min,max,defaultHappiness,defaultEnergy,maxProgressHours);
+int get hashCode => Object.hash(runtimeType,min,max,maxProgressHours);
 
 @override
 String toString() {
-  return 'LimitsConfig(min: $min, max: $max, defaultHappiness: $defaultHappiness, defaultEnergy: $defaultEnergy, maxProgressHours: $maxProgressHours)';
+  return 'LimitsConfig(min: $min, max: $max, maxProgressHours: $maxProgressHours)';
 }
 
 
@@ -1173,7 +1163,7 @@ abstract mixin class _$LimitsConfigCopyWith<$Res> implements $LimitsConfigCopyWi
   factory _$LimitsConfigCopyWith(_LimitsConfig value, $Res Function(_LimitsConfig) _then) = __$LimitsConfigCopyWithImpl;
 @override @useResult
 $Res call({
- int min, int max, int defaultHappiness, int defaultEnergy, int maxProgressHours
+ int min, int max, int maxProgressHours
 });
 
 
@@ -1190,12 +1180,10 @@ class __$LimitsConfigCopyWithImpl<$Res>
 
 /// Create a copy of LimitsConfig
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? min = null,Object? max = null,Object? defaultHappiness = null,Object? defaultEnergy = null,Object? maxProgressHours = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? min = null,Object? max = null,Object? maxProgressHours = null,}) {
   return _then(_LimitsConfig(
 min: null == min ? _self.min : min // ignore: cast_nullable_to_non_nullable
 as int,max: null == max ? _self.max : max // ignore: cast_nullable_to_non_nullable
-as int,defaultHappiness: null == defaultHappiness ? _self.defaultHappiness : defaultHappiness // ignore: cast_nullable_to_non_nullable
-as int,defaultEnergy: null == defaultEnergy ? _self.defaultEnergy : defaultEnergy // ignore: cast_nullable_to_non_nullable
 as int,maxProgressHours: null == maxProgressHours ? _self.maxProgressHours : maxProgressHours // ignore: cast_nullable_to_non_nullable
 as int,
   ));

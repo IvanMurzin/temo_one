@@ -21,28 +21,16 @@ abstract class GameConfig with _$GameConfig {
   /// Default configuration values (matches assets/config/game_config.json).
   /// Used as fallback when config loading fails.
   factory GameConfig.defaults() => const GameConfig(
-    decay: DecayConfig(
-      hungerPerHour: 5.0,
-      dirtinessPerHour: 3.0,
-      sleepinessPerHour: 4.0,
-      happinessPerHour: 2.0,
-      energyPerHour: 3.0,
-    ),
+    decay: DecayConfig(hungerPerHour: 5.0, dirtinessPerHour: 3.0, boredomPerHour: 4.0),
     thresholds: ThresholdsConfig(
       isHungry: 60,
       isDirty: 60,
-      isSleepy: 60,
+      isBored: 60,
       dirtinessRenderStart: 35,
       hungerRenderStart: 55,
-      sleepinessRenderStart: 60,
+      boredomRenderStart: 60,
     ),
-    limits: LimitsConfig(
-      min: 0,
-      max: 100,
-      defaultHappiness: 80,
-      defaultEnergy: 80,
-      maxProgressHours: 24,
-    ),
+    limits: LimitsConfig(min: 0, max: 100, maxProgressHours: 24),
     rewards: RewardsConfig(minigameBase: 10, rewardedAdBase: 25),
     shop: ShopConfig(accessoryPrices: {"bow": 50, "glasses": 75, "wristbands": 30}),
   );
@@ -53,9 +41,7 @@ abstract class DecayConfig with _$DecayConfig {
   const factory DecayConfig({
     @Default(5.0) double hungerPerHour,
     @Default(3.0) double dirtinessPerHour,
-    @Default(4.0) double sleepinessPerHour,
-    @Default(2.0) double happinessPerHour,
-    @Default(3.0) double energyPerHour,
+    @Default(4.0) double boredomPerHour,
   }) = _DecayConfig;
 
   factory DecayConfig.fromJson(Map<String, dynamic> json) => _$DecayConfigFromJson(json);
@@ -66,10 +52,10 @@ abstract class ThresholdsConfig with _$ThresholdsConfig {
   const factory ThresholdsConfig({
     @Default(60) int isHungry,
     @Default(60) int isDirty,
-    @Default(60) int isSleepy,
+    @Default(60) int isBored,
     @Default(35) int dirtinessRenderStart,
     @Default(55) int hungerRenderStart,
-    @Default(60) int sleepinessRenderStart,
+    @Default(60) int boredomRenderStart,
   }) = _ThresholdsConfig;
 
   factory ThresholdsConfig.fromJson(Map<String, dynamic> json) => _$ThresholdsConfigFromJson(json);
@@ -80,8 +66,6 @@ abstract class LimitsConfig with _$LimitsConfig {
   const factory LimitsConfig({
     @Default(0) int min,
     @Default(100) int max,
-    @Default(80) int defaultHappiness,
-    @Default(80) int defaultEnergy,
     @Default(24) int maxProgressHours, // Maximum hours to apply in one session (anti-cheat)
   }) = _LimitsConfig;
 

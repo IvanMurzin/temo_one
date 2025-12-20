@@ -32,48 +32,42 @@ _DecayConfigDto _$DecayConfigDtoFromJson(Map<String, dynamic> json) =>
     _DecayConfigDto(
       hungerPerHour: (json['hungerPerHour'] as num?)?.toDouble() ?? 5.0,
       dirtinessPerHour: (json['dirtinessPerHour'] as num?)?.toDouble() ?? 3.0,
-      sleepinessPerHour: (json['sleepinessPerHour'] as num?)?.toDouble() ?? 4.0,
-      happinessPerHour: (json['happinessPerHour'] as num?)?.toDouble() ?? 2.0,
-      energyPerHour: (json['energyPerHour'] as num?)?.toDouble() ?? 3.0,
+      boredomPerHour: (json['boredomPerHour'] as num?)?.toDouble() ?? 4.0,
     );
 
 Map<String, dynamic> _$DecayConfigDtoToJson(_DecayConfigDto instance) =>
     <String, dynamic>{
       'hungerPerHour': instance.hungerPerHour,
       'dirtinessPerHour': instance.dirtinessPerHour,
-      'sleepinessPerHour': instance.sleepinessPerHour,
-      'happinessPerHour': instance.happinessPerHour,
-      'energyPerHour': instance.energyPerHour,
+      'boredomPerHour': instance.boredomPerHour,
     };
 
-_ThresholdsConfigDto _$ThresholdsConfigDtoFromJson(
-  Map<String, dynamic> json,
-) => _ThresholdsConfigDto(
-  isHungry: (json['isHungry'] as num?)?.toInt() ?? 60,
-  isDirty: (json['isDirty'] as num?)?.toInt() ?? 60,
-  isSleepy: (json['isSleepy'] as num?)?.toInt() ?? 60,
-  dirtinessRenderStart: (json['dirtinessRenderStart'] as num?)?.toInt() ?? 35,
-  hungerRenderStart: (json['hungerRenderStart'] as num?)?.toInt() ?? 55,
-  sleepinessRenderStart: (json['sleepinessRenderStart'] as num?)?.toInt() ?? 60,
-);
+_ThresholdsConfigDto _$ThresholdsConfigDtoFromJson(Map<String, dynamic> json) =>
+    _ThresholdsConfigDto(
+      isHungry: (json['isHungry'] as num?)?.toInt() ?? 60,
+      isDirty: (json['isDirty'] as num?)?.toInt() ?? 60,
+      isBored: (json['isBored'] as num?)?.toInt() ?? 60,
+      dirtinessRenderStart:
+          (json['dirtinessRenderStart'] as num?)?.toInt() ?? 35,
+      hungerRenderStart: (json['hungerRenderStart'] as num?)?.toInt() ?? 55,
+      boredomRenderStart: (json['boredomRenderStart'] as num?)?.toInt() ?? 60,
+    );
 
 Map<String, dynamic> _$ThresholdsConfigDtoToJson(
   _ThresholdsConfigDto instance,
 ) => <String, dynamic>{
   'isHungry': instance.isHungry,
   'isDirty': instance.isDirty,
-  'isSleepy': instance.isSleepy,
+  'isBored': instance.isBored,
   'dirtinessRenderStart': instance.dirtinessRenderStart,
   'hungerRenderStart': instance.hungerRenderStart,
-  'sleepinessRenderStart': instance.sleepinessRenderStart,
+  'boredomRenderStart': instance.boredomRenderStart,
 };
 
 _LimitsConfigDto _$LimitsConfigDtoFromJson(Map<String, dynamic> json) =>
     _LimitsConfigDto(
       min: (json['min'] as num?)?.toInt() ?? 0,
       max: (json['max'] as num?)?.toInt() ?? 100,
-      defaultHappiness: (json['defaultHappiness'] as num?)?.toInt() ?? 80,
-      defaultEnergy: (json['defaultEnergy'] as num?)?.toInt() ?? 80,
       maxProgressHours: (json['maxProgressHours'] as num?)?.toInt() ?? 24,
     );
 
@@ -81,8 +75,6 @@ Map<String, dynamic> _$LimitsConfigDtoToJson(_LimitsConfigDto instance) =>
     <String, dynamic>{
       'min': instance.min,
       'max': instance.max,
-      'defaultHappiness': instance.defaultHappiness,
-      'defaultEnergy': instance.defaultEnergy,
       'maxProgressHours': instance.maxProgressHours,
     };
 

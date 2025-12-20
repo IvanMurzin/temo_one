@@ -33,7 +33,7 @@ class _ProgressionDebugOverlayState extends State<ProgressionDebugOverlay> {
               report: report,
               hunger: states.hunger,
               dirtiness: states.dirtiness,
-              sleepiness: states.sleepiness,
+              boredom: states.boredom,
               thresholds: gameState.configSnapshot.thresholds,
               decay: gameState.configSnapshot.decay,
             );
@@ -72,7 +72,7 @@ class _DebugData {
   final ProgressionReport? report;
   final int hunger;
   final int dirtiness;
-  final int sleepiness;
+  final int boredom;
   final ThresholdsConfig thresholds;
   final DecayConfig decay;
 
@@ -80,7 +80,7 @@ class _DebugData {
     required this.report,
     required this.hunger,
     required this.dirtiness,
-    required this.sleepiness,
+    required this.boredom,
     required this.thresholds,
     required this.decay,
   });
@@ -126,11 +126,11 @@ class _ExpandedContent extends StatelessWidget {
     final thresholds = data.thresholds;
     final decay = data.decay;
 
-    // Create minimal PetStates for condition service (only need hunger/dirtiness/sleepiness)
+    // Create minimal PetStates for condition service (only need hunger/dirtiness/boredom)
     final minimalStates = PetStates(
       hunger: data.hunger,
       dirtiness: data.dirtiness,
-      sleepiness: data.sleepiness,
+      boredom: data.boredom,
     );
 
     // Create minimal GameConfig for condition service (only need thresholds and decay)
@@ -184,7 +184,7 @@ class _ExpandedContent extends StatelessWidget {
         ),
         _InfoRow("hungerPerHour", "${data.decay.hungerPerHour}"),
         _InfoRow("dirtinessPerHour", "${data.decay.dirtinessPerHour}"),
-        _InfoRow("sleepinessPerHour", "${data.decay.sleepinessPerHour}"),
+        _InfoRow("boredomPerHour", "${data.decay.boredomPerHour}"),
         const SizedBox(height: 4),
         const Text(
           "Thresholds:",
@@ -192,10 +192,10 @@ class _ExpandedContent extends StatelessWidget {
         ),
         _InfoRow("isHungry", "${thresholds.isHungry}"),
         _InfoRow("isDirty", "${thresholds.isDirty}"),
-        _InfoRow("isSleepy", "${thresholds.isSleepy}"),
+        _InfoRow("isBored", "${thresholds.isBored}"),
         _InfoRow("hungerRenderStart", "${thresholds.hungerRenderStart}"),
         _InfoRow("dirtinessRenderStart", "${thresholds.dirtinessRenderStart}"),
-        _InfoRow("sleepinessRenderStart", "${thresholds.sleepinessRenderStart}"),
+        _InfoRow("boredomRenderStart", "${thresholds.boredomRenderStart}"),
         const SizedBox(height: 4),
         const Text(
           "States (raw):",
@@ -203,7 +203,7 @@ class _ExpandedContent extends StatelessWidget {
         ),
         _InfoRow("hunger", "${data.hunger}"),
         _InfoRow("dirtiness", "${data.dirtiness}"),
-        _InfoRow("sleepiness", "${data.sleepiness}"),
+        _InfoRow("boredom", "${data.boredom}"),
         const SizedBox(height: 4),
         const Text(
           "Resolved:",
@@ -220,9 +220,9 @@ class _ExpandedContent extends StatelessWidget {
           isWarning: conditionService.isDirty(minimalStates, minimalConfig),
         ),
         _InfoRow(
-          "isSleepy",
-          conditionService.isSleepy(minimalStates, minimalConfig).toString(),
-          isWarning: conditionService.isSleepy(minimalStates, minimalConfig),
+          "isBored",
+          conditionService.isBored(minimalStates, minimalConfig).toString(),
+          isWarning: conditionService.isBored(minimalStates, minimalConfig),
         ),
       ],
     );

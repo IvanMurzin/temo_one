@@ -1,24 +1,20 @@
 {
   "decay": {
-    "hungerPerHour": 5.0,
-    "dirtinessPerHour": 3.0,
-    "sleepinessPerHour": 4.0,
-    "happinessPerHour": 2.0,
-    "energyPerHour": 3.0
+    "hungerPerHour": 50.0,
+    "dirtinessPerHour": 30.0,
+    "boredomPerHour": 40.0
   },
   "thresholds": {
     "isHungry": 60,
     "isDirty": 60,
-    "isSleepy": 60,
+    "isBored": 60,
     "dirtinessRenderStart": 35,
     "hungerRenderStart": 55,
-    "sleepinessRenderStart": 60
+    "boredomRenderStart": 60
   },
   "limits": {
     "min": 0,
     "max": 100,
-    "defaultHappiness": 80,
-    "defaultEnergy": 80,
     "maxProgressHours": 24
   },
   "rewards": {

@@ -207,3 +207,48 @@
 - Layout: SafeArea + Center, fixed width meters (80px each), consistent spacing (12px between meters)
 - Performance: BlocSelector still selects only PetStates + ThresholdsConfig (minimal rebuild scope)
 - Files: pet_status_hud.dart
+
+## Task: Remove Happiness and Energy Stats
+- Removed happiness/energy from game_config.json (happinessPerHour, energyPerHour, defaultHappiness, defaultEnergy)
+- Removed happiness/energy from PetStates domain entity (kept only hunger, dirtiness, sleepiness, isSick)
+- Updated PetStatesDto: kept happiness/energy as optional with defaults (for old save compatibility, read but not used)
+- Updated PetMapper: removed happiness/energy mapping to domain (old saves can still be loaded safely)
+- Removed happiness/energy from GameConfig domain and DTO (DecayConfig, LimitsConfig)
+- Updated GameMapper: removed happiness/energy from config mapping
+- Updated TimeProgressionService: removed happiness/energy progression logic (only applies hunger/dirtiness/sleepiness)
+- Updated GameCubit.tickInSession: removed happiness/energy from state change comparison (only compares hunger/dirtiness/sleepiness)
+- ProgressionDebugOverlay already clean (no happiness/energy references)
+- Files: game_config.json, pet_states.dart, pet_dto.dart, pet_mapper.dart, game_config.dart, game_config_dto.dart, game_mapper.dart, time_progression_service.dart, game_cubit.dart
+
+## Task: Replace Sleepiness with Boredom
+- Updated game_config.json: sleepinessPerHour->boredomPerHour, isSleepy->isBored, sleepinessRenderStart->boredomRenderStart
+- Updated GameConfig domain and DTO: renamed all sleepiness fields to boredom
+- Updated PetStates domain: sleepiness->boredom (removed deprecated isSleepy getter)
+- Updated PetStatesDto: added boredom field, kept sleepiness as legacy field for migration
+- Updated PetMapper: migration logic maps sleepiness->boredom for old saves (prefers boredom if >0, otherwise uses sleepiness)
+- Updated TimeProgressionService: applies boredomPerHour as badness increase
+- Updated PetConditionService: isSleepy->isBored, sleepinessNorm->boredomNorm
+- Updated pet_status_hud.dart: ALERT meter->FUN meter (100-boredom), icon changed to toys_rounded
+- Updated progression_debug_overlay.dart: all sleepiness references->boredom
+- Updated pet_state_badges.dart: SleepyBubble->BoredBubble (shows "..." dots, toys icon)
+- Updated pet_state_scene_overlay.dart: sleepiness->boredom in all calculations
+- Renamed sleepy_overlay.dart to bored_overlay.dart (draws dots instead of Z's)
+- Updated GameCubit: all logging references sleepiness->boredom
+- Updated pet_preview_cubit.dart: setSleepiness->setBoredom, presetSleepy->presetBored
+- Updated pet_states_debug_panel.dart: "Sleepiness"->"Boredom", presetSleepy->presetBored
+- Updated rendering_constants.dart: sleepinessStartThreshold->boredomStartThreshold (deprecated)
+- Migration: handled in PetMapper (reads sleepiness from old saves, maps to boredom)
+- Files: game_config.json, game_config.dart, game_config_dto.dart, game_mapper.dart, pet_states.dart, pet_dto.dart, pet_mapper.dart, time_progression_service.dart, pet_condition_service.dart, pet_status_hud.dart, progression_debug_overlay.dart, pet_state_badges.dart, pet_state_scene_overlay.dart, game_cubit.dart, pet_preview_cubit.dart, pet_states_debug_panel.dart, rendering_constants.dart
+
+## Task: Code Cleanup (Remove Unused Code)
+- Deleted unused BoredOverlay class (bored_overlay.dart) - overlays now handled by PetStateBadges widget
+- Deleted unused HungryOverlay class (hungry_overlay.dart) - overlays now handled by PetStateBadges widget
+- Fixed import ordering in dirt_overlay_layer.dart (dart:ui before package imports)
+- All code compiles cleanly with no warnings or errors
+
+## Task: Final Cleanup - Remove All Legacy Fields
+- Removed sleepiness, happiness, energy from PetStatesDto (no migration needed, no production)
+- Simplified PetMapper: removed migration logic, direct mapping boredom
+- PetStatesDto now contains only: hunger, dirtiness, boredom, isSick
+- All legacy fields completely removed from codebase
+- Files: pet_dto.dart, pet_mapper.dart

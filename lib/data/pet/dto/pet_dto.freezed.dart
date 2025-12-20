@@ -374,7 +374,7 @@ $EquippedCosmeticsDtoCopyWith<$Res> get cosmetics {
 /// @nodoc
 mixin _$PetStatesDto {
 
- int get hunger; int get dirtiness; int get sleepiness; int get happiness; int get energy; bool get isSick;
+ int get hunger; int get dirtiness; int get boredom; bool get isSick;
 /// Create a copy of PetStatesDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -387,16 +387,16 @@ $PetStatesDtoCopyWith<PetStatesDto> get copyWith => _$PetStatesDtoCopyWithImpl<P
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PetStatesDto&&(identical(other.hunger, hunger) || other.hunger == hunger)&&(identical(other.dirtiness, dirtiness) || other.dirtiness == dirtiness)&&(identical(other.sleepiness, sleepiness) || other.sleepiness == sleepiness)&&(identical(other.happiness, happiness) || other.happiness == happiness)&&(identical(other.energy, energy) || other.energy == energy)&&(identical(other.isSick, isSick) || other.isSick == isSick));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PetStatesDto&&(identical(other.hunger, hunger) || other.hunger == hunger)&&(identical(other.dirtiness, dirtiness) || other.dirtiness == dirtiness)&&(identical(other.boredom, boredom) || other.boredom == boredom)&&(identical(other.isSick, isSick) || other.isSick == isSick));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,hunger,dirtiness,sleepiness,happiness,energy,isSick);
+int get hashCode => Object.hash(runtimeType,hunger,dirtiness,boredom,isSick);
 
 @override
 String toString() {
-  return 'PetStatesDto(hunger: $hunger, dirtiness: $dirtiness, sleepiness: $sleepiness, happiness: $happiness, energy: $energy, isSick: $isSick)';
+  return 'PetStatesDto(hunger: $hunger, dirtiness: $dirtiness, boredom: $boredom, isSick: $isSick)';
 }
 
 
@@ -407,7 +407,7 @@ abstract mixin class $PetStatesDtoCopyWith<$Res>  {
   factory $PetStatesDtoCopyWith(PetStatesDto value, $Res Function(PetStatesDto) _then) = _$PetStatesDtoCopyWithImpl;
 @useResult
 $Res call({
- int hunger, int dirtiness, int sleepiness, int happiness, int energy, bool isSick
+ int hunger, int dirtiness, int boredom, bool isSick
 });
 
 
@@ -424,13 +424,11 @@ class _$PetStatesDtoCopyWithImpl<$Res>
 
 /// Create a copy of PetStatesDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? hunger = null,Object? dirtiness = null,Object? sleepiness = null,Object? happiness = null,Object? energy = null,Object? isSick = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? hunger = null,Object? dirtiness = null,Object? boredom = null,Object? isSick = null,}) {
   return _then(_self.copyWith(
 hunger: null == hunger ? _self.hunger : hunger // ignore: cast_nullable_to_non_nullable
 as int,dirtiness: null == dirtiness ? _self.dirtiness : dirtiness // ignore: cast_nullable_to_non_nullable
-as int,sleepiness: null == sleepiness ? _self.sleepiness : sleepiness // ignore: cast_nullable_to_non_nullable
-as int,happiness: null == happiness ? _self.happiness : happiness // ignore: cast_nullable_to_non_nullable
-as int,energy: null == energy ? _self.energy : energy // ignore: cast_nullable_to_non_nullable
+as int,boredom: null == boredom ? _self.boredom : boredom // ignore: cast_nullable_to_non_nullable
 as int,isSick: null == isSick ? _self.isSick : isSick // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
@@ -517,10 +515,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int hunger,  int dirtiness,  int sleepiness,  int happiness,  int energy,  bool isSick)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int hunger,  int dirtiness,  int boredom,  bool isSick)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PetStatesDto() when $default != null:
-return $default(_that.hunger,_that.dirtiness,_that.sleepiness,_that.happiness,_that.energy,_that.isSick);case _:
+return $default(_that.hunger,_that.dirtiness,_that.boredom,_that.isSick);case _:
   return orElse();
 
 }
@@ -538,10 +536,10 @@ return $default(_that.hunger,_that.dirtiness,_that.sleepiness,_that.happiness,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int hunger,  int dirtiness,  int sleepiness,  int happiness,  int energy,  bool isSick)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int hunger,  int dirtiness,  int boredom,  bool isSick)  $default,) {final _that = this;
 switch (_that) {
 case _PetStatesDto():
-return $default(_that.hunger,_that.dirtiness,_that.sleepiness,_that.happiness,_that.energy,_that.isSick);case _:
+return $default(_that.hunger,_that.dirtiness,_that.boredom,_that.isSick);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -558,10 +556,10 @@ return $default(_that.hunger,_that.dirtiness,_that.sleepiness,_that.happiness,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int hunger,  int dirtiness,  int sleepiness,  int happiness,  int energy,  bool isSick)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int hunger,  int dirtiness,  int boredom,  bool isSick)?  $default,) {final _that = this;
 switch (_that) {
 case _PetStatesDto() when $default != null:
-return $default(_that.hunger,_that.dirtiness,_that.sleepiness,_that.happiness,_that.energy,_that.isSick);case _:
+return $default(_that.hunger,_that.dirtiness,_that.boredom,_that.isSick);case _:
   return null;
 
 }
@@ -573,14 +571,12 @@ return $default(_that.hunger,_that.dirtiness,_that.sleepiness,_that.happiness,_t
 @JsonSerializable()
 
 class _PetStatesDto implements PetStatesDto {
-  const _PetStatesDto({required this.hunger, required this.dirtiness, required this.sleepiness, required this.happiness, required this.energy, required this.isSick});
+  const _PetStatesDto({required this.hunger, required this.dirtiness, required this.boredom, required this.isSick});
   factory _PetStatesDto.fromJson(Map<String, dynamic> json) => _$PetStatesDtoFromJson(json);
 
 @override final  int hunger;
 @override final  int dirtiness;
-@override final  int sleepiness;
-@override final  int happiness;
-@override final  int energy;
+@override final  int boredom;
 @override final  bool isSick;
 
 /// Create a copy of PetStatesDto
@@ -596,16 +592,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PetStatesDto&&(identical(other.hunger, hunger) || other.hunger == hunger)&&(identical(other.dirtiness, dirtiness) || other.dirtiness == dirtiness)&&(identical(other.sleepiness, sleepiness) || other.sleepiness == sleepiness)&&(identical(other.happiness, happiness) || other.happiness == happiness)&&(identical(other.energy, energy) || other.energy == energy)&&(identical(other.isSick, isSick) || other.isSick == isSick));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PetStatesDto&&(identical(other.hunger, hunger) || other.hunger == hunger)&&(identical(other.dirtiness, dirtiness) || other.dirtiness == dirtiness)&&(identical(other.boredom, boredom) || other.boredom == boredom)&&(identical(other.isSick, isSick) || other.isSick == isSick));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,hunger,dirtiness,sleepiness,happiness,energy,isSick);
+int get hashCode => Object.hash(runtimeType,hunger,dirtiness,boredom,isSick);
 
 @override
 String toString() {
-  return 'PetStatesDto(hunger: $hunger, dirtiness: $dirtiness, sleepiness: $sleepiness, happiness: $happiness, energy: $energy, isSick: $isSick)';
+  return 'PetStatesDto(hunger: $hunger, dirtiness: $dirtiness, boredom: $boredom, isSick: $isSick)';
 }
 
 
@@ -616,7 +612,7 @@ abstract mixin class _$PetStatesDtoCopyWith<$Res> implements $PetStatesDtoCopyWi
   factory _$PetStatesDtoCopyWith(_PetStatesDto value, $Res Function(_PetStatesDto) _then) = __$PetStatesDtoCopyWithImpl;
 @override @useResult
 $Res call({
- int hunger, int dirtiness, int sleepiness, int happiness, int energy, bool isSick
+ int hunger, int dirtiness, int boredom, bool isSick
 });
 
 
@@ -633,13 +629,11 @@ class __$PetStatesDtoCopyWithImpl<$Res>
 
 /// Create a copy of PetStatesDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? hunger = null,Object? dirtiness = null,Object? sleepiness = null,Object? happiness = null,Object? energy = null,Object? isSick = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? hunger = null,Object? dirtiness = null,Object? boredom = null,Object? isSick = null,}) {
   return _then(_PetStatesDto(
 hunger: null == hunger ? _self.hunger : hunger // ignore: cast_nullable_to_non_nullable
 as int,dirtiness: null == dirtiness ? _self.dirtiness : dirtiness // ignore: cast_nullable_to_non_nullable
-as int,sleepiness: null == sleepiness ? _self.sleepiness : sleepiness // ignore: cast_nullable_to_non_nullable
-as int,happiness: null == happiness ? _self.happiness : happiness // ignore: cast_nullable_to_non_nullable
-as int,energy: null == energy ? _self.energy : energy // ignore: cast_nullable_to_non_nullable
+as int,boredom: null == boredom ? _self.boredom : boredom // ignore: cast_nullable_to_non_nullable
 as int,isSick: null == isSick ? _self.isSick : isSick // ignore: cast_nullable_to_non_nullable
 as bool,
   ));

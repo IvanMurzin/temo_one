@@ -11,11 +11,7 @@ abstract class PetStates with _$PetStates {
   const factory PetStates({
     @Default(0) int hunger,
     @Default(0) int dirtiness,
-    @Default(0) int sleepiness,
-
-    /// 0..100 (0 bad, 100 good)
-    @Default(80) int happiness,
-    @Default(80) int energy,
+    @Default(0) int boredom,
 
     /// Placeholders for future states (disease, stress, etc.)
     @Default(false) bool isSick,
@@ -30,9 +26,4 @@ abstract class PetStates with _$PetStates {
   /// This getter uses hardcoded threshold and will be removed.
   @Deprecated("Use PetConditionService.isDirty(states, config) instead")
   bool get isDirty => dirtiness >= 60;
-
-  /// @deprecated Use PetConditionService.isSleepy(states, config) instead.
-  /// This getter uses hardcoded threshold and will be removed.
-  @Deprecated("Use PetConditionService.isSleepy(states, config) instead")
-  bool get isSleepy => sleepiness >= 60;
 }

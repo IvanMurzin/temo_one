@@ -106,10 +106,6 @@ import 'package:temo_one/presentation/pet/rendering/layout/pet_layout.dart'
     as _i80;
 import 'package:temo_one/presentation/pet/rendering/overlays/dirt_overlay.dart'
     as _i280;
-import 'package:temo_one/presentation/pet/rendering/overlays/hungry_overlay.dart'
-    as _i886;
-import 'package:temo_one/presentation/pet/rendering/overlays/sleepy_overlay.dart'
-    as _i311;
 import 'package:temo_one/presentation/pet/rendering/patterns/gradient_pattern.dart'
     as _i229;
 import 'package:temo_one/presentation/pet/rendering/patterns/pattern_engine.dart'
@@ -160,8 +156,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i72.TailLayer>(() => _i72.TailLayer());
     gh.lazySingleton<_i80.PetLayout>(() => const _i80.PetLayout());
     gh.lazySingleton<_i280.DirtOverlay>(() => _i280.DirtOverlay());
-    gh.lazySingleton<_i886.HungryOverlay>(() => _i886.HungryOverlay());
-    gh.lazySingleton<_i311.SleepyOverlay>(() => _i311.SleepyOverlay());
     gh.lazySingleton<_i229.GradientPattern>(() => _i229.GradientPattern());
     gh.lazySingleton<_i1063.SpecklePattern>(() => _i1063.SpecklePattern());
     gh.lazySingleton<_i517.SpotPattern>(() => _i517.SpotPattern());

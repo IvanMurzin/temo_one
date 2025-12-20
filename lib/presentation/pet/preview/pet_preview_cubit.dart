@@ -23,42 +23,41 @@ class PetPreviewCubit extends Cubit<PetPreviewState> {
   void setDirtiness(double v) =>
       emit(state.copyWith(states: state.states.copyWith(dirtiness: v.round().clamp(0, 100))));
 
-  void setSleepiness(double v) =>
-      emit(state.copyWith(states: state.states.copyWith(sleepiness: v.round().clamp(0, 100))));
+  void setBoredom(double v) =>
+      emit(state.copyWith(states: state.states.copyWith(boredom: v.round().clamp(0, 100))));
 
   void presetClean() => emit(
     state.copyWith(
       enabled: true,
-      states: state.states.copyWith(hunger: 0, dirtiness: 0, sleepiness: 0),
+      states: state.states.copyWith(hunger: 0, dirtiness: 0, boredom: 0),
     ),
   );
 
   void presetHungry() => emit(
     state.copyWith(
       enabled: true,
-      states: state.states.copyWith(hunger: 95, dirtiness: 0, sleepiness: 0),
+      states: state.states.copyWith(hunger: 95, dirtiness: 0, boredom: 0),
     ),
   );
 
   void presetDirty() => emit(
     state.copyWith(
       enabled: true,
-      states: state.states.copyWith(hunger: 0, dirtiness: 95, sleepiness: 0),
+      states: state.states.copyWith(hunger: 0, dirtiness: 95, boredom: 0),
     ),
   );
 
-  void presetSleepy() => emit(
+  void presetBored() => emit(
     state.copyWith(
       enabled: true,
-      states: state.states.copyWith(hunger: 0, dirtiness: 0, sleepiness: 95),
+      states: state.states.copyWith(hunger: 0, dirtiness: 0, boredom: 95),
     ),
   );
 
   void presetAllBad() => emit(
     state.copyWith(
       enabled: true,
-      states: state.states.copyWith(hunger: 95, dirtiness: 95, sleepiness: 95),
+      states: state.states.copyWith(hunger: 95, dirtiness: 95, boredom: 95),
     ),
   );
 }
-

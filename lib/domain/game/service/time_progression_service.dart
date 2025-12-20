@@ -57,7 +57,7 @@ class TimeProgressionService {
     final decay = config.decay;
     final limits = config.limits;
 
-    // Hunger, dirtiness, sleepiness: INCREASE with time (0 = good, 100 = bad)
+    // Hunger, dirtiness, boredom: INCREASE with time (0 = good, 100 = bad)
     // Formula: newStat = (oldStat + ratePerHour * hoursPassed).round().clamp(min, max)
     final hungerDelta = decay.hungerPerHour * hoursPassed;
     final newHunger = (states.hunger + hungerDelta).round().clamp(limits.min, limits.max);
@@ -65,26 +65,9 @@ class TimeProgressionService {
     final dirtinessDelta = decay.dirtinessPerHour * hoursPassed;
     final newDirtiness = (states.dirtiness + dirtinessDelta).round().clamp(limits.min, limits.max);
 
-    final sleepinessDelta = decay.sleepinessPerHour * hoursPassed;
-    final newSleepiness = (states.sleepiness + sleepinessDelta).round().clamp(
-      limits.min,
-      limits.max,
-    );
+    final boredomDelta = decay.boredomPerHour * hoursPassed;
+    final newBoredom = (states.boredom + boredomDelta).round().clamp(limits.min, limits.max);
 
-    // Happiness, energy: DECREASE with time (0 = bad, 100 = good)
-    // Formula: newStat = (oldStat - ratePerHour * hoursPassed).round().clamp(min, max)
-    final happinessDelta = decay.happinessPerHour * hoursPassed;
-    final newHappiness = (states.happiness - happinessDelta).round().clamp(limits.min, limits.max);
-
-    final energyDelta = decay.energyPerHour * hoursPassed;
-    final newEnergy = (states.energy - energyDelta).round().clamp(limits.min, limits.max);
-
-    return states.copyWith(
-      hunger: newHunger,
-      dirtiness: newDirtiness,
-      sleepiness: newSleepiness,
-      happiness: newHappiness,
-      energy: newEnergy,
-    );
+    return states.copyWith(hunger: newHunger, dirtiness: newDirtiness, boredom: newBoredom);
   }
 }

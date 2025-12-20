@@ -47,23 +47,19 @@ class GameMapper {
       decay: DecayConfig(
         hungerPerHour: dto.decay.hungerPerHour,
         dirtinessPerHour: dto.decay.dirtinessPerHour,
-        sleepinessPerHour: dto.decay.sleepinessPerHour,
-        happinessPerHour: dto.decay.happinessPerHour,
-        energyPerHour: dto.decay.energyPerHour,
+        boredomPerHour: dto.decay.boredomPerHour,
       ),
       thresholds: ThresholdsConfig(
         isHungry: dto.thresholds.isHungry,
         isDirty: dto.thresholds.isDirty,
-        isSleepy: dto.thresholds.isSleepy,
+        isBored: dto.thresholds.isBored,
         dirtinessRenderStart: dto.thresholds.dirtinessRenderStart,
         hungerRenderStart: dto.thresholds.hungerRenderStart,
-        sleepinessRenderStart: dto.thresholds.sleepinessRenderStart,
+        boredomRenderStart: dto.thresholds.boredomRenderStart,
       ),
       limits: LimitsConfig(
         min: dto.limits.min,
         max: dto.limits.max,
-        defaultHappiness: dto.limits.defaultHappiness,
-        defaultEnergy: dto.limits.defaultEnergy,
         maxProgressHours: dto.limits.maxProgressHours,
       ),
       rewards: RewardsConfig(
@@ -79,23 +75,19 @@ class GameMapper {
       decay: DecayConfigDto(
         hungerPerHour: config.decay.hungerPerHour,
         dirtinessPerHour: config.decay.dirtinessPerHour,
-        sleepinessPerHour: config.decay.sleepinessPerHour,
-        happinessPerHour: config.decay.happinessPerHour,
-        energyPerHour: config.decay.energyPerHour,
+        boredomPerHour: config.decay.boredomPerHour,
       ),
       thresholds: ThresholdsConfigDto(
         isHungry: config.thresholds.isHungry,
         isDirty: config.thresholds.isDirty,
-        isSleepy: config.thresholds.isSleepy,
+        isBored: config.thresholds.isBored,
         dirtinessRenderStart: config.thresholds.dirtinessRenderStart,
         hungerRenderStart: config.thresholds.hungerRenderStart,
-        sleepinessRenderStart: config.thresholds.sleepinessRenderStart,
+        boredomRenderStart: config.thresholds.boredomRenderStart,
       ),
       limits: LimitsConfigDto(
         min: config.limits.min,
         max: config.limits.max,
-        defaultHappiness: config.limits.defaultHappiness,
-        defaultEnergy: config.limits.defaultEnergy,
         maxProgressHours: config.limits.maxProgressHours,
       ),
       rewards: RewardsConfigDto(

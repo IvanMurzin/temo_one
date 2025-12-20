@@ -1,8 +1,8 @@
 import "dart:math";
+import "dart:ui" show lerpDouble;
 
 import "package:flutter/material.dart";
 import "package:injectable/injectable.dart";
-import "dart:ui" show lerpDouble;
 
 import "package:temo_one/domain/game/entity/game_config.dart";
 import "package:temo_one/domain/pet/entity/pet_dna.dart";

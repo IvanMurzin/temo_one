@@ -56,8 +56,8 @@ class RenderingConstants {
   static const int dirtinessThreshold = 35; // config.thresholds.dirtinessRenderStart
   @Deprecated("Use GameConfig.thresholds.hungerRenderStart instead")
   static const int hungerStartThreshold = 55; // config.thresholds.hungerRenderStart
-  @Deprecated("Use GameConfig.thresholds.sleepinessRenderStart instead")
-  static const int sleepinessStartThreshold = 60; // config.thresholds.sleepinessRenderStart
+  @Deprecated("Use GameConfig.thresholds.boredomRenderStart instead")
+  static const int boredomStartThreshold = 60; // config.thresholds.boredomRenderStart
 
   // === Seed Offsets (for deterministic randomness) ===
   static const int seedOffsetDirt = 0xD17D17;

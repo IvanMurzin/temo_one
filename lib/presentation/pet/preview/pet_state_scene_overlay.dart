@@ -43,7 +43,7 @@ class PetStateSceneOverlay extends StatelessWidget {
     // Normalized values (0..1) after thresholds
     final ht = conditionService.hungerNorm(states, config);
     final dt = conditionService.dirtinessNorm(states, config);
-    final st = conditionService.sleepinessNorm(states, config);
+    final bt = conditionService.boredomNorm(states, config);
 
     // Animate each channel (works great even with sliders)
     return IgnorePointer(
@@ -58,32 +58,32 @@ class PetStateSceneOverlay extends StatelessWidget {
             curve: Curves.easeOutCubic,
             builder: (context, aD, __) {
               return TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: st),
+                tween: Tween(begin: 0, end: bt),
                 duration: duration,
                 curve: Curves.easeOutCubic,
-                builder: (context, aS, ___) {
+                builder: (context, aB, ___) {
                   // Palette (minimalistic, plush-friendly)
                   final hungryColor = const Color(0xFFFFC76A); // warm amber
                   final dirtyColor = const Color(0xFF8AA38B); // muted green-grey
-                  final sleepyColor = const Color(0xFF7E8BFF); // soft indigo
+                  final boredColor = const Color(0xFF7E8BFF); // soft indigo
 
                   // Weighted tint color
-                  final tint = _mix3(hungryColor, aH, dirtyColor, aD, sleepyColor, aS);
+                  final tint = _mix3(hungryColor, aH, dirtyColor, aD, boredColor, aB);
 
                   // Intensities (tuned to be visible but not "instagram filter")
-                  final tintAlpha = (0.06 + 0.18 * (0.8 * aH + 0.9 * aD + 1.0 * aS)).clamp(
+                  final tintAlpha = (0.06 + 0.18 * (0.8 * aH + 0.9 * aD + 1.0 * aB)).clamp(
                     0.0,
                     0.26,
                   );
 
                   // Spotlight behind pet (slightly above center)
-                  final spotAlpha = (0.08 + 0.22 * math.max(aH, math.max(aD, aS))).clamp(0.0, 0.28);
+                  final spotAlpha = (0.08 + 0.22 * math.max(aH, math.max(aD, aB))).clamp(0.0, 0.28);
 
-                  // Vignette (sleepy/dirty stronger)
-                  final vignetteAlpha = (0.08 + 0.22 * (0.65 * aS + 0.55 * aD)).clamp(0.0, 0.26);
+                  // Vignette (bored/dirty stronger)
+                  final vignetteAlpha = (0.08 + 0.22 * (0.65 * aB + 0.55 * aD)).clamp(0.0, 0.26);
 
                   // Bottom shade (grounding)
-                  final bottomAlpha = (0.08 + 0.18 * (0.55 * aS + 0.35 * aD)).clamp(0.0, 0.22);
+                  final bottomAlpha = (0.08 + 0.18 * (0.55 * aB + 0.35 * aD)).clamp(0.0, 0.22);
 
                   return Stack(
                     children: [
@@ -100,7 +100,7 @@ class PetStateSceneOverlay extends StatelessWidget {
                               center: const Alignment(0.0, -0.20),
                               radius: 0.95,
                               colors: [
-                                // warm-ish if hungry, cool-ish if sleepy, mixed overall
+                                // warm-ish if hungry, cool-ish if bored, mixed overall
                                 tint.withValues(alpha: spotAlpha),
                                 Colors.transparent,
                               ],
