@@ -47,6 +47,10 @@ class PetLayout {
     // земля ниже (тело стало выше)
     final groundY = bodyRect.bottom + 0.05;
 
+    // front paws — симметрия: left + k, right - k
+    final frontK = 0.30;
+    final backK = 0.22;
+
     final anchors = PetAnchors({
       PetAnchor.headTop: Offset(headRect.center.dx, headRect.top),
       PetAnchor.headCenter: headRect.center,
@@ -65,6 +69,24 @@ class PetLayout {
       PetAnchor.rightPaw: Offset(
         bodyRect.right - bodyRect.width * 0.22,
         bodyRect.bottom - bodyRect.height * 0.02,
+      ),
+
+      PetAnchor.leftFrontPaw: Offset(
+        bodyRect.left + bodyRect.width * frontK,
+        bodyRect.bottom - bodyRect.height * 0.004,
+      ),
+      PetAnchor.rightFrontPaw: Offset(
+        bodyRect.right - bodyRect.width * frontK,
+        bodyRect.bottom - bodyRect.height * 0.004,
+      ),
+
+      PetAnchor.leftBackPaw: Offset(
+        bodyRect.left + bodyRect.width * backK,
+        bodyRect.bottom - bodyRect.height * 0.010,
+      ),
+      PetAnchor.rightBackPaw: Offset(
+        bodyRect.right - bodyRect.width * backK,
+        bodyRect.bottom - bodyRect.height * 0.010,
       ),
 
       PetAnchor.leftEarBase: Offset(

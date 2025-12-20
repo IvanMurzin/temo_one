@@ -33,19 +33,13 @@ class FxLayer {
     );
 
     // ✅ общий силуэт = body + head(ears already included)
+    // Лапы не включаем, чтобы они были более "чёткими" и не сливались через общий плюш-шейдинг
     final silhouette = Path()
       ..addPath(bodyPath, Offset.zero)
       ..addPath(head.silhouette, Offset.zero);
 
     // bounds для shader'ов
-    final b1 = bodyPath.getBounds();
-    final b2 = head.silhouette.getBounds();
-    final bounds = Rect.fromLTRB(
-      (b1.left < b2.left) ? b1.left : b2.left,
-      (b1.top < b2.top) ? b1.top : b2.top,
-      (b1.right > b2.right) ? b1.right : b2.right,
-      (b1.bottom > b2.bottom) ? b1.bottom : b2.bottom,
-    );
+    final bounds = silhouette.getBounds();
 
     // Один plush-проход по всему силуэту — швы исчезают
     _shading.paintPlush(

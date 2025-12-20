@@ -1,5 +1,3 @@
-import "dart:math";
-
 import "package:flutter/material.dart";
 import "package:injectable/injectable.dart";
 import "package:temo_one/domain/pet/entity/pet_dna.dart";
@@ -138,29 +136,39 @@ class PathBuilders {
     }
   }
 
-  Path pawPath(PawType type, Offset center, double w, double h) {
-    final rect = Rect.fromCenter(center: center, width: w, height: h);
-    switch (type) {
-      case PawType.toes:
-        final p = Path()
-          ..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(min(w, h) * 0.45)));
-        p.addOval(
-          Rect.fromCircle(center: center.translate(-w * 0.25, -h * 0.25), radius: min(w, h) * 0.16),
-        );
-        p.addOval(
-          Rect.fromCircle(center: center.translate(0, -h * 0.28), radius: min(w, h) * 0.16),
-        );
-        p.addOval(
-          Rect.fromCircle(center: center.translate(w * 0.25, -h * 0.25), radius: min(w, h) * 0.16),
-        );
-        return p;
+  Path pawPath(PawType type, Offset foot, double w, double h) {
+    // foot = точка "пола" по центру лапы (низ)
+    final cx = foot.dx;
+    final bottomY = foot.dy;
+    final topY = bottomY - h;
 
-      case PawType.bear:
-        return Path()..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(min(w, h) * 0.50)));
+    final topW = w * 0.70; // уже сверху
+    final botW = w * 1.00; // шире снизу
+    final ankleY = bottomY - h * 0.62;
+    final sideMidY = bottomY - h * 0.36;
 
-      case PawType.simple:
-        return Path()..addOval(rect);
-    }
+    final p = Path();
+
+    // старт слева сверху
+    p.moveTo(cx - topW * 0.5, topY + h * 0.10);
+
+    // левая сторона вниз
+    p.quadraticBezierTo(cx - botW * 0.62, sideMidY, cx - botW * 0.50, ankleY);
+
+    // низ с мягкими "пальчиками" (3 бугорка)
+    p.quadraticBezierTo(cx - botW * 0.55, bottomY - h * 0.10, cx - botW * 0.24, bottomY);
+    p.quadraticBezierTo(cx - botW * 0.10, bottomY - h * 0.02, cx, bottomY);
+    p.quadraticBezierTo(cx + botW * 0.10, bottomY - h * 0.02, cx + botW * 0.24, bottomY);
+    p.quadraticBezierTo(cx + botW * 0.55, bottomY - h * 0.10, cx + botW * 0.50, ankleY);
+
+    // правая сторона вверх
+    p.quadraticBezierTo(cx + botW * 0.62, sideMidY, cx + topW * 0.5, topY + h * 0.10);
+
+    // верхняя дуга
+    p.quadraticBezierTo(cx, topY - h * 0.02, cx - topW * 0.5, topY + h * 0.10);
+
+    p.close();
+    return p;
   }
 
   Path tailPath(TailType type, Offset root, double length, double curl) {

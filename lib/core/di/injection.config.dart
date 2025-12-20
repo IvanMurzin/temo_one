@@ -77,6 +77,8 @@ import 'package:temo_one/presentation/pet/rendering/layers/outline_layer.dart'
     as _i586;
 import 'package:temo_one/presentation/pet/rendering/layers/pattern_layer.dart'
     as _i139;
+import 'package:temo_one/presentation/pet/rendering/layers/paw_details_layer.dart'
+    as _i789;
 import 'package:temo_one/presentation/pet/rendering/layers/shadow_layer.dart'
     as _i274;
 import 'package:temo_one/presentation/pet/rendering/layers/state_overlays_layer.dart'
@@ -161,6 +163,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i367.LimbsLayer>(
       () => _i367.LimbsLayer(gh<_i476.PathBuilders>()),
     );
+    gh.lazySingleton<_i789.PawDetailsLayer>(
+      () => _i789.PawDetailsLayer(gh<_i476.PathBuilders>()),
+    );
     gh.lazySingleton<_i586.OutlineLayer>(
       () => _i586.OutlineLayer(
         gh<_i476.PathBuilders>(),
@@ -227,6 +232,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i78.AccessoriesLayer>(
       () => _i78.AccessoriesLayer(gh<_i787.AccessoryRegistry>()),
     );
+    gh.lazySingleton<_i87.PetLocalDataSource>(
+      () => _i87.PetLocalDataSource(gh<_i657.KeyValueStore>()),
+    );
     gh.lazySingleton<_i417.PetRenderer>(
       () => _i417.PetRenderer(
         gh<_i80.PetLayout>(),
@@ -237,15 +245,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i370.HeadLayer>(),
         gh<_i139.PatternLayer>(),
         gh<_i367.LimbsLayer>(),
+        gh<_i789.PawDetailsLayer>(),
         gh<_i1068.FaceLayer>(),
         gh<_i859.FxLayer>(),
         gh<_i912.EarInnerLayer>(),
         gh<_i78.AccessoriesLayer>(),
         gh<_i491.StateOverlaysLayer>(),
       ),
-    );
-    gh.lazySingleton<_i87.PetLocalDataSource>(
-      () => _i87.PetLocalDataSource(gh<_i657.KeyValueStore>()),
     );
     gh.lazySingleton<_i667.PetRepository>(
       () => _i9.PetRepositoryImpl(

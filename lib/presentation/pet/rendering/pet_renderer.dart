@@ -11,6 +11,7 @@ import "layers/face_layer.dart";
 import "layers/fx_layer.dart";
 import "layers/head_layer.dart";
 import "layers/limbs_layer.dart";
+import "layers/paw_details_layer.dart";
 import "layers/pattern_layer.dart";
 import "layers/shadow_layer.dart";
 import "layers/state_overlays_layer.dart";
@@ -29,6 +30,7 @@ class PetRenderer {
   final HeadLayer _head;
   final PatternLayer _pattern;
   final LimbsLayer _limbs;
+  final PawDetailsLayer _pawDetails;
   final FaceLayer _face;
   final FxLayer _fx;
   final EarInnerLayer _earInner;
@@ -44,6 +46,7 @@ class PetRenderer {
     this._head,
     this._pattern,
     this._limbs,
+    this._pawDetails,
     this._face,
     this._fx,
     this._earInner,
@@ -89,6 +92,16 @@ class PetRenderer {
       anim: input.anim,
     );
 
+    _limbs.paintBack(
+      canvas: canvas,
+      layout: layout,
+      paints: paints,
+      anim: input.anim,
+      pawType: dna.morphology.pawType,
+      limbLength: dna.morphology.limbLength,
+      limbThickness: dna.morphology.limbThickness,
+    );
+
     _body.paint(
       canvas: canvas,
       layout: layout,
@@ -110,7 +123,7 @@ class PetRenderer {
 
     _pattern.paint(canvas: canvas, layout: layout, paints: paints, dna: dna);
 
-    _limbs.paint(
+    _limbs.paintFront(
       canvas: canvas,
       layout: layout,
       paints: paints,
@@ -119,6 +132,16 @@ class PetRenderer {
       limbLength: dna.morphology.limbLength,
       limbThickness: dna.morphology.limbThickness,
     );
+
+    _pawDetails.paintFront(
+      canvas: canvas,
+      layout: layout,
+      paints: paints,
+      anim: input.anim,
+      dna: dna,
+    );
+
+    _pawDetails.paintSeparator(canvas: canvas, layout: layout, paints: paints, dna: dna);
 
     _face.paint(canvas: canvas, layout: layout, paints: paints, anim: input.anim, face: dna.face);
 

@@ -8,6 +8,10 @@ enum PetAnchor {
 
   leftPaw,
   rightPaw,
+  leftFrontPaw,
+  rightFrontPaw,
+  leftBackPaw,
+  rightBackPaw,
 
   leftEarBase,
   rightEarBase,
