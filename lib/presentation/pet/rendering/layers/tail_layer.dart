@@ -1,20 +1,16 @@
+import "dart:math";
 import "package:flutter/material.dart";
 import "package:injectable/injectable.dart";
 import "package:temo_one/domain/pet/entity/pet_dna.dart";
 
-import "../geometry/path_builders.dart";
+import "../anim/pet_anim_params.dart";
+import "../geometry/bezier_utils.dart";
 import "../layout/pet_layout.dart";
 import "../model/pet_anchor.dart";
-import "../style/outline.dart";
 import "../style/pet_paint_factory.dart";
 
 @lazySingleton
 class TailLayer {
-  final PathBuilders _paths;
-  final Outline _outline;
-
-  TailLayer(this._paths, this._outline);
-
   void paint({
     required Canvas canvas,
     required PetLayoutData layout,
@@ -22,49 +18,145 @@ class TailLayer {
     required TailType tailType,
     required double tailLength,
     required double tailCurl,
+    required int seed,
+    required PetAnimParams anim,
   }) {
     if (tailType == TailType.none) return;
 
     final root = layout.anchors[PetAnchor.tailRoot];
-    final centerline = _paths.tailPath(
-      tailType,
-      root,
-      tailLength.clamp(0.6, 1.7),
-      tailCurl.clamp(0.0, 1.0),
-    );
 
-    final strokeW = switch (tailType) {
-      TailType.fluffy => 0.060,
-      TailType.long => 0.040,
-      TailType.curl => 0.045,
-      TailType.short => 0.045,
+    // --- animation (unique per pet) ---
+    final phase = (seed % 997) / 997.0 * pi * 2;
+    final t = anim.idleT * pi * 2;
+
+    final ampBase = switch (tailType) {
+      TailType.fluffy => 0.34,
+      TailType.long => 0.30,
+      TailType.curl => 0.28,
+      TailType.short => 0.24,
       TailType.none => 0.0,
     };
 
-    final outlineW = _outline.strokeWidth(paints);
-    final under = Paint()
+    final curl = tailCurl.clamp(0.0, 1.0);
+    final wag = sin(t + phase) * ampBase * (0.55 + 0.45 * curl);
+
+    // tip flick (faster, small)
+    final flick = sin(t * 2.2 + phase * 1.7) * 0.10 * (0.35 + 0.65 * curl);
+
+    final len = tailLength.clamp(0.6, 1.7);
+    final baseDir = rotate(const Offset(1.0, -0.22), wag); // to the right + slightly up
+    final curlDir = rotate(Offset(1.0, -0.45 - 0.25 * curl), wag + 0.35 * curl);
+
+    // --- bezier control points (normalized space) ---
+    // scale factors tuned to your normalized coordinate system (min(size))
+    final p0 = root;
+
+    final p1 = root + baseDir * (0.12 * len);
+    final p2 = root + curlDir * (0.22 * len) + Offset(0, -0.03 * curl);
+
+    // tip with extra flick
+    final p3 =
+        root +
+        rotate(const Offset(1.0, -0.36), wag + flick) * (0.28 * len) +
+        Offset(0, -0.02 * curl);
+
+    // --- build tapered mesh from centerline ---
+    final baseW = switch (tailType) {
+      TailType.fluffy => 0.055,
+      TailType.long => 0.040,
+      TailType.curl => 0.044,
+      TailType.short => 0.046,
+      TailType.none => 0.0,
+    };
+
+    final breathW = (0.90 + 0.15 * anim.breath).clamp(0.90, 1.05);
+    final w0 = baseW * breathW;
+    final wTip = w0 * (0.12 + 0.06 * (1.0 - curl)); // заметно тоньше
+
+    // more points => smoother
+    const n = 20;
+
+    final leftPts = <Offset>[];
+    final rightPts = <Offset>[];
+
+    for (int i = 0; i <= n; i++) {
+      final u = i / n;
+      final p = cubicBezier(p0, p1, p2, p3, u);
+      final d = cubicBezierDeriv(p0, p1, p2, p3, u);
+      final tan = norm(d);
+      final nrm = normalLeft(tan);
+
+      // taper curve: thick at root, thin at tip, smooth
+      final k = pow(smoothstep(u), 1.7).toDouble(); // быстрее сужается
+      final w = (w0 * (1.0 - k) + wTip * k);
+
+      leftPts.add(p + nrm * w);
+      rightPts.add(p - nrm * w);
+    }
+
+    final tailPath = Path()..moveTo(leftPts.first.dx, leftPts.first.dy);
+    for (final p in leftPts.skip(1)) {
+      tailPath.lineTo(p.dx, p.dy);
+    }
+    for (final p in rightPts.reversed) {
+      tailPath.lineTo(p.dx, p.dy);
+    }
+    tailPath.close();
+
+    // --- draw ---
+    // root shadow to blend into body (prevents "sticker")
+    final rootShadow = Paint()
+      ..color = Colors.black.withValues(alpha: 0.10 + 0.10 * paints.shadowStrength)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+
+    canvas.drawOval(
+      Rect.fromCenter(center: root.translate(-0.008, 0.010), width: w0 * 1.6, height: w0 * 0.95),
+      rootShadow,
+    );
+
+    // fill
+    final fill = Paint()..color = paints.secondary.withValues(alpha: 0.98);
+    canvas.drawPath(tailPath, fill);
+
+    // subtle shading inside tail (plush feel)
+    final bounds = tailPath.getBounds();
+    final shade = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Colors.white.withValues(alpha: 0.04 + 0.10 * paints.highlightStrength),
+          Colors.black.withValues(alpha: 0.05 + 0.10 * paints.shadowStrength),
+        ],
+      ).createShader(bounds);
+
+    canvas.save();
+    canvas.clipPath(tailPath);
+    canvas.drawRect(bounds.inflate(0.02), shade);
+    canvas.restore();
+
+    // highlight stroke along "top" edge (left side points)
+    final hl = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeW + outlineW * 1.10
+      ..strokeWidth = 0.008
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
-      ..color = Colors.black.withValues(
-        alpha: (0.10 + 0.28 * paints.outlineStrength).clamp(0.10, 0.40),
-      );
-    canvas.drawPath(centerline, under);
+      ..color = Colors.white.withValues(alpha: 0.06 + 0.10 * paints.highlightStrength);
 
-    final p = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeW
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..color = paints.secondary.withValues(alpha: 0.95);
-    canvas.drawPath(centerline, p);
+    final hlPath = Path()..moveTo(leftPts.first.dx, leftPts.first.dy);
+    for (int i = 1; i < leftPts.length; i++) {
+      // only draw highlight on first 70% to avoid tip looking "wet"
+      final u = i / (leftPts.length - 1);
+      if (u > 0.70) break;
+      hlPath.lineTo(leftPts[i].dx, leftPts[i].dy);
+    }
+    canvas.drawPath(hlPath, hl);
 
-    final h = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeW * 0.55
-      ..strokeCap = StrokeCap.round
-      ..color = Colors.white.withValues(alpha: 0.08 + 0.10 * paints.highlightStrength);
-    canvas.drawPath(centerline, h);
+    // fluffy tip tuft (optional)
+    if (tailType == TailType.fluffy) {
+      final tip = cubicBezier(p0, p1, p2, p3, 1.0);
+      final tuft = Paint()..color = paints.secondary.withValues(alpha: 0.98);
+      canvas.drawCircle(tip, wTip * 1.35, tuft);
+    }
   }
 }

@@ -28,22 +28,24 @@ class PetLayout {
   PetLayoutData compute({required PetDna dna, required PetAnimParams anim}) {
     final chub = dna.morphology.chubbiness.clamp(0.75, 1.35);
     final headScale = dna.morphology.headScale.clamp(0.95, 1.35);
-
     final breathK = lerpDouble(0.98, 1.06, anim.breath)!;
 
-    final bodyW = 0.62 * chub;
-    final bodyH = 0.70 * breathK;
+    // тело чуть выше и чуть уже сверху ощущением, но по rect — немного более вертикальное
+    final bodyW = 0.60 * chub;
+    final bodyH = 0.78 * breathK;
 
-    final bodyCenter = const Offset(0.0, 0.08);
+    // ниже центр, чтобы "стоял"
+    final bodyCenter = const Offset(0.0, 0.12);
     final bodyRect = Rect.fromCenter(center: bodyCenter, width: bodyW, height: bodyH);
 
+    // голова чуть ниже к телу, чтобы neck выглядел натурально
     final headW = 0.52 * headScale;
     final headH = 0.46 * headScale;
-
-    final headCenter = Offset(0.0, bodyRect.top + headH * 0.55);
+    final headCenter = Offset(0.0, bodyRect.top + headH * 0.62);
     final headRect = Rect.fromCenter(center: headCenter, width: headW, height: headH);
 
-    final groundY = bodyRect.bottom + 0.06;
+    // земля ниже (тело стало выше)
+    final groundY = bodyRect.bottom + 0.05;
 
     final anchors = PetAnchors({
       PetAnchor.headTop: Offset(headRect.center.dx, headRect.top),
@@ -58,11 +60,11 @@ class PetLayout {
 
       PetAnchor.leftPaw: Offset(
         bodyRect.left + bodyRect.width * 0.22,
-        bodyRect.bottom - bodyRect.height * 0.06,
+        bodyRect.bottom - bodyRect.height * 0.02,
       ),
       PetAnchor.rightPaw: Offset(
         bodyRect.right - bodyRect.width * 0.22,
-        bodyRect.bottom - bodyRect.height * 0.06,
+        bodyRect.bottom - bodyRect.height * 0.02,
       ),
 
       PetAnchor.leftEarBase: Offset(

@@ -81,7 +81,7 @@ class _PetCanvasState extends State<PetCanvas> with TickerProviderStateMixin {
           dna: widget.pet.dna,
           states: widget.pet.states,
           cosmetics: widget.pet.cosmetics,
-          anim: PetAnimParams(bob: bob, breath: breath, blink: blink),
+          anim: PetAnimParams(idleT: t, bob: bob, breath: breath, blink: blink),
         );
 
         return RepaintBoundary(

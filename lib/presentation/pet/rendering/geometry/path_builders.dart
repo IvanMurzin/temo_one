@@ -8,25 +8,76 @@ import "package:temo_one/domain/pet/entity/pet_dna.dart";
 class PathBuilders {
   const PathBuilders();
 
+  Path _eggBodyPath(
+    Rect r, {
+    double flatBottom = 0.10,
+    double neckPinch = 0.10,
+    double bottomWide = 0.14,
+  }) {
+    final w = r.width;
+    final h = r.height;
+
+    final cx = r.center.dx;
+    final top = r.top;
+    final bottom = r.bottom;
+    final left = r.left;
+    final right = r.right;
+
+    // плоский низ: поднимаем "линию пола" чуть вверх, и делаем мягкую выпуклость в центре
+    final flatY = bottom - h * flatBottom;
+    final floorBumpY = bottom; // небольшая выпуклость в центре
+
+    // Уже сверху (pinch), шире снизу
+    final topHalfW = w * (0.40 - neckPinch * 0.10).clamp(0.28, 0.42);
+    final bottomHalfW = w * (0.48 + bottomWide * 0.25).clamp(0.45, 0.56);
+
+    final p = Path();
+
+    // Старт вверху по центру
+    p.moveTo(cx, top);
+
+    // Левая сторона вниз (узкая шея -> широкие бока)
+    p.cubicTo(cx - topHalfW, top + h * 0.05, left, top + h * 0.38, cx - bottomHalfW, flatY);
+
+    // Низ: плоский + чуть выпуклый по центру (чтобы не "кирпич")
+    p.quadraticBezierTo(cx, floorBumpY, cx + bottomHalfW, flatY);
+
+    // Правая сторона вверх
+    p.cubicTo(right, top + h * 0.38, cx + topHalfW, top + h * 0.05, cx, top);
+
+    // Небольшая "впадина" сверху под голову (neck notch)
+    // Она мягкая, не дырка: просто легкая кривизна в верхней части
+    p.quadraticBezierTo(cx, top + h * (0.05 + neckPinch * 0.06).clamp(0.05, 0.12), cx, top);
+
+    p.close();
+    return p;
+  }
+
+  Path _beanBodyPath(Rect r, {double flatBottom = 0.10}) {
+    // "Фасолька": яйцо + небольшой сдвиг центра массы
+    final shifted = r.shift(Offset(r.width * 0.03, 0));
+    return _eggBodyPath(shifted, flatBottom: flatBottom, neckPinch: 0.14, bottomWide: 0.16);
+  }
+
   Path bodyPath(BodyShape shape, Rect r) {
     switch (shape) {
       case BodyShape.egg:
-        return Path()..addOval(r);
+        return _eggBodyPath(r, flatBottom: 0.11, neckPinch: 0.12, bottomWide: 0.16);
+
       case BodyShape.bean:
-        return Path()..addRRect(
-          RRect.fromRectAndRadius(
-            r.shift(Offset(r.width * 0.03, 0)),
-            Radius.circular(r.shortestSide * 0.35),
-          ),
-        );
-      case BodyShape.cat:
-        final rr = RRect.fromRectAndRadius(r, Radius.circular(r.shortestSide * 0.42));
-        return Path()..addRRect(rr);
+        return _beanBodyPath(r, flatBottom: 0.11);
+
       case BodyShape.bear:
-        final rr = RRect.fromRectAndRadius(r, Radius.circular(r.shortestSide * 0.48));
-        return Path()..addRRect(rr);
+        // более "плюшевый": меньше pinch, больше ширина снизу
+        return _eggBodyPath(r, flatBottom: 0.10, neckPinch: 0.06, bottomWide: 0.20);
+
+      case BodyShape.cat:
+        // компактнее, аккуратнее
+        return _eggBodyPath(r, flatBottom: 0.10, neckPinch: 0.10, bottomWide: 0.10);
+
       case BodyShape.blob:
-        return Path()..addRRect(RRect.fromRectAndRadius(r, Radius.circular(r.shortestSide * 0.40)));
+        // blob больше не "мяч", используем egg как дефолт
+        return _eggBodyPath(r, flatBottom: 0.12, neckPinch: 0.12, bottomWide: 0.14);
     }
   }
 

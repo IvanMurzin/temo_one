@@ -130,6 +130,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i786.NosePainter>(() => _i786.NosePainter());
     gh.lazySingleton<_i476.PathBuilders>(() => const _i476.PathBuilders());
     gh.lazySingleton<_i274.ShadowLayer>(() => _i274.ShadowLayer());
+    gh.lazySingleton<_i72.TailLayer>(() => _i72.TailLayer());
     gh.lazySingleton<_i80.PetLayout>(() => const _i80.PetLayout());
     gh.lazySingleton<_i280.DirtOverlay>(() => _i280.DirtOverlay());
     gh.lazySingleton<_i886.HungryOverlay>(() => _i886.HungryOverlay());
@@ -166,9 +167,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i866.HeadGeometry>(),
         gh<_i202.Outline>(),
       ),
-    );
-    gh.lazySingleton<_i72.TailLayer>(
-      () => _i72.TailLayer(gh<_i476.PathBuilders>(), gh<_i202.Outline>()),
     );
     gh.lazySingleton<_i1068.FaceLayer>(
       () => _i1068.FaceLayer(

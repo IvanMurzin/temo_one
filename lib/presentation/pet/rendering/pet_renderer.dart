@@ -85,6 +85,8 @@ class PetRenderer {
       tailType: dna.morphology.tailType,
       tailLength: dna.morphology.tailLength,
       tailCurl: dna.morphology.tailCurl,
+      seed: dna.pattern.seedOffset,
+      anim: input.anim,
     );
 
     _body.paint(
