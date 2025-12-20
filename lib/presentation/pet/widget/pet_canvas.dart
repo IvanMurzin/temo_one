@@ -1,0 +1,121 @@
+import "dart:async";
+import "dart:math";
+
+import "package:flutter/material.dart";
+import "package:temo_one/core/di/injection.dart";
+import "package:temo_one/domain/pet/entity/pet.dart";
+import "package:temo_one/presentation/pet/rendering/anim/pet_anim_params.dart";
+import "package:temo_one/presentation/pet/rendering/model/pet_render_input.dart";
+import "package:temo_one/presentation/pet/rendering/pet_renderer.dart";
+
+class PetCanvas extends StatefulWidget {
+  final Pet pet;
+
+  const PetCanvas({super.key, required this.pet});
+
+  @override
+  State<PetCanvas> createState() => _PetCanvasState();
+}
+
+class _PetCanvasState extends State<PetCanvas> with TickerProviderStateMixin {
+  late final PetRenderer _renderer;
+
+  late final AnimationController _idle;
+  late final AnimationController _blink;
+
+  Timer? _blinkTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _renderer = getIt<PetRenderer>();
+
+    _idle = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800))
+      ..repeat(reverse: true);
+
+    _blink = AnimationController(vsync: this, duration: const Duration(milliseconds: 140))
+      ..value = 0.0;
+
+    _scheduleBlink();
+  }
+
+  @override
+  void didUpdateWidget(covariant PetCanvas oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.pet.seed.value != widget.pet.seed.value) {
+      _scheduleBlink();
+    }
+  }
+
+  void _scheduleBlink() {
+    _blinkTimer?.cancel();
+    final r = Random(widget.pet.seed.value ^ 0xBADC0DE);
+    final ms = 1100 + r.nextInt(2400);
+    _blinkTimer = Timer(Duration(milliseconds: ms), () async {
+      if (!mounted) return;
+      await _blink.forward(from: 0.0);
+      await _blink.reverse(from: 1.0);
+      _scheduleBlink();
+    });
+  }
+
+  @override
+  void dispose() {
+    _blinkTimer?.cancel();
+    _idle.dispose();
+    _blink.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: Listenable.merge([_idle, _blink]),
+      builder: (_, __) {
+        final t = _idle.value;
+        final bob = sin(t * pi);
+        final breath = (sin(t * 2 * pi) + 1) * 0.5;
+        final blink = _blink.value;
+
+        final input = PetRenderInput(
+          dna: widget.pet.dna,
+          states: widget.pet.states,
+          cosmetics: widget.pet.cosmetics,
+          anim: PetAnimParams(bob: bob, breath: breath, blink: blink),
+        );
+
+        return RepaintBoundary(
+          child: SizedBox(
+            width: 280,
+            height: 280,
+            child: CustomPaint(
+              painter: _PetPainter(renderer: _renderer, input: input, seed: widget.pet.seed.value),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _PetPainter extends CustomPainter {
+  final PetRenderer renderer;
+  final PetRenderInput input;
+  final int seed;
+
+  _PetPainter({required this.renderer, required this.input, required this.seed});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    renderer.paint(canvas: canvas, size: size, input: input);
+  }
+
+  @override
+  bool shouldRepaint(covariant _PetPainter oldDelegate) {
+    return oldDelegate.seed != seed ||
+        oldDelegate.input.anim != input.anim ||
+        oldDelegate.input.dna != input.dna ||
+        oldDelegate.input.states != input.states ||
+        oldDelegate.input.cosmetics != input.cosmetics;
+  }
+}

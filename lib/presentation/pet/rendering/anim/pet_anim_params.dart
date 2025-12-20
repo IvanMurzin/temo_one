@@ -1,0 +1,12 @@
+import "package:freezed_annotation/freezed_annotation.dart";
+
+part "pet_anim_params.freezed.dart";
+
+@freezed
+abstract class PetAnimParams with _$PetAnimParams {
+  const factory PetAnimParams({
+    required double bob,
+    required double breath,
+    required double blink,
+  }) = _PetAnimParams;
+}
