@@ -4,6 +4,7 @@ import "package:injectable/injectable.dart";
 import "package:temo_one/domain/pet/entity/pet_dna.dart";
 
 import "../anim/pet_anim_params.dart";
+import "../constants/rendering_constants.dart";
 import "../geometry/path_builders.dart";
 import "../layout/pet_layout.dart";
 import "../model/pet_anchor.dart";
@@ -24,11 +25,11 @@ class LimbsLayer {
     required double limbLength,
     required double limbThickness,
   }) {
-    final lift = sin(anim.bob * pi) * 0.006; // чуть меньше чем у front
-    final w = (0.082 * limbThickness).clamp(0.060, 0.112);
-    final h = (0.125 * limbLength).clamp(0.090, 0.170);
+    final lift = sin(anim.bob * pi) * RenderingConstants.backPawLiftMultiplier;
+    final w = (RenderingConstants.backPawWidthBase * limbThickness).clamp(0.060, 0.112);
+    final h = (RenderingConstants.backPawHeightBase * limbLength).clamp(0.090, 0.170);
 
-    final fill = Paint()..color = Color.lerp(paints.base, Colors.black, 0.05)!; // лёгкая глубина
+    final fill = Paint()..color = Color.lerp(paints.base, Colors.black, 0.05)!;
 
     _drawOnePaw(
       canvas,
@@ -59,13 +60,13 @@ class LimbsLayer {
     required double limbLength,
     required double limbThickness,
   }) {
-    final lift = sin(anim.bob * pi) * 0.010;
-    final w = (0.095 * limbThickness).clamp(0.070, 0.125);
-    final h = (0.150 * limbLength).clamp(0.105, 0.200);
+    final lift = sin(anim.bob * pi) * RenderingConstants.frontPawLiftMultiplier;
+    final w = (RenderingConstants.frontPawWidthBase * limbThickness).clamp(0.070, 0.125);
+    final h = (RenderingConstants.frontPawHeightBase * limbLength).clamp(0.105, 0.200);
 
-    final fill = Paint()..color = Color.lerp(paints.base, paints.muzzle, 0.06)!; // очень мягко
+    final fill = Paint()..color = Color.lerp(paints.base, paints.muzzle, 0.06)!;
 
-    // правая (дальняя) — рисуем первой, но цвет тот же
+    // Right (distant) paw drawn first, same color
     _drawOnePaw(
       canvas,
       layout.anchors[PetAnchor.rightFrontPaw].translate(0.0, lift + 0.006),
@@ -76,7 +77,7 @@ class LimbsLayer {
       pads: true,
     );
 
-    // левая (ближняя)
+    // Left (closer) paw
     _drawOnePaw(
       canvas,
       layout.anchors[PetAnchor.leftFrontPaw].translate(0.0, lift),
@@ -99,7 +100,7 @@ class LimbsLayer {
   }) {
     final paw = _paths.pawPath(PawType.simple, foot, w, h);
 
-    // drop-shadow: лапа впереди тела
+    // Drop shadow: paw in front of body
     final dropShadow = Paint()
       ..color = Colors.black.withValues(alpha: 0.06 + 0.08 * paints.shadowStrength)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
@@ -109,7 +110,7 @@ class LimbsLayer {
     canvas.drawPath(paw, dropShadow);
     canvas.restore();
 
-    // root shadow чтобы лапа "врастала" в тело
+    // Root shadow to blend paw into body
     final root = Offset(foot.dx, foot.dy - h * 0.70);
     final rootShadow = Paint()
       ..color = Colors.black.withValues(alpha: 0.05 + 0.10 * paints.shadowStrength)
@@ -120,10 +121,10 @@ class LimbsLayer {
       rootShadow,
     );
 
-    // fill
+    // Fill
     canvas.drawPath(paw, fill);
 
-    // мягкий внутренний градиент (плюш)
+    // Soft internal gradient (plush)
     final b = paw.getBounds();
     final shade = Paint()
       ..shader = LinearGradient(
@@ -140,7 +141,7 @@ class LimbsLayer {
     canvas.drawRect(b.inflate(0.02), shade);
 
     if (pads) {
-      // подушечки лап (очень деликатно)
+      // Paw pads (very subtle)
       final pad = Paint()
         ..color = Colors.black.withValues(alpha: 0.05 + 0.08 * paints.shadowStrength)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);

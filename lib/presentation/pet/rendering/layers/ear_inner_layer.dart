@@ -30,7 +30,7 @@ class EarInnerLayer {
     required PetPaints paints,
     required PetDna dna,
   }) {
-    // Получаем актуальную геометрию ушей (ровно как у головы)
+    // Get current ear geometry (same as head)
     final g = _geo.build(
       layout: layout,
       bodyShape: dna.morphology.bodyShape,
@@ -39,7 +39,7 @@ class EarInnerLayer {
       earAngle: dna.morphology.earAngle,
     );
 
-    // Внутренность уха: очень мягко, чтобы не читалось как "наклейка"
+    // Ear inner: very soft to avoid looking like a sticker
     final innerColor = Color.lerp(
       paints.accent,
       paints.muzzle,
@@ -51,26 +51,26 @@ class EarInnerLayer {
       ..blendMode = BlendMode.srcATop
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
 
-    // Левое ухо: клип по уху, рисуем shrink-версию
+    // Left ear: clip to ear, draw shrink version
     canvas.save();
     canvas.clipPath(g.leftEar);
     canvas.drawPath(_shrinkAroundBounds(g.leftEar, 0.78), innerPaint);
     canvas.restore();
 
-    // Правое
+    // Right ear
     canvas.save();
     canvas.clipPath(g.rightEar);
     canvas.drawPath(_shrinkAroundBounds(g.rightEar, 0.78), innerPaint);
     canvas.restore();
 
-    // Маленький "rim highlight" сверху (тонко, красиво)
+    // Small rim highlight at top (thin, subtle)
     final rim = Paint()
       ..color = Colors.white.withValues(alpha: 0.05 + 0.06 * paints.highlightStrength)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.008
       ..strokeCap = StrokeCap.round;
 
-    // Рисуем по shrink-контурy, но очень деликатно
+    // Draw along shrink contour, very delicately
     canvas.drawPath(_shrinkAroundBounds(g.leftEar, 0.82), rim);
     canvas.drawPath(_shrinkAroundBounds(g.rightEar, 0.82), rim);
   }

@@ -13,8 +13,8 @@ class HeadLayer {
 
   HeadLayer(this._geo);
 
-  // В этом слое мы РИСУЕМ ТОЛЬКО БАЗУ (без highlight/inner),
-  // чтобы не было швов. Материал — в FxLayer одним проходом.
+  // In this layer we draw ONLY the base (without highlight/inner),
+  // to avoid seams. Material is applied in FxLayer in one pass.
   void paint({
     required Canvas canvas,
     required PetLayoutData layout,

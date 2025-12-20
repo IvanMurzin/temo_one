@@ -4,6 +4,7 @@ import "package:injectable/injectable.dart";
 import "package:temo_one/domain/pet/entity/pet_dna.dart";
 
 import "../anim/pet_anim_params.dart";
+import "../constants/rendering_constants.dart";
 import "../geometry/bezier_utils.dart";
 import "../layout/pet_layout.dart";
 import "../model/pet_anchor.dart";
@@ -40,40 +41,43 @@ class TailLayer {
     final curl = tailCurl.clamp(0.0, 1.0);
     final wag = sin(t + phase) * ampBase * (0.55 + 0.45 * curl);
 
-    // tip flick (faster, small)
+    // Tip flick (faster, small)
     final flick = sin(t * 2.2 + phase * 1.7) * 0.10 * (0.35 + 0.65 * curl);
 
     final len = tailLength.clamp(0.6, 1.7);
-    final baseDir = rotate(const Offset(1.0, -0.22), wag); // to the right + slightly up
+    final baseDir = rotate(const Offset(1.0, -0.22), wag);
     final curlDir = rotate(Offset(1.0, -0.45 - 0.25 * curl), wag + 0.35 * curl);
 
-    // --- bezier control points (normalized space) ---
-    // scale factors tuned to your normalized coordinate system (min(size))
+    // Bezier control points (normalized space)
+    // Scale factors tuned to normalized coordinate system (min(size))
     final p0 = root;
 
     final p1 = root + baseDir * (0.12 * len);
     final p2 = root + curlDir * (0.22 * len) + Offset(0, -0.03 * curl);
 
-    // tip with extra flick
+    // Tip with extra flick
     final p3 =
         root +
         rotate(const Offset(1.0, -0.36), wag + flick) * (0.28 * len) +
         Offset(0, -0.02 * curl);
 
-    // --- build tapered mesh from centerline ---
+    // Build tapered mesh from centerline
     final baseW = switch (tailType) {
-      TailType.fluffy => 0.055,
-      TailType.long => 0.040,
-      TailType.curl => 0.044,
-      TailType.short => 0.046,
+      TailType.fluffy => RenderingConstants.tailBaseWidthFluffy,
+      TailType.long => RenderingConstants.tailBaseWidthLong,
+      TailType.curl => RenderingConstants.tailBaseWidthCurl,
+      TailType.short => RenderingConstants.tailBaseWidthShort,
       TailType.none => 0.0,
     };
 
     final breathW = (0.90 + 0.15 * anim.breath).clamp(0.90, 1.05);
     final w0 = baseW * breathW;
-    final wTip = w0 * (0.12 + 0.06 * (1.0 - curl)); // заметно тоньше
+    final wTip =
+        w0 *
+        (RenderingConstants.tailTipWidthBase +
+            RenderingConstants.tailTipWidthMultiplier * (1.0 - curl));
 
-    // more points => smoother
+    // More points => smoother
     const n = 20;
 
     final leftPts = <Offset>[];
@@ -86,8 +90,8 @@ class TailLayer {
       final tan = norm(d);
       final nrm = normalLeft(tan);
 
-      // taper curve: thick at root, thin at tip, smooth
-      final k = pow(smoothstep(u), 1.7).toDouble(); // быстрее сужается
+      // Taper curve: thick at root, thin at tip, smooth
+      final k = pow(smoothstep(u), RenderingConstants.tailTaperExponent).toDouble();
       final w = (w0 * (1.0 - k) + wTip * k);
 
       leftPts.add(p + nrm * w);

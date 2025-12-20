@@ -2,6 +2,8 @@ import "package:flutter/material.dart";
 import "package:injectable/injectable.dart";
 import "package:temo_one/domain/pet/entity/pet_dna.dart";
 
+import "../constants/rendering_constants.dart";
+
 @lazySingleton
 class PathBuilders {
   const PathBuilders();
@@ -21,30 +23,30 @@ class PathBuilders {
     final left = r.left;
     final right = r.right;
 
-    // плоский низ: поднимаем "линию пола" чуть вверх, и делаем мягкую выпуклость в центре
+    // Flat bottom: raise floor line slightly and add soft bump in center
     final flatY = bottom - h * flatBottom;
-    final floorBumpY = bottom; // небольшая выпуклость в центре
+    final floorBumpY = bottom; // small bump in center
 
-    // Уже сверху (pinch), шире снизу
+    // Narrower at top (pinch), wider at bottom
     final topHalfW = w * (0.40 - neckPinch * 0.10).clamp(0.28, 0.42);
     final bottomHalfW = w * (0.48 + bottomWide * 0.25).clamp(0.45, 0.56);
 
     final p = Path();
 
-    // Старт вверху по центру
+    // Start at top center
     p.moveTo(cx, top);
 
-    // Левая сторона вниз (узкая шея -> широкие бока)
+    // Left side down (narrow neck -> wide sides)
     p.cubicTo(cx - topHalfW, top + h * 0.05, left, top + h * 0.38, cx - bottomHalfW, flatY);
 
-    // Низ: плоский + чуть выпуклый по центру (чтобы не "кирпич")
+    // Bottom: flat + slightly convex in center (to avoid brick-like appearance)
     p.quadraticBezierTo(cx, floorBumpY, cx + bottomHalfW, flatY);
 
-    // Правая сторона вверх
+    // Right side up
     p.cubicTo(right, top + h * 0.38, cx + topHalfW, top + h * 0.05, cx, top);
 
-    // Небольшая "впадина" сверху под голову (neck notch)
-    // Она мягкая, не дырка: просто легкая кривизна в верхней части
+    // Small notch at top under head (neck notch)
+    // Soft, not a hole: just light curvature in upper part
     p.quadraticBezierTo(cx, top + h * (0.05 + neckPinch * 0.06).clamp(0.05, 0.12), cx, top);
 
     p.close();
@@ -52,7 +54,7 @@ class PathBuilders {
   }
 
   Path _beanBodyPath(Rect r, {double flatBottom = 0.10}) {
-    // "Фасолька": яйцо + небольшой сдвиг центра массы
+    // Bean shape: egg + slight center of mass shift
     final shifted = r.shift(Offset(r.width * 0.03, 0));
     return _eggBodyPath(shifted, flatBottom: flatBottom, neckPinch: 0.14, bottomWide: 0.16);
   }
@@ -66,15 +68,15 @@ class PathBuilders {
         return _beanBodyPath(r, flatBottom: 0.11);
 
       case BodyShape.bear:
-        // более "плюшевый": меньше pinch, больше ширина снизу
+        // More plush: less pinch, more width at bottom
         return _eggBodyPath(r, flatBottom: 0.10, neckPinch: 0.06, bottomWide: 0.20);
 
       case BodyShape.cat:
-        // компактнее, аккуратнее
+        // More compact and neat
         return _eggBodyPath(r, flatBottom: 0.10, neckPinch: 0.10, bottomWide: 0.10);
 
       case BodyShape.blob:
-        // blob больше не "мяч", используем egg как дефолт
+        // Blob is no longer a ball, use egg as default
         return _eggBodyPath(r, flatBottom: 0.12, neckPinch: 0.12, bottomWide: 0.14);
     }
   }
@@ -137,34 +139,54 @@ class PathBuilders {
   }
 
   Path pawPath(PawType type, Offset foot, double w, double h) {
-    // foot = точка "пола" по центру лапы (низ)
+    // foot = floor point at center of paw (bottom)
     final cx = foot.dx;
     final bottomY = foot.dy;
     final topY = bottomY - h;
 
-    final topW = w * 0.70; // уже сверху
-    final botW = w * 1.00; // шире снизу
-    final ankleY = bottomY - h * 0.62;
-    final sideMidY = bottomY - h * 0.36;
+    final topW = w * RenderingConstants.pawTopWidthMultiplier; // narrower at top
+    final botW = w * RenderingConstants.pawBottomWidthMultiplier; // wider at bottom
+    final ankleY = bottomY - h * RenderingConstants.pawAnkleVerticalPosition;
+    final sideMidY = bottomY - h * RenderingConstants.pawSideMidVerticalPosition;
 
     final p = Path();
 
-    // старт слева сверху
-    p.moveTo(cx - topW * 0.5, topY + h * 0.10);
+    // Start at left top
+    p.moveTo(cx - topW * 0.5, topY + h * RenderingConstants.pawTopStartOffset);
 
-    // левая сторона вниз
+    // Left side down
     p.quadraticBezierTo(cx - botW * 0.62, sideMidY, cx - botW * 0.50, ankleY);
 
-    // низ с мягкими "пальчиками" (3 бугорка)
-    p.quadraticBezierTo(cx - botW * 0.55, bottomY - h * 0.10, cx - botW * 0.24, bottomY);
+    // Bottom with soft toe bumps (3 bumps)
+    p.quadraticBezierTo(
+      cx - botW * 0.55,
+      bottomY - h * RenderingConstants.pawBottomBumpOffset,
+      cx - botW * RenderingConstants.pawToeBumpOffset,
+      bottomY,
+    );
     p.quadraticBezierTo(cx - botW * 0.10, bottomY - h * 0.02, cx, bottomY);
-    p.quadraticBezierTo(cx + botW * 0.10, bottomY - h * 0.02, cx + botW * 0.24, bottomY);
-    p.quadraticBezierTo(cx + botW * 0.55, bottomY - h * 0.10, cx + botW * 0.50, ankleY);
+    p.quadraticBezierTo(
+      cx + botW * 0.10,
+      bottomY - h * 0.02,
+      cx + botW * RenderingConstants.pawToeBumpOffset,
+      bottomY,
+    );
+    p.quadraticBezierTo(
+      cx + botW * 0.55,
+      bottomY - h * RenderingConstants.pawBottomBumpOffset,
+      cx + botW * 0.50,
+      ankleY,
+    );
 
-    // правая сторона вверх
-    p.quadraticBezierTo(cx + botW * 0.62, sideMidY, cx + topW * 0.5, topY + h * 0.10);
+    // Right side up
+    p.quadraticBezierTo(
+      cx + botW * 0.62,
+      sideMidY,
+      cx + topW * 0.5,
+      topY + h * RenderingConstants.pawTopStartOffset,
+    );
 
-    // верхняя дуга
+    // Top arc
     p.quadraticBezierTo(cx, topY - h * 0.02, cx - topW * 0.5, topY + h * 0.10);
 
     p.close();

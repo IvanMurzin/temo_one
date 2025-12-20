@@ -53,7 +53,7 @@ class _PetStateBadgesState extends State<PetStateBadges> with SingleTickerProvid
               // Hungry: small bubble near face (closer to pet)
               _HungryBubble(
                 visible: hungry > 0,
-                alignment: const Alignment(0.22, -0.18), // ближе к мордочке
+                alignment: const Alignment(0.22, -0.18), // closer to muzzle
                 phase: _c.value,
                 intensity: hungry,
               ),
@@ -61,7 +61,7 @@ class _PetStateBadgesState extends State<PetStateBadges> with SingleTickerProvid
               // Sleepy: small bubble near face (closer to pet)
               _SleepyBubble(
                 visible: sleepy > 0,
-                alignment: const Alignment(-0.22, -0.18), // слева у мордочки
+                alignment: const Alignment(-0.22, -0.18), // left side near muzzle
                 phase: _c.value,
                 intensity: sleepy,
               ),
@@ -217,7 +217,7 @@ class _DirtyParticlesPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final t = phase * math.pi * 2;
 
-    // зона вокруг питомца (примерно)
+    // Area around pet (approximately)
     final center = Offset(size.width * 0.5, size.height * 0.58);
     final areaW = size.width * 0.62;
     final areaH = size.height * 0.62;
@@ -255,7 +255,7 @@ class _FliesPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final t = phase * math.pi * 2;
 
-    // Позиция над головой (примерно)
+    // Position above head (approximately)
     final center = Offset(size.width * 0.50, size.height * 0.25);
 
     final n = (2 + 4 * intensity).round().clamp(2, 6);
@@ -270,7 +270,7 @@ class _FliesPainter extends CustomPainter {
       final x = center.dx + math.cos(a) * r;
       final y = center.dy + math.sin(a * 0.9) * (r * 0.65);
 
-      // маленькое "дрожание"
+      // Small jitter
       final jx = math.cos(t * 3.1 + i) * (1.0 + 1.5 * intensity);
       final jy = math.sin(t * 2.7 + i * 0.7) * (1.0 + 1.5 * intensity);
 
@@ -285,32 +285,36 @@ class _FliesPainter extends CustomPainter {
   }
 }
 
-class _HungryBubble extends StatelessWidget {
+abstract class _BaseStateBubble extends StatelessWidget {
   final bool visible;
   final Alignment alignment;
   final double phase; // 0..1
   final double intensity;
+  final Color tint;
+  final IconData icon;
+  final String Function(double phase) textBuilder;
 
-  const _HungryBubble({
+  const _BaseStateBubble({
     required this.visible,
     required this.alignment,
     required this.phase,
     required this.intensity,
+    required this.tint,
+    required this.icon,
+    required this.textBuilder,
   });
 
   @override
   Widget build(BuildContext context) {
     final show = visible;
 
-    // лёгкое "дыхание/покачивание"
+    // Light breathing/swaying animation
     final t = phase * math.pi * 2;
     final dx = math.cos(t * 0.9) * (2 + 4 * intensity);
     final dy = math.sin(t * 1.1) * (2 + 4 * intensity);
     final rot = math.sin(t * 0.7) * (0.04 + 0.04 * intensity);
 
-    // анимированные точки "..."
-    final dotsCount = 1 + ((phase * 3) % 3).floor(); // 1..3
-    final dots = "." * dotsCount;
+    final text = textBuilder(phase);
 
     return Align(
       alignment: alignment,
@@ -328,18 +332,14 @@ class _HungryBubble extends StatelessWidget {
               angle: rot,
               child: _SpeechBubble(
                 intensity: intensity,
-                tint: const Color(0xFFFFC76A),
+                tint: tint,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.restaurant_rounded,
-                      size: 18,
-                      color: Colors.white.withValues(alpha: 0.92),
-                    ),
+                    Icon(icon, size: 18, color: Colors.white.withValues(alpha: 0.92)),
                     const SizedBox(width: 6),
                     Text(
-                      dots,
+                      text,
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.90),
                         fontWeight: FontWeight.w800,
@@ -357,75 +357,38 @@ class _HungryBubble extends StatelessWidget {
   }
 }
 
-class _SleepyBubble extends StatelessWidget {
-  final bool visible;
-  final Alignment alignment;
-  final double phase; // 0..1
-  final double intensity;
+class _HungryBubble extends _BaseStateBubble {
+  _HungryBubble({
+    required super.visible,
+    required super.alignment,
+    required super.phase,
+    required super.intensity,
+  }) : super(
+         tint: const Color(0xFFFFC76A),
+         icon: Icons.restaurant_rounded,
+         textBuilder: (phase) {
+           // Animated dots "..."
+           final dotsCount = 1 + ((phase * 3) % 3).floor(); // 1..3
+           return "." * dotsCount;
+         },
+       );
+}
 
-  const _SleepyBubble({
-    required this.visible,
-    required this.alignment,
-    required this.phase,
-    required this.intensity,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final show = visible;
-
-    final t = phase * math.pi * 2;
-    final dx = math.cos(t * 0.8 + 0.6) * (2 + 4 * intensity);
-    final dy = math.sin(t * 1.0 + 0.2) * (2 + 5 * intensity);
-    final rot = math.sin(t * 0.55 + 0.8) * (0.035 + 0.035 * intensity);
-
-    // z / zz / zzz
-    final zCount = 1 + ((phase * 3) % 3).floor();
-    final zzz = "z" * zCount;
-
-    return Align(
-      alignment: alignment,
-      child: AnimatedOpacity(
-        opacity: show ? 1.0 : 0.0,
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOutCubic,
-        child: AnimatedScale(
-          scale: show ? 1.0 : 0.92,
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOutCubic,
-          child: Transform.translate(
-            offset: Offset(dx, dy),
-            child: Transform.rotate(
-              angle: rot,
-              child: _SpeechBubble(
-                intensity: intensity,
-                tint: const Color(0xFF7E8BFF),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.bedtime_rounded,
-                      size: 18,
-                      color: Colors.white.withValues(alpha: 0.92),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      zzz,
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.90),
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.0,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+class _SleepyBubble extends _BaseStateBubble {
+  _SleepyBubble({
+    required super.visible,
+    required super.alignment,
+    required super.phase,
+    required super.intensity,
+  }) : super(
+         tint: const Color(0xFF7E8BFF),
+         icon: Icons.bedtime_rounded,
+         textBuilder: (phase) {
+           // z / zz / zzz
+           final zCount = 1 + ((phase * 3) % 3).floor();
+           return "z" * zCount;
+         },
+       );
 }
 
 class _SpeechBubble extends StatelessWidget {
@@ -477,7 +440,7 @@ class _SpeechBubbleClipper extends CustomClipper<Path> {
     final rect = Rect.fromLTWH(0, 0, s.width, s.height - 7);
     final rr = RRect.fromRectAndRadius(rect, Radius.circular(r));
 
-    // хвостик (вниз-влево) — направлен к питомцу
+    // Tail (down-left) - pointing towards pet
     final tailW = 12.0;
     final tailH = 9.0;
     final tailX = s.width * 0.28;

@@ -32,16 +32,16 @@ class FxLayer {
       earAngle: dna.morphology.earAngle,
     );
 
-    // ✅ общий силуэт = body + head(ears already included)
-    // Лапы не включаем, чтобы они были более "чёткими" и не сливались через общий плюш-шейдинг
+    // Unified silhouette = body + head (ears already included)
+    // Paws are not included to keep them crisp and prevent merging through shared plush shading
     final silhouette = Path()
       ..addPath(bodyPath, Offset.zero)
       ..addPath(head.silhouette, Offset.zero);
 
-    // bounds для shader'ов
+    // Bounds for shaders
     final bounds = silhouette.getBounds();
 
-    // Один plush-проход по всему силуэту — швы исчезают
+    // Single plush pass over entire silhouette - seams disappear
     _shading.paintPlush(
       canvas: canvas,
       clipPath: silhouette,
@@ -50,7 +50,7 @@ class FxLayer {
       strength: 1.0,
     );
 
-    // Дополнительный маленький "glint" (клипнут по silhouette, чтобы не было границы головы)
+    // Additional small glint (clipped to silhouette to avoid head boundary)
     final glint = Paint()
       ..color = Colors.white.withValues(
         alpha: (0.03 + 0.08 * paints.highlightStrength).clamp(0.03, 0.10),

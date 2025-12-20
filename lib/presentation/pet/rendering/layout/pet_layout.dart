@@ -4,6 +4,7 @@ import "package:injectable/injectable.dart";
 import "package:temo_one/domain/pet/entity/pet_dna.dart";
 
 import "../anim/pet_anim_params.dart";
+import "../constants/rendering_constants.dart";
 import "../model/pet_anchor.dart";
 import "pet_anchors.dart";
 
@@ -26,35 +27,48 @@ class PetLayout {
   const PetLayout();
 
   PetLayoutData compute({required PetDna dna, required PetAnimParams anim}) {
-    final chub = dna.morphology.chubbiness.clamp(0.75, 1.35);
-    final headScale = dna.morphology.headScale.clamp(0.95, 1.35);
-    final breathK = lerpDouble(0.98, 1.06, anim.breath)!;
+    final chub = dna.morphology.chubbiness.clamp(
+      RenderingConstants.chubbinessMin,
+      RenderingConstants.chubbinessMax,
+    );
+    final headScale = dna.morphology.headScale.clamp(
+      RenderingConstants.headScaleMin,
+      RenderingConstants.headScaleMax,
+    );
+    final breathK = lerpDouble(
+      RenderingConstants.breathMin,
+      RenderingConstants.breathMax,
+      anim.breath,
+    )!;
 
-    // тело чуть выше и чуть уже сверху ощущением, но по rect — немного более вертикальное
-    final bodyW = 0.60 * chub;
-    final bodyH = 0.78 * breathK;
+    // Body dimensions: slightly taller and narrower at top
+    final bodyW = RenderingConstants.bodyWidthBase * chub;
+    final bodyH = RenderingConstants.bodyHeightBase * breathK;
 
-    // ниже центр, чтобы "стоял"
-    final bodyCenter = const Offset(0.0, 0.12);
+    // Lower center to make pet "stand" on ground
+    final bodyCenter = RenderingConstants.bodyCenterOffset;
     final bodyRect = Rect.fromCenter(center: bodyCenter, width: bodyW, height: bodyH);
 
-    // голова чуть ниже к телу, чтобы neck выглядел натурально
-    final headW = 0.52 * headScale;
-    final headH = 0.46 * headScale;
-    final headCenter = Offset(0.0, bodyRect.top + headH * 0.62);
+    // Head positioned lower to body for natural neck appearance
+    final headW = RenderingConstants.headWidthBase * headScale;
+    final headH = RenderingConstants.headHeightBase * headScale;
+    final headCenter = Offset(0.0, bodyRect.top + headH * RenderingConstants.headCenterOffsetY);
     final headRect = Rect.fromCenter(center: headCenter, width: headW, height: headH);
 
-    // земля ниже (тело стало выше)
-    final groundY = bodyRect.bottom + 0.05;
+    // Ground position (body is taller now)
+    final groundY = bodyRect.bottom + RenderingConstants.groundYOffset;
 
-    // front paws — симметрия: left + k, right - k
-    final frontK = 0.30;
-    final backK = 0.22;
+    // Front paws: symmetry left + k, right - k
+    final frontK = RenderingConstants.frontPawHorizontalK;
+    final backK = RenderingConstants.backPawHorizontalK;
 
     final anchors = PetAnchors({
       PetAnchor.headTop: Offset(headRect.center.dx, headRect.top),
       PetAnchor.headCenter: headRect.center,
-      PetAnchor.faceCenter: headRect.center.translate(0, headRect.height * 0.05),
+      PetAnchor.faceCenter: headRect.center.translate(
+        0,
+        headRect.height * RenderingConstants.faceCenterVerticalOffset,
+      ),
       PetAnchor.neckCenter: Offset(0, (headRect.bottom + bodyRect.top) * 0.5),
 
       PetAnchor.tailRoot: Offset(
@@ -63,39 +77,39 @@ class PetLayout {
       ),
 
       PetAnchor.leftPaw: Offset(
-        bodyRect.left + bodyRect.width * 0.22,
-        bodyRect.bottom - bodyRect.height * 0.02,
+        bodyRect.left + bodyRect.width * RenderingConstants.oldPawHorizontalOffset,
+        bodyRect.bottom - bodyRect.height * RenderingConstants.oldPawVerticalOffset.abs(),
       ),
       PetAnchor.rightPaw: Offset(
-        bodyRect.right - bodyRect.width * 0.22,
-        bodyRect.bottom - bodyRect.height * 0.02,
+        bodyRect.right - bodyRect.width * RenderingConstants.oldPawHorizontalOffset,
+        bodyRect.bottom - bodyRect.height * RenderingConstants.oldPawVerticalOffset.abs(),
       ),
 
       PetAnchor.leftFrontPaw: Offset(
         bodyRect.left + bodyRect.width * frontK,
-        bodyRect.bottom - bodyRect.height * 0.004,
+        bodyRect.bottom - bodyRect.height * RenderingConstants.frontPawVerticalOffset.abs(),
       ),
       PetAnchor.rightFrontPaw: Offset(
         bodyRect.right - bodyRect.width * frontK,
-        bodyRect.bottom - bodyRect.height * 0.004,
+        bodyRect.bottom - bodyRect.height * RenderingConstants.frontPawVerticalOffset.abs(),
       ),
 
       PetAnchor.leftBackPaw: Offset(
         bodyRect.left + bodyRect.width * backK,
-        bodyRect.bottom - bodyRect.height * 0.010,
+        bodyRect.bottom - bodyRect.height * RenderingConstants.backPawVerticalOffset.abs(),
       ),
       PetAnchor.rightBackPaw: Offset(
         bodyRect.right - bodyRect.width * backK,
-        bodyRect.bottom - bodyRect.height * 0.010,
+        bodyRect.bottom - bodyRect.height * RenderingConstants.backPawVerticalOffset.abs(),
       ),
 
       PetAnchor.leftEarBase: Offset(
-        headRect.left + headRect.width * 0.32,
-        headRect.top + headRect.height * 0.18,
+        headRect.left + headRect.width * RenderingConstants.earBaseHorizontalOffset,
+        headRect.top + headRect.height * RenderingConstants.earBaseVerticalOffset,
       ),
       PetAnchor.rightEarBase: Offset(
-        headRect.right - headRect.width * 0.32,
-        headRect.top + headRect.height * 0.18,
+        headRect.right - headRect.width * RenderingConstants.earBaseHorizontalOffset,
+        headRect.top + headRect.height * RenderingConstants.earBaseVerticalOffset,
       ),
     });
 

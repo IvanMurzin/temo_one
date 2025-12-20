@@ -2,6 +2,7 @@ import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
 import "package:temo_one/core/di/injection.dart";
+import "package:temo_one/domain/pet/entity/pet_states.dart";
 import "package:temo_one/presentation/pet/bloc/pet_cubit.dart";
 import "package:temo_one/presentation/pet/bloc/pet_state.dart";
 import "package:temo_one/presentation/pet/preview/pet_preview_cubit.dart";
@@ -35,6 +36,27 @@ class _PetViewState extends State<_PetView> {
     super.dispose();
   }
 
+  void _initializePreviewCubit(PetStates initialStates) {
+    if (_previewCubit == null) {
+      _previewCubit = PetPreviewCubit(initial: initialStates);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() {});
+      });
+    }
+  }
+
+  void _openPreviewPanel(BuildContext context) {
+    if (_previewCubit != null) {
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (sheetContext) =>
+            BlocProvider.value(value: _previewCubit!, child: const PetStatesDebugPanel()),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<PetCubit, PetState>(
@@ -46,19 +68,7 @@ class _PetViewState extends State<_PetView> {
               if (kDebugMode)
                 IconButton(
                   tooltip: "Preview States",
-                  onPressed: _previewCubit != null
-                      ? () {
-                          showModalBottomSheet(
-                            context: context,
-                            isScrollControlled: true,
-                            backgroundColor: Colors.transparent,
-                            builder: (sheetContext) => BlocProvider.value(
-                              value: _previewCubit!,
-                              child: const PetStatesDebugPanel(),
-                            ),
-                          );
-                        }
-                      : null,
+                  onPressed: _previewCubit != null ? () => _openPreviewPanel(context) : null,
                   icon: const Icon(Icons.tune),
                 ),
               IconButton(
@@ -76,12 +86,7 @@ class _PetViewState extends State<_PetView> {
               child: Text(message, textAlign: TextAlign.center),
             ),
             ready: (pet) {
-              if (_previewCubit == null) {
-                _previewCubit = PetPreviewCubit(initial: pet.states);
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (mounted) setState(() {});
-                });
-              }
+              _initializePreviewCubit(pet.states);
               return BlocProvider.value(
                 value: _previewCubit!,
                 child: BlocBuilder<PetPreviewCubit, PetPreviewState>(
@@ -92,7 +97,7 @@ class _PetViewState extends State<_PetView> {
 
                     return Stack(
                       children: [
-                        // сценический оверлей (атмосфера состояний)
+                        // Scene overlay (state atmosphere)
                         Positioned.fill(
                           child: PetStateSceneOverlay(
                             states: preview.enabled ? preview.states : pet.states,
@@ -100,12 +105,12 @@ class _PetViewState extends State<_PetView> {
                           ),
                         ),
 
-                        // основной экран
+                        // Main canvas
                         Positioned.fill(
                           child: Center(child: PetCanvas(pet: petForRender)),
                         ),
 
-                        // бейджи/эффекты состояний
+                        // State badges/effects
                         Positioned.fill(
                           child: PetStateBadges(
                             states: preview.enabled ? preview.states : pet.states,

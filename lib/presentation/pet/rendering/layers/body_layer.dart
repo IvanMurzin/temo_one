@@ -13,7 +13,7 @@ class BodyLayer {
 
   BodyLayer(this._paths);
 
-  // Только база. Весь объем — в FxLayer одним проходом.
+  // Base only. All volume is applied in FxLayer in one pass.
   void paint({
     required Canvas canvas,
     required PetLayoutData layout,

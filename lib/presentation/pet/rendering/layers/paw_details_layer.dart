@@ -27,7 +27,7 @@ class PawDetailsLayer {
     final w = (0.110 * dna.morphology.limbThickness).clamp(0.080, 0.140);
     final h = (0.150 * dna.morphology.limbLength).clamp(0.105, 0.200);
 
-    // построим те же пути, что и в LimbsLayer (с теми же смещениями)
+    // Build same paths as in LimbsLayer (with same offsets)
     final leftFoot = layout.anchors[PetAnchor.leftFrontPaw].translate(0.0, lift);
     final rightFoot = layout.anchors[PetAnchor.rightFrontPaw].translate(0.0, lift + 0.006);
 
@@ -47,7 +47,7 @@ class PawDetailsLayer {
     PetPaints paints, {
     required bool isFrontMost,
   }) {
-    // 1) Внутренний "контур" (не outline!) — только внутри лапы
+    // 1) Inner contour (not outline!) - only inside paw
     final innerStroke = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.010
@@ -61,7 +61,7 @@ class PawDetailsLayer {
     canvas.drawPath(paw, innerStroke);
     canvas.restore();
 
-    // 2) "Складка" у запястья (мягкая дуга)
+    // 2) Wrist crease (soft arc)
     final crease = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.008
@@ -81,7 +81,7 @@ class PawDetailsLayer {
     canvas.drawPath(creasePath, crease);
     canvas.restore();
 
-    // 3) Пальчики (3 маленькие дуги снизу)
+    // 3) Toes (3 small arcs at bottom)
     final toes = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.007
@@ -116,7 +116,7 @@ class PawDetailsLayer {
       ..color = Colors.black.withValues(alpha: 0.04 + 0.05 * paints.shadowStrength)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10);
 
-    // мягкая "щель" между лапами
+    // Soft gap between paws
     canvas.drawOval(
       Rect.fromCenter(
         center: c,

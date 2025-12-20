@@ -5,6 +5,7 @@ import "package:injectable/injectable.dart";
 import "dart:ui" show lerpDouble;
 
 import "package:temo_one/domain/pet/entity/pet_dna.dart";
+import "../constants/rendering_constants.dart";
 import "../geometry/head_geometry.dart";
 import "../geometry/path_builders.dart";
 import "../layout/pet_layout.dart";
@@ -24,9 +25,11 @@ class DirtOverlayLayer {
     required PetDna dna,
     required int dirtiness, // 0..100
   }) {
-    if (dirtiness < 35) return; // порог — ниже почти не видно и не нужно
+    if (dirtiness < RenderingConstants.dirtinessThreshold) return;
 
-    final k = ((dirtiness - 35) / 65).clamp(0.0, 1.0); // 0..1
+    final k =
+        ((dirtiness - RenderingConstants.dirtinessThreshold) / RenderingConstants.dirtinessRange)
+            .clamp(0.0, 1.0);
     final bodyPath = _paths.bodyPath(dna.morphology.bodyShape, layout.bodyRect);
     final head = _headGeo.build(
       layout: layout,
@@ -40,19 +43,25 @@ class DirtOverlayLayer {
       ..addPath(bodyPath, Offset.zero)
       ..addPath(head.silhouette, Offset.zero);
 
-    final bounds = silhouette.getBounds().inflate(0.02);
+    final bounds = silhouette.getBounds().inflate(RenderingConstants.dirtBoundsInflate);
 
-    // Рисуем в layer, чтобы можно было "очистить" мордочку (BlendMode.clear)
+    // Draw in layer to allow clearing muzzle area (BlendMode.clear)
     canvas.save();
     canvas.clipPath(silhouette);
     canvas.saveLayer(bounds, Paint());
 
-    final rng = Random(dna.pattern.seedOffset ^ 0xD17D17);
+    final rng = Random(dna.pattern.seedOffset ^ RenderingConstants.seedOffsetDirt);
 
-    // Основная грязь (пятна)
-    final spots = (3 + 14 * k).round().clamp(3, 18);
+    // Main dirt spots
+    final spots = (RenderingConstants.dirtMinSpots + RenderingConstants.dirtSpotsMultiplier * k)
+        .round()
+        .clamp(RenderingConstants.dirtMinSpots.toInt(), RenderingConstants.dirtMaxSpots.toInt());
 
-    final baseOpacity = (0.06 + 0.10 * k).clamp(0.06, 0.16);
+    final baseOpacity =
+        (RenderingConstants.dirtBaseOpacity + RenderingConstants.dirtOpacityMultiplier * k).clamp(
+          RenderingConstants.dirtBaseOpacity,
+          RenderingConstants.dirtMaxOpacity,
+        );
     final mud = Paint()
       ..color = Colors.black.withValues(alpha: baseOpacity)
       ..blendMode = BlendMode.multiply
@@ -60,47 +69,87 @@ class DirtOverlayLayer {
 
     for (int i = 0; i < spots; i++) {
       final x = lerpDouble(bounds.left, bounds.right, rng.nextDouble())!;
-      // Смещаем пятна вниз (грязь чаще снизу)
-      final yT = 0.30 + 0.70 * pow(rng.nextDouble(), 0.55);
+      // Shift spots downward (dirt is more common at bottom)
+      final yT =
+          RenderingConstants.dirtYMin +
+          RenderingConstants.dirtYMax *
+              pow(rng.nextDouble(), RenderingConstants.dirtYDistributionPower);
       final y = lerpDouble(bounds.top, bounds.bottom, yT)!;
 
       final s = bounds.shortestSide;
-      final r = s * (0.018 + 0.040 * rng.nextDouble()) * (0.65 + 0.75 * k);
+      final r =
+          s *
+          (RenderingConstants.dirtSpotSizeMin +
+              RenderingConstants.dirtSpotSizeMax * rng.nextDouble()) *
+          (RenderingConstants.dirtSpotSizeKMin + RenderingConstants.dirtSpotSizeKMax * k);
 
       final blob = Path();
-      // blob = несколько перекрывающихся кружков -> органичное пятно
-      final n = 4 + rng.nextInt(4); // 4..7
+      // blob = multiple overlapping circles -> organic spot
+      final n =
+          RenderingConstants.dirtBlobCirclesMin +
+          rng.nextInt(
+            RenderingConstants.dirtBlobCirclesMax - RenderingConstants.dirtBlobCirclesMin + 1,
+          );
       for (int j = 0; j < n; j++) {
         final a = rng.nextDouble() * pi * 2;
-        final rr = r * (0.55 + 0.55 * rng.nextDouble());
-        final ox = cos(a) * r * 0.55 * rng.nextDouble();
-        final oy = sin(a) * r * 0.45 * rng.nextDouble();
+        final rr =
+            r *
+            (RenderingConstants.dirtBlobRadiusMin +
+                RenderingConstants.dirtBlobRadiusMax * rng.nextDouble());
+        final ox = cos(a) * r * RenderingConstants.dirtBlobOffsetX * rng.nextDouble();
+        final oy = sin(a) * r * RenderingConstants.dirtBlobOffsetY * rng.nextDouble();
         blob.addOval(Rect.fromCircle(center: Offset(x + ox, y + oy), radius: rr));
       }
 
       canvas.drawPath(blob, mud);
     }
 
-    // Мелкие точки-грязь (speckles)
-    final specks = (12 + 28 * k).round().clamp(12, 40);
+    // Small dirt speckles
+    final specks =
+        (RenderingConstants.dirtSpecklesMin + RenderingConstants.dirtSpecklesMultiplier * k)
+            .round()
+            .clamp(
+              RenderingConstants.dirtSpecklesMin.toInt(),
+              RenderingConstants.dirtSpecklesMax.toInt(),
+            );
     final speckPaint = Paint()
-      ..color = Colors.black.withValues(alpha: (0.04 + 0.06 * k).clamp(0.04, 0.10))
+      ..color = Colors.black.withValues(
+        alpha:
+            (RenderingConstants.dirtSpeckleOpacityMin +
+                    RenderingConstants.dirtSpeckleOpacityMultiplier * k)
+                .clamp(
+                  RenderingConstants.dirtSpeckleOpacityMin,
+                  RenderingConstants.dirtSpeckleOpacityMax,
+                ),
+      )
       ..blendMode = BlendMode.multiply;
 
     for (int i = 0; i < specks; i++) {
       final x = lerpDouble(bounds.left, bounds.right, rng.nextDouble())!;
-      final yT = 0.35 + 0.65 * rng.nextDouble();
+      final yT =
+          RenderingConstants.dirtSpeckleYMin +
+          (RenderingConstants.dirtSpeckleYMax - RenderingConstants.dirtSpeckleYMin) *
+              rng.nextDouble();
       final y = lerpDouble(bounds.top, bounds.bottom, yT)!;
 
-      final rr = bounds.shortestSide * (0.004 + 0.007 * rng.nextDouble()) * (0.7 + 0.6 * k);
+      final rr =
+          bounds.shortestSide *
+          (RenderingConstants.dirtSpeckleSizeMin +
+              RenderingConstants.dirtSpeckleSizeMax * rng.nextDouble()) *
+          (RenderingConstants.dirtSpeckleSizeKMin +
+              (RenderingConstants.dirtSpeckleSizeKMax - RenderingConstants.dirtSpeckleSizeKMin) *
+                  k);
       canvas.drawCircle(Offset(x, y), rr, speckPaint);
     }
 
-    // Оставим мордочку читаемой: "очищаем" область лица
+    // Keep muzzle readable: clear face area
     final faceRect = Rect.fromCenter(
-      center: layout.headRect.center.translate(0, layout.headRect.height * 0.06),
-      width: layout.headRect.width * 0.62,
-      height: layout.headRect.height * 0.55,
+      center: layout.headRect.center.translate(
+        0,
+        layout.headRect.height * RenderingConstants.dirtFaceClearVerticalOffset,
+      ),
+      width: layout.headRect.width * RenderingConstants.dirtFaceClearWidth,
+      height: layout.headRect.height * RenderingConstants.dirtFaceClearHeight,
     );
 
     canvas.drawOval(faceRect, Paint()..blendMode = BlendMode.clear);
@@ -109,4 +158,3 @@ class DirtOverlayLayer {
     canvas.restore(); // clip
   }
 }
-

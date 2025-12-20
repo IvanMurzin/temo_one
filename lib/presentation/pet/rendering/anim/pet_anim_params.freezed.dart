@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PetAnimParams {
 
- double get idleT;// 0..1 (фаза idle анимации)
+ double get idleT;// 0..1 (idle animation phase)
  double get bob; double get breath; double get blink;
 /// Create a copy of PetAnimParams
 /// with the given fields replaced by the non-null parameter values.
@@ -214,7 +214,7 @@ class _PetAnimParams implements PetAnimParams {
   
 
 @override final  double idleT;
-// 0..1 (фаза idle анимации)
+// 0..1 (idle animation phase)
 @override final  double bob;
 @override final  double breath;
 @override final  double blink;

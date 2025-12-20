@@ -2,6 +2,7 @@ import "package:flutter/material.dart";
 import "package:injectable/injectable.dart";
 
 import "package:temo_one/domain/pet/entity/pet_dna.dart";
+import "../constants/rendering_constants.dart";
 import "../layout/pet_layout.dart";
 import "../model/pet_anchor.dart";
 import "path_builders.dart";
@@ -49,10 +50,13 @@ class HeadGeometry {
     final leftBase = layout.anchors[PetAnchor.leftEarBase];
     final rightBase = layout.anchors[PetAnchor.rightEarBase];
 
-    final sz = (0.95 * earSize).clamp(0.7, 1.4);
+    final sz = (RenderingConstants.earSizeMultiplier * earSize).clamp(
+      RenderingConstants.earSizeMin,
+      RenderingConstants.earSizeMax,
+    );
 
-    // ВАЖНО: уши наружу, ограничиваем угол чтобы не "сходились"
-    final a = earAngle.abs().clamp(0.0, 0.42);
+    // IMPORTANT: ears outward, limit angle to prevent convergence
+    final a = earAngle.abs().clamp(0.0, RenderingConstants.earAngleClamp);
 
     final rawLeft = paths.earPath(earType, leftBase, sz, flipX: false);
     final rawRight = paths.earPath(earType, rightBase, sz, flipX: true);
