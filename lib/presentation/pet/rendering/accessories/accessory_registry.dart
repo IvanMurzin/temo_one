@@ -1,4 +1,5 @@
 import "package:injectable/injectable.dart";
+import "package:temo_one/core/utils/logger.dart";
 import "package:temo_one/domain/pet/entity/pet_cosmetics.dart";
 
 import "accessory.dart";
@@ -15,7 +16,13 @@ class AccessoryRegistry {
     : _map = {bow.id: bow, glasses.id: glasses, wristbands.id: wristbands},
       _all = [bow, glasses, wristbands];
 
-  Accessory? byId(String id) => _map[id];
+  Accessory? byId(String id) {
+    final found = _map[id];
+    if (found == null) {
+      logger.w("AccessoryRegistry.byId - not found: $id, available=${_map.keys.toList()}");
+    }
+    return found;
+  }
 
   List<Accessory> bySlot(CosmeticSlot slot) =>
       _all.where((a) => a.slot == slot).toList(growable: false);

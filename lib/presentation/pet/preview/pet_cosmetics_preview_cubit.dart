@@ -40,4 +40,3 @@ class PetCosmeticsPreviewCubit extends Cubit<PetCosmeticsPreviewState> {
     ),
   );
 }
-

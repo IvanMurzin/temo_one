@@ -8,14 +8,18 @@ import "package:temo_one/domain/pet/entity/pet_states.dart";
 import "package:temo_one/domain/pet/service/pet_condition_service.dart";
 
 class PetStateBadges extends StatefulWidget {
-  final PetStates states;
-  final GameConfig config;
+  final int hunger;
+  final int dirtiness;
+  final int boredom;
+  final ThresholdsConfig thresholds;
   final bool enabled;
 
   const PetStateBadges({
     super.key,
-    required this.states,
-    required this.config,
+    required this.hunger,
+    required this.dirtiness,
+    required this.boredom,
+    required this.thresholds,
     required this.enabled,
   });
 
@@ -40,12 +44,29 @@ class _PetStateBadgesState extends State<PetStateBadges> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.enabled) return const SizedBox.shrink();
+    if (!widget.enabled) {
+      return const SizedBox.shrink();
+    }
 
     final conditionService = PetConditionService();
-    final hungry = conditionService.hungerNorm(widget.states, widget.config);
-    final dirty = conditionService.dirtinessNorm(widget.states, widget.config);
-    final bored = conditionService.boredomNorm(widget.states, widget.config);
+    // Create minimal config for condition service (only thresholds needed)
+    final minimalConfig = GameConfig(
+      decay: const DecayConfig(),
+      thresholds: widget.thresholds,
+      limits: const LimitsConfig(),
+      rewards: const RewardsConfig(),
+      shop: const ShopConfig(),
+    );
+    // Create minimal states for condition service (only hunger/dirtiness/boredom needed)
+    final minimalStates = PetStates(
+      hunger: widget.hunger,
+      dirtiness: widget.dirtiness,
+      boredom: widget.boredom,
+      isSick: false,
+    );
+    final hungry = conditionService.hungerNorm(minimalStates, minimalConfig);
+    final dirty = conditionService.dirtinessNorm(minimalStates, minimalConfig);
+    final bored = conditionService.boredomNorm(minimalStates, minimalConfig);
 
     return IgnorePointer(
       child: AnimatedBuilder(
@@ -53,6 +74,7 @@ class _PetStateBadgesState extends State<PetStateBadges> with SingleTickerProvid
         builder: (context, _) {
           final t = _c.value * math.pi * 2;
           return Stack(
+            clipBehavior: Clip.none,
             children: [
               // Hungry: small bubble near face (closer to pet)
               _HungryBubble(

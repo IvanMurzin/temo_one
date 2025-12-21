@@ -1,4 +1,3 @@
-import "package:flutter/foundation.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
 import "package:injectable/injectable.dart";
 import "package:temo_one/core/time/clock.dart";
@@ -13,9 +12,13 @@ import "package:temo_one/domain/game/entity/wallet.dart";
 import "package:temo_one/domain/game/repository/game_repository.dart";
 import "package:temo_one/domain/game/service/time_progression_service.dart";
 import "package:temo_one/domain/pet/entity/pet.dart";
+import "package:temo_one/domain/pet/entity/pet_cosmetics.dart";
+import "package:temo_one/domain/pet/entity/pet_states.dart";
 import "package:temo_one/domain/pet/service/pet_dna_generator.dart";
 import "package:temo_one/domain/pet/service/pet_seed_generator.dart";
+import "package:temo_one/domain/pet/usecase/apply_cosmetic_usecase.dart";
 import "package:temo_one/domain/pet/usecase/ensure_pet_exists_usecase.dart";
+import "package:temo_one/domain/pet/usecase/set_pet_states_usecase.dart";
 import "package:temo_one/domain/pet/value_object/pet_id.dart";
 import "package:temo_one/presentation/game/bloc/game_state.dart";
 import "package:temo_one/presentation/game/model/progression_report.dart";
@@ -29,6 +32,8 @@ class GameCubit extends Cubit<GameCubitState> {
   final PetSeedGenerator _seedGen;
   final PetDnaGenerator _dnaGen;
   final Clock _clock;
+  final ApplyCosmeticUseCase _applyCosmetic;
+  final SetPetStatesUseCase _setPetStates;
 
   bool _hasLoadedOnce = false;
 
@@ -40,6 +45,8 @@ class GameCubit extends Cubit<GameCubitState> {
     this._seedGen,
     this._dnaGen,
     this._clock,
+    this._applyCosmetic,
+    this._setPetStates,
   ) : super(const GameCubitState.initial());
 
   /// Generates a ProgressionReport for time progression diagnostics.
@@ -101,26 +108,24 @@ class GameCubit extends Cubit<GameCubitState> {
           final withConfig = gameStateOrNull.copyWith(configSnapshot: config);
 
           // Debug: log BEFORE state in load()
-          if (kDebugMode) {
-            final before = withConfig.pet.states;
-            final delta = nowUtc.difference(withConfig.lastSeenUtc);
-            final rawHoursPassed = delta.inSeconds / 3600.0;
-            final hoursPassedApplied = rawHoursPassed.clamp(
-              0.0,
-              config.limits.maxProgressHours.toDouble(),
-            );
+          final before = withConfig.pet.states;
+          final delta = nowUtc.difference(withConfig.lastSeenUtc);
+          final rawHoursPassed = delta.inSeconds / 3600.0;
+          final hoursPassedApplied = rawHoursPassed.clamp(
+            0.0,
+            config.limits.maxProgressHours.toDouble(),
+          );
 
-            logger.d(
-              "load() applyTimeProgression BEFORE:\n"
-              "  lastSeenUtc: ${withConfig.lastSeenUtc}\n"
-              "  nowUtc: $nowUtc\n"
-              "  rawDelta: ${delta.inHours}h ${delta.inMinutes % 60}m\n"
-              "  rawHoursPassed: $rawHoursPassed\n"
-              "  hoursPassedApplied: $hoursPassedApplied\n"
-              "  decay rates: hunger=${config.decay.hungerPerHour}, dirtiness=${config.decay.dirtinessPerHour}, boredom=${config.decay.boredomPerHour}\n"
-              "  states: hunger=${before.hunger}, dirtiness=${before.dirtiness}, boredom=${before.boredom}",
-            );
-          }
+          logger.d(
+            "load() applyTimeProgression BEFORE:\n"
+            "  lastSeenUtc: ${withConfig.lastSeenUtc}\n"
+            "  nowUtc: $nowUtc\n"
+            "  rawDelta: ${delta.inHours}h ${delta.inMinutes % 60}m\n"
+            "  rawHoursPassed: $rawHoursPassed\n"
+            "  hoursPassedApplied: $hoursPassedApplied\n"
+            "  decay rates: hunger=${config.decay.hungerPerHour}, dirtiness=${config.decay.dirtinessPerHour}, boredom=${config.decay.boredomPerHour}\n"
+            "  states: hunger=${before.hunger}, dirtiness=${before.dirtiness}, boredom=${before.boredom}",
+          );
 
           // Generate progression report before applying
           final report = _generateProgressionReport(withConfig, config, nowUtc);
@@ -128,14 +133,12 @@ class GameCubit extends Cubit<GameCubitState> {
           final progressed = _timeProgression.apply(withConfig, config, nowUtc);
 
           // Debug: log AFTER state in load()
-          if (kDebugMode) {
-            final after = progressed.pet.states;
-            logger.d(
-              "load() applyTimeProgression AFTER:\n"
-              "  lastSeenUtc: ${progressed.lastSeenUtc}\n"
-              "  states: hunger=${after.hunger}, dirtiness=${after.dirtiness}, boredom=${after.boredom}",
-            );
-          }
+          final after = progressed.pet.states;
+          logger.d(
+            "load() applyTimeProgression AFTER:\n"
+            "  lastSeenUtc: ${progressed.lastSeenUtc}\n"
+            "  states: hunger=${after.hunger}, dirtiness=${after.dirtiness}, boredom=${after.boredom}",
+          );
 
           // Persist the progressed state
           final saved = await _repo.write(progressed);
@@ -143,11 +146,9 @@ class GameCubit extends Cubit<GameCubitState> {
             ok: (_) {
               _hasLoadedOnce = true;
               // Ensure we emit the UPDATED GameState (with progressed pet.states)
-              if (kDebugMode) {
-                logger.d(
-                  "load() EMIT: emitting progressed GameState with hunger=${progressed.pet.states.hunger}, dirtiness=${progressed.pet.states.dirtiness}, boredom=${progressed.pet.states.boredom}",
-                );
-              }
+              logger.d(
+                "load() EMIT: emitting progressed GameState with hunger=${progressed.pet.states.hunger}, dirtiness=${progressed.pet.states.dirtiness}, boredom=${progressed.pet.states.boredom}",
+              );
               emit(GameCubitState.ready(gameState: progressed, lastProgressionReport: report));
             },
             err: (f) => emit(GameCubitState.error(message: f.debugLabel)),
@@ -243,26 +244,21 @@ class GameCubit extends Cubit<GameCubitState> {
     final config = currentGameState.configSnapshot;
 
     // Debug: log BEFORE state
-    if (kDebugMode) {
-      final before = currentGameState.pet.states;
-      final delta = nowUtc.difference(currentGameState.lastSeenUtc);
-      final rawHoursPassed = delta.inSeconds / 3600.0;
-      final hoursPassedApplied = rawHoursPassed.clamp(
-        0.0,
-        config.limits.maxProgressHours.toDouble(),
-      );
+    final before = currentGameState.pet.states;
+    final delta = nowUtc.difference(currentGameState.lastSeenUtc);
+    final rawHoursPassed = delta.inSeconds / 3600.0;
+    final hoursPassedApplied = rawHoursPassed.clamp(0.0, config.limits.maxProgressHours.toDouble());
 
-      logger.d(
-        "applyTimeProgression BEFORE:\n"
-        "  lastSeenUtc: ${currentGameState.lastSeenUtc}\n"
-        "  nowUtc: $nowUtc\n"
-        "  rawDelta: ${delta.inHours}h ${delta.inMinutes % 60}m\n"
-        "  rawHoursPassed: $rawHoursPassed\n"
-        "  hoursPassedApplied: $hoursPassedApplied\n"
-        "  decay rates: hunger=${config.decay.hungerPerHour}, dirtiness=${config.decay.dirtinessPerHour}, boredom=${config.decay.boredomPerHour}\n"
-        "  states: hunger=${before.hunger}, dirtiness=${before.dirtiness}, boredom=${before.boredom}",
-      );
-    }
+    logger.d(
+      "applyTimeProgression BEFORE:\n"
+      "  lastSeenUtc: ${currentGameState.lastSeenUtc}\n"
+      "  nowUtc: $nowUtc\n"
+      "  rawDelta: ${delta.inHours}h ${delta.inMinutes % 60}m\n"
+      "  rawHoursPassed: $rawHoursPassed\n"
+      "  hoursPassedApplied: $hoursPassedApplied\n"
+      "  decay rates: hunger=${config.decay.hungerPerHour}, dirtiness=${config.decay.dirtinessPerHour}, boredom=${config.decay.boredomPerHour}\n"
+      "  states: hunger=${before.hunger}, dirtiness=${before.dirtiness}, boredom=${before.boredom}",
+    );
 
     // Generate progression report before applying
     final report = _generateProgressionReport(currentGameState, config, nowUtc);
@@ -270,25 +266,21 @@ class GameCubit extends Cubit<GameCubitState> {
     final progressed = _timeProgression.apply(currentGameState, config, nowUtc);
 
     // Debug: log AFTER state
-    if (kDebugMode) {
-      final after = progressed.pet.states;
-      logger.d(
-        "applyTimeProgression AFTER:\n"
-        "  lastSeenUtc: ${progressed.lastSeenUtc}\n"
-        "  states: hunger=${after.hunger}, dirtiness=${after.dirtiness}, boredom=${after.boredom}",
-      );
-    }
+    final after = progressed.pet.states;
+    logger.d(
+      "applyTimeProgression AFTER:\n"
+      "  lastSeenUtc: ${progressed.lastSeenUtc}\n"
+      "  states: hunger=${after.hunger}, dirtiness=${after.dirtiness}, boredom=${after.boredom}",
+    );
 
     final saved = await _repo.write(progressed);
     saved.when(
       ok: (_) {
         // Ensure we emit the UPDATED GameState (with progressed pet.states)
         // Do NOT emit a state where only ProgressionReport changes
-        if (kDebugMode) {
-          logger.d(
-            "applyTimeProgression EMIT: emitting progressed GameState with hunger=${progressed.pet.states.hunger}, dirtiness=${progressed.pet.states.dirtiness}, boredom=${progressed.pet.states.boredom}",
-          );
-        }
+        logger.d(
+          "applyTimeProgression EMIT: emitting progressed GameState with hunger=${progressed.pet.states.hunger}, dirtiness=${progressed.pet.states.dirtiness}, boredom=${progressed.pet.states.boredom}",
+        );
         emit(GameCubitState.ready(gameState: progressed, lastProgressionReport: report));
       },
       err: (f) => emit(GameCubitState.error(message: f.debugLabel)),
@@ -343,13 +335,11 @@ class GameCubit extends Cubit<GameCubitState> {
     }
 
     // States changed: commit the update
-    if (kDebugMode) {
-      logger.d(
-        "tickInSession COMMIT: hunger ${currentStates.hunger}->${candidateStates.hunger}, "
-        "dirtiness ${currentStates.dirtiness}->${candidateStates.dirtiness}, "
-        "boredom ${currentStates.boredom}->${candidateStates.boredom}",
-      );
-    }
+    logger.d(
+      "tickInSession COMMIT: hunger ${currentStates.hunger}->${candidateStates.hunger}, "
+      "dirtiness ${currentStates.dirtiness}->${candidateStates.dirtiness}, "
+      "boredom ${currentStates.boredom}->${candidateStates.boredom}",
+    );
 
     // Generate progression report
     final report = _generateProgressionReport(currentGameState, config, nowUtc);
@@ -359,6 +349,89 @@ class GameCubit extends Cubit<GameCubitState> {
     saved.when(
       ok: (_) => emit(GameCubitState.ready(gameState: candidate, lastProgressionReport: report)),
       err: (f) => emit(GameCubitState.error(message: f.debugLabel)),
+    );
+  }
+
+  /// Applies cosmetics to pet and updates GameState.
+  Future<void> applyCosmetics(EquippedCosmetics cosmetics) async {
+    final currentGameState = state.maybeWhen(
+      ready: (gameState, _) => gameState,
+      orElse: () => null,
+    );
+    if (currentGameState == null) return;
+
+    var pet = currentGameState.pet;
+
+    // Apply each cosmetic slot (including nulls to remove)
+    final slots = [
+      (CosmeticSlot.head, cosmetics.head),
+      (CosmeticSlot.face, cosmetics.face),
+      (CosmeticSlot.paws, cosmetics.paws),
+      (CosmeticSlot.back, cosmetics.back),
+      (CosmeticSlot.hand, cosmetics.hand),
+    ];
+
+    for (final (slot, item) in slots) {
+      // Only apply if changed
+      final currentItem = switch (slot) {
+        CosmeticSlot.head => pet.cosmetics.head,
+        CosmeticSlot.face => pet.cosmetics.face,
+        CosmeticSlot.paws => pet.cosmetics.paws,
+        CosmeticSlot.back => pet.cosmetics.back,
+        CosmeticSlot.hand => pet.cosmetics.hand,
+      };
+      if (currentItem?.value != item?.value) {
+        final res = await _applyCosmetic(ApplyCosmeticParams(pet: pet, slot: slot, item: item));
+        res.when(
+          ok: (updated) => pet = updated,
+          err: (e) => logger.e("applyCosmetics: failed to apply $slot - ${e.debugLabel}"),
+        );
+      }
+    }
+
+    // Update GameState with new pet cosmetics and save through GameRepository
+    // This ensures cosmetics are saved in the same place as GameState
+    final updatedGameState = currentGameState.copyWith(pet: pet);
+    final saved = await _repo.write(updatedGameState);
+    saved.when(
+      ok: (_) {
+        // Emit updated state with cosmetics
+        final existingReport = state.maybeWhen(ready: (_, report) => report, orElse: () => null);
+        emit(
+          GameCubitState.ready(gameState: updatedGameState, lastProgressionReport: existingReport),
+        );
+      },
+      err: (f) => logger.e("applyCosmetics: failed to save GameState - ${f.debugLabel}"),
+    );
+  }
+
+  /// Applies states to pet and updates GameState.
+  Future<void> applyStates(PetStates states) async {
+    final currentGameState = state.maybeWhen(
+      ready: (gameState, _) => gameState,
+      orElse: () => null,
+    );
+    if (currentGameState == null) return;
+
+    var pet = currentGameState.pet;
+    final res = await _setPetStates(SetPetStatesParams(pet: pet, states: states));
+    res.when(
+      ok: (updated) => pet = updated,
+      err: (e) => logger.e("applyStates: failed to apply states - ${e.debugLabel}"),
+    );
+
+    // Update GameState with new pet states and save through GameRepository
+    final updatedGameState = currentGameState.copyWith(pet: pet);
+    final saved = await _repo.write(updatedGameState);
+    saved.when(
+      ok: (_) {
+        // Emit updated state with new states
+        final existingReport = state.maybeWhen(ready: (_, report) => report, orElse: () => null);
+        emit(
+          GameCubitState.ready(gameState: updatedGameState, lastProgressionReport: existingReport),
+        );
+      },
+      err: (f) => logger.e("applyStates: failed to save GameState - ${f.debugLabel}"),
     );
   }
 }

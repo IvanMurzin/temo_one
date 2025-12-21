@@ -3,6 +3,7 @@ import "package:flutter_bloc/flutter_bloc.dart";
 
 import "package:temo_one/core/di/injection.dart";
 import "package:temo_one/domain/pet/entity/pet_cosmetics.dart";
+import "package:temo_one/presentation/game/bloc/game_cubit.dart";
 import "package:temo_one/presentation/pet/preview/pet_cosmetics_preview_cubit.dart";
 import "package:temo_one/presentation/pet/rendering/accessories/accessory_registry.dart";
 
@@ -100,6 +101,16 @@ class PetCosmeticsDebugPanel extends StatelessWidget {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: st.enabled
+                      ? () {
+                          context.read<GameCubit>().applyCosmetics(st.cosmetics);
+                          Navigator.of(context).pop();
+                        }
+                      : null,
+                  child: const Text("Apply to Pet"),
                 ),
               ],
             ),

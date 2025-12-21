@@ -1,4 +1,3 @@
-import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
 import "package:temo_one/core/utils/logger.dart";
@@ -19,9 +18,7 @@ class PetStatusHud extends StatelessWidget {
       selector: (state) {
         return state.maybeWhen(
           ready: (gameState, _) {
-            if (kDebugMode) {
-              logger.d("gameState: ${gameState.pet.states}");
-            }
+            logger.d("gameState: ${gameState.pet.states}");
             return _HudData(
               states: gameState.pet.states,
               thresholds: gameState.configSnapshot.thresholds,
@@ -65,11 +62,9 @@ class _StatusHudContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (kDebugMode) {
-      logger.d(
-        "[PetStatusHud] build: hunger=${states.hunger}, dirtiness=${states.dirtiness}, boredom=${states.boredom}",
-      );
-    }
+    logger.d(
+      "[PetStatusHud] build: hunger=${states.hunger}, dirtiness=${states.dirtiness}, boredom=${states.boredom}",
+    );
 
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;

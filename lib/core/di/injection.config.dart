@@ -331,6 +331,8 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i578.PetSeedGenerator>(),
         gh<_i659.PetDnaGenerator>(),
         gh<_i497.Clock>(),
+        gh<_i682.ApplyCosmeticUseCase>(),
+        gh<_i769.SetPetStatesUseCase>(),
       ),
     );
     gh.factory<_i608.PetCubit>(

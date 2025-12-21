@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
 
+import "package:temo_one/presentation/game/bloc/game_cubit.dart";
 import "package:temo_one/presentation/pet/preview/pet_preview_cubit.dart";
 
 class PetStatesDebugPanel extends StatelessWidget {
@@ -62,6 +63,16 @@ class PetStatesDebugPanel extends StatelessWidget {
                 slider("Hunger", st.states.hunger, c.setHunger),
                 slider("Dirtiness", st.states.dirtiness, c.setDirtiness),
                 slider("Boredom", st.states.boredom, c.setBoredom),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: st.enabled
+                      ? () {
+                          context.read<GameCubit>().applyStates(st.states);
+                          Navigator.of(context).pop();
+                        }
+                      : null,
+                  child: const Text("Apply to Pet"),
+                ),
               ],
             ),
           ),

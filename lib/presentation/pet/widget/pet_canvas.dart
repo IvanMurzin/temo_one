@@ -12,8 +12,14 @@ import "package:temo_one/presentation/pet/rendering/pet_renderer.dart";
 class PetCanvas extends StatefulWidget {
   final Pet pet;
   final GameConfig config;
+  final bool animationsEnabled;
 
-  const PetCanvas({super.key, required this.pet, required this.config});
+  const PetCanvas({
+    super.key,
+    required this.pet,
+    required this.config,
+    this.animationsEnabled = true,
+  });
 
   @override
   State<PetCanvas> createState() => _PetCanvasState();
@@ -32,20 +38,34 @@ class _PetCanvasState extends State<PetCanvas> with TickerProviderStateMixin {
     super.initState();
     _renderer = getIt<PetRenderer>();
 
-    _idle = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800))
-      ..repeat(reverse: true);
-
+    _idle = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800));
     _blink = AnimationController(vsync: this, duration: const Duration(milliseconds: 140))
       ..value = 0.0;
 
-    _scheduleBlink();
+    if (widget.animationsEnabled) {
+      _idle.repeat(reverse: true);
+      _scheduleBlink();
+    }
   }
 
   @override
   void didUpdateWidget(covariant PetCanvas oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.pet.seed.value != widget.pet.seed.value) {
+    if (oldWidget.pet.seed.value != widget.pet.seed.value && widget.animationsEnabled) {
       _scheduleBlink();
+    }
+
+    // Handle animationsEnabled changes
+    if (oldWidget.animationsEnabled != widget.animationsEnabled) {
+      if (widget.animationsEnabled) {
+        _idle.repeat(reverse: true);
+        _scheduleBlink();
+      } else {
+        _idle.stop();
+        _idle.reset();
+        _blinkTimer?.cancel();
+        _blink.reset();
+      }
     }
   }
 
@@ -78,12 +98,14 @@ class _PetCanvasState extends State<PetCanvas> with TickerProviderStateMixin {
         width: 280,
         height: 280,
         child: AnimatedBuilder(
-          animation: Listenable.merge([_idle, _blink]),
+          animation: widget.animationsEnabled
+              ? Listenable.merge([_idle, _blink])
+              : const AlwaysStoppedAnimation(0),
           builder: (_, __) {
-            final t = _idle.value;
+            final t = widget.animationsEnabled ? _idle.value : 0.0;
             final bob = sin(t * pi);
             final breath = (sin(t * 2 * pi) + 1) * 0.5;
-            final blink = _blink.value;
+            final blink = widget.animationsEnabled ? _blink.value : 0.0;
 
             final input = PetRenderInput(
               dna: widget.pet.dna,

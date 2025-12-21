@@ -252,3 +252,121 @@
 - PetStatesDto now contains only: hunger, dirtiness, boredom, isSick
 - All legacy fields completely removed from codebase
 - Files: pet_dto.dart, pet_mapper.dart
+
+## Task: 4-Room Navigation with go_router
+- Implemented StatefulShellRoute.indexedStack with 4 branches: /main, /bathroom, /kitchen, /play
+- Created RoomShellPage with BottomNavigationBar (preserves tab state via IndexedStack)
+- Created 4 room pages: MainRoomPage (uses PetPage), BathroomRoomPage, KitchenRoomPage, PlayRoomPage (placeholders)
+- Moved GameCubit provider to app level (main.dart) so all rooms share single instance
+- Updated PetPage to use existing GameCubit if provided, otherwise creates its own (backward compatible)
+- Updated main.dart to use MaterialApp.router with go_router configuration
+- State preservation: pet rendering, HUD, debug overlay, timers all preserved when switching tabs
+- Initial route: /main (MainRoomPage)
+- Files: router.dart (new), room_shell_page.dart (new), main_room_page.dart (new), bathroom_room_page.dart (new), kitchen_room_page.dart (new), play_room_page.dart (new), main.dart, pet_page.dart
+
+## Task: Move App Lifecycle + In-Session Tick to RoomShell
+- Moved WidgetsBindingObserver and Timer.periodic(60s) from PetPage to RoomShellPage
+- RoomShellPage now owns app lifecycle management (resumed/paused/inactive)
+- On resumed: calls GameCubit.onAppResumed() then starts timer (with debounce guard)
+- On paused/inactive: stops timer cleanly
+- Timer guard: ensures only one active timer exists (checks if active before creating)
+- Debounce: prevents double apply on resume (1 second guard, handled in RoomShell)
+- GameCubit._hasLoadedOnce guard prevents double apply on cold start (unchanged)
+- PetPage cleaned up: removed observer, timer, lifecycle methods (now pure UI)
+- Timer works across all rooms (single instance in RoomShell parent)
+- Files: room_shell_page.dart, pet_page.dart
+
+## Task: TickerMode for Inactive Branches
+- Created TickerModeBranchWrapper widget that wraps branch content with TickerMode
+- TickerMode.enabled is set based on whether branch index matches StatefulNavigationShell.currentIndex
+- Each branch (Main, Bathroom, Kitchen, Play) is wrapped in router configuration
+- Inactive branches have TickerMode.enabled=false, stopping animation controllers
+- Active branch has TickerMode.enabled=true, allowing animations to run
+- Prevents background animation load when switching tabs (PetCanvas animations pause in inactive branches)
+- Files: room_shell_page.dart (TickerModeBranchWrapper), router.dart (wrapped each branch)
+
+## Task: Single PetCanvas with Hero-like Animation Between Rooms
+- Created PetHost widget that hosts a single PetCanvas instance in RoomShell
+- PetHost uses AnimatedAlign and AnimatedScale to animate pet position/scale between rooms
+- Position/scale per room: Main (center, 1.0), Bathroom (top-center, 0.7), Kitchen (left-center, 0.7), Play (right-bottom, 0.8)
+- PetCanvas now accepts animationsEnabled flag (defaults to true)
+- Animations disabled outside Main room: idle animation stops, blink timer cancelled when animationsEnabled=false
+- PetCanvas removed from PetPage (now only in PetHost)
+- PetHost positioned above room content in RoomShell using Stack with IgnorePointer
+- Single PetCanvas instance ensures no duplicate rendering or animation overhead
+- Hero-like transition: 400ms easeInOut animation when switching rooms
+- Files: pet_host.dart (new), pet_canvas.dart (added animationsEnabled), room_shell_page.dart (added PetHost), pet_page.dart (removed PetCanvas)
+
+## Task 2.1.1.1: Audit Status Badges/Bubbles/Overlays Rendering
+- Found all rendering points for status badges/bubbles/scene overlays
+- PetStateBadges: rendered in pet_page.dart:151 (only in MainRoomPage)
+- PetStateSceneOverlay: rendered in pet_page.dart:139 (only in MainRoomPage)
+- PetStatusHud: rendered in pet_page.dart:159 (only in MainRoomPage)
+- Other rooms (Bathroom, Kitchen, Playroom) do not render status badges/overlays
+- Z-order issue identified: PetHost (PetCanvas) is in separate Stack in RoomShellPage, badges are in PetPage Stack
+- No duplicates found (each widget inserted once)
+- No explicit "main room only" conditions (statuses only appear because PetPage is only used in MainRoomPage)
+- Files: TASK_2.1.1.1_AUDIT_REPORT.md (audit report), pet_page.dart, pet_state_badges.dart, pet_state_scene_overlay.dart, pet_status_hud.dart, main_room_page.dart, room_shell_page.dart
+
+## Task 2.1.1.2: Cleanup - Remove Status Rendering from Main/PetPage
+- Removed PetStateBadges widget from pet_page.dart (was at line 151)
+- Removed PetStateSceneOverlay widget from pet_page.dart (was at line 139)
+- Removed unused imports: pet_state_badges.dart, pet_state_scene_overlay.dart
+- Removed unused MultiBlocProvider and Builder wrapper (preview cubit no longer used for rendering)
+- Removed unused preview variable (was only used for deleted widgets)
+- PetStatusHud and ProgressionDebugOverlay remain (HUD is informational, not visual badges)
+- Preview cubits still initialized for debug panels (PetStatesDebugPanel, PetCosmeticsDebugPanel)
+- No status badges/overlays remain in Main/PetPage or other room pages
+- Files: pet_page.dart
+
+## Task 2.1.2.1: PetHost - Add Status Overlays Layer
+- Added Stack inside AnimatedAlign/AnimatedScale in PetHost
+- Stack contains: PetCanvas (below) + PetStateBadges (above)
+- Stack uses clipBehavior: Clip.none and alignment: Alignment.center
+- Wrapped Stack in IgnorePointer (decorative overlays, non-interactive)
+- PetStateBadges receives pet.states and gameState.configSnapshot
+- All overlays are inside animated container, so they move together with pet when switching rooms
+- Status badges/bubbles now render in all rooms and follow pet position/scale
+- Files: pet_host.dart
+
+## Task 2.1.2.2: PetStateBadges - Fix Positioning and Z-Order
+- Added clipBehavior: Clip.none to internal Stack in PetStateBadges
+- Ensures bubbles are not clipped when positioned outside Stack bounds (e.g., above head)
+- Z-order verified: PetCanvas is below, PetStateBadges is above in PetHost Stack
+- No clipping containers (ClipRect, Container with clipBehavior) found in widget tree
+- Positioned.fill widgets (particles, flies) work correctly with Clip.none
+- Align widgets (bubbles, badges) can extend beyond Stack bounds without clipping
+- Files: pet_state_badges.dart
+
+## Task 2.1.3.1: Performance - Extract Overlays to BlocSelector
+- Created _BadgesVm class with hunger, dirtiness, boredom, thresholds (compact view model)
+- Wrapped overlays in BlocSelector that selects only badges data (not full GameState)
+- PetCanvas is now stable child - created once and doesn't rebuild when badges data changes
+- Used BlocSelector pattern: builder receives badgesVm, child (PetCanvas) is stable
+- Updated PetStateBadges to accept primitives (hunger, dirtiness, boredom, thresholds) instead of full PetStates/GameConfig
+- BlocSelector only rebuilds when hunger/dirtiness/boredom or thresholds change
+- PetCanvas rebuilds only when pet or configSnapshot changes (via outer BlocBuilder), not on every stat tick
+- Performance improvement: PetCanvas doesn't rebuild on stat changes (tick/progression), only badges update
+- Fixed positioning: wrapped Stack in SizedBox.expand and centered PetCanvas to ensure AnimatedAlign works correctly
+- PetCanvas is centered in Stack, PetStateBadges uses Positioned.fill to cover entire area
+- AnimatedAlign now correctly positions pet in different parts of room based on currentRoomIndex
+- Files: pet_host.dart, pet_state_badges.dart
+
+## Task 2.2.1: Accessories Rendering Architecture
+- Accessories are rendered in PetRenderer via AccessoriesLayer (inside PetCanvas)
+- Rendering order: paws accessories before face, other accessories after earInner
+- Accessories move/scale together with pet via AnimatedPositioned/AnimatedScale in PetHost
+- No separate overlay widget needed - all rendering in single canvas for proper synchronization
+- Files: pet_host.dart, pet_renderer.dart, accessories_layer.dart
+
+## Task: Code Audit and Cleanup
+- Replaced all debugPrint calls with logger (pet_canvas.dart, pet_host.dart)
+- Removed unused imports: logger from pet_canvas.dart, pet_host.dart, pet_renderer.dart
+- Removed unused foundation import from pet_host.dart
+- Removed redundant null check in accessories_layer.dart (duplicate if (acc == null) return)
+- Removed excessive debug logging from pet_canvas.dart (initState, dispose, build diagnostics)
+- Deleted unused PetAccessoriesOverlay widget (213 lines of dead code) - accessories render in PetRenderer
+- Updated comments in pet_host.dart to reflect actual implementation
+- All code now uses logger.dart for logging, no debugPrint calls remain
+- Code is clean, no dead/redundant code, all linter errors fixed
+- Files: pet_canvas.dart, pet_host.dart, accessories_layer.dart, pet_renderer.dart
