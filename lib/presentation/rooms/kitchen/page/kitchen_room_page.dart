@@ -11,4 +11,3 @@ class KitchenRoomPage extends StatelessWidget {
     );
   }
 }
-

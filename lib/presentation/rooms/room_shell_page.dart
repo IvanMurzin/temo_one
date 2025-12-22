@@ -5,6 +5,8 @@ import "package:flutter_bloc/flutter_bloc.dart";
 import "package:go_router/go_router.dart";
 import "package:temo_one/presentation/game/bloc/game_cubit.dart";
 import "package:temo_one/presentation/pet/widgets/pet_host.dart";
+import "package:temo_one/presentation/pet/widgets/pet_single_stat_hud.dart";
+import "package:temo_one/presentation/pet/widgets/pet_status_hud.dart";
 
 /// Wraps branch content with TickerMode to disable animations when branch is inactive.
 /// Uses StatefulNavigationShell.currentIndex to determine if this branch is active.
@@ -96,6 +98,21 @@ class _RoomShellPageState extends State<RoomShellPage> with WidgetsBindingObserv
     context.read<GameCubit>().onAppResumed();
   }
 
+  Widget _buildRoomHud(int roomIndex) {
+    switch (roomIndex) {
+      case 0: // Main: full 3-metric HUD
+        return const PetStatusHud();
+      case 1: // Bathroom: Cleanliness only
+        return const PetSingleStatHud(statType: StatType.cleanliness);
+      case 2: // Kitchen: Satiety only
+        return const PetSingleStatHud(statType: StatType.satiety);
+      case 3: // Play: Fun only
+        return const PetSingleStatHud(statType: StatType.fun);
+      default:
+        return const PetStatusHud();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -115,6 +132,10 @@ class _RoomShellPageState extends State<RoomShellPage> with WidgetsBindingObserv
               child: IgnorePointer(child: PetHost(currentRoomIndex: currentIndex)),
             ),
           ),
+          // Status HUD overlay (floating card, centered near top)
+          // Positioned outside PetHost so it doesn't interfere with touch events
+          // Room-specific HUD: Main (3 stats), Bathroom (Clean), Kitchen (Sat), Play (Fun)
+          Positioned(top: 52, left: 0, right: 0, child: _buildRoomHud(currentIndex)),
         ],
       ),
       bottomNavigationBar: Container(

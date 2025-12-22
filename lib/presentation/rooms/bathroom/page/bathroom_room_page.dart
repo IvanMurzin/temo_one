@@ -11,4 +11,3 @@ class BathroomRoomPage extends StatelessWidget {
     );
   }
 }
-

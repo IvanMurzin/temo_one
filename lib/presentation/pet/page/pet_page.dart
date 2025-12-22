@@ -11,7 +11,6 @@ import "package:temo_one/presentation/game/bloc/game_cubit.dart";
 import "package:temo_one/presentation/game/bloc/game_state.dart";
 import "package:temo_one/presentation/pet/preview/pet_cosmetics_preview_cubit.dart";
 import "package:temo_one/presentation/pet/preview/pet_preview_cubit.dart";
-import "package:temo_one/presentation/pet/widgets/pet_status_hud.dart";
 
 class PetPage extends StatelessWidget {
   const PetPage({super.key});
@@ -125,9 +124,6 @@ class _PetViewState extends State<_PetView> {
                 children: [
                   // Pet canvas is now in PetHost (RoomShell), not here
                   // Keep this space for other UI elements if needed
-
-                  // Status HUD (floating card, centered near top)
-                  const Positioned(top: 0, left: 0, right: 0, child: PetStatusHud()),
 
                   // Debug overlay (bottom-right, debug only)
                   if (kDebugMode) const ProgressionDebugOverlay(),

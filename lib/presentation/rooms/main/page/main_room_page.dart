@@ -9,4 +9,3 @@ class MainRoomPage extends StatelessWidget {
     return const PetPage();
   }
 }
-

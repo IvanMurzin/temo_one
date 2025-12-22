@@ -1,8 +1,8 @@
 import "package:go_router/go_router.dart";
-import "package:temo_one/presentation/rooms/bathroom_room_page.dart";
-import "package:temo_one/presentation/rooms/kitchen_room_page.dart";
-import "package:temo_one/presentation/rooms/main_room_page.dart";
-import "package:temo_one/presentation/rooms/play_room_page.dart";
+import "package:temo_one/presentation/rooms/bathroom/page/bathroom_room_page.dart";
+import "package:temo_one/presentation/rooms/kitchen/page/kitchen_room_page.dart";
+import "package:temo_one/presentation/rooms/main/page/main_room_page.dart";
+import "package:temo_one/presentation/rooms/play/page/play_room_page.dart";
 import "package:temo_one/presentation/rooms/room_shell_page.dart";
 
 final GoRouter appRouter = GoRouter(
@@ -53,4 +53,3 @@ final GoRouter appRouter = GoRouter(
     ),
   ],
 );
-
