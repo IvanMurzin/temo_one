@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$GameConfigDto {
 
- DecayConfigDto get decay; ThresholdsConfigDto get thresholds; LimitsConfigDto get limits; RewardsConfigDto get rewards; ShopConfigDto get shop;
+ DecayConfigDto get decay; ThresholdsConfigDto get thresholds; LimitsConfigDto get limits; RewardsConfigDto get rewards; ShopConfigDto get shop; ActionsConfigDto get actions;
 /// Create a copy of GameConfigDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $GameConfigDtoCopyWith<GameConfigDto> get copyWith => _$GameConfigDtoCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GameConfigDto&&(identical(other.decay, decay) || other.decay == decay)&&(identical(other.thresholds, thresholds) || other.thresholds == thresholds)&&(identical(other.limits, limits) || other.limits == limits)&&(identical(other.rewards, rewards) || other.rewards == rewards)&&(identical(other.shop, shop) || other.shop == shop));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GameConfigDto&&(identical(other.decay, decay) || other.decay == decay)&&(identical(other.thresholds, thresholds) || other.thresholds == thresholds)&&(identical(other.limits, limits) || other.limits == limits)&&(identical(other.rewards, rewards) || other.rewards == rewards)&&(identical(other.shop, shop) || other.shop == shop)&&(identical(other.actions, actions) || other.actions == actions));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,decay,thresholds,limits,rewards,shop);
+int get hashCode => Object.hash(runtimeType,decay,thresholds,limits,rewards,shop,actions);
 
 @override
 String toString() {
-  return 'GameConfigDto(decay: $decay, thresholds: $thresholds, limits: $limits, rewards: $rewards, shop: $shop)';
+  return 'GameConfigDto(decay: $decay, thresholds: $thresholds, limits: $limits, rewards: $rewards, shop: $shop, actions: $actions)';
 }
 
 
@@ -48,11 +48,11 @@ abstract mixin class $GameConfigDtoCopyWith<$Res>  {
   factory $GameConfigDtoCopyWith(GameConfigDto value, $Res Function(GameConfigDto) _then) = _$GameConfigDtoCopyWithImpl;
 @useResult
 $Res call({
- DecayConfigDto decay, ThresholdsConfigDto thresholds, LimitsConfigDto limits, RewardsConfigDto rewards, ShopConfigDto shop
+ DecayConfigDto decay, ThresholdsConfigDto thresholds, LimitsConfigDto limits, RewardsConfigDto rewards, ShopConfigDto shop, ActionsConfigDto actions
 });
 
 
-$DecayConfigDtoCopyWith<$Res> get decay;$ThresholdsConfigDtoCopyWith<$Res> get thresholds;$LimitsConfigDtoCopyWith<$Res> get limits;$RewardsConfigDtoCopyWith<$Res> get rewards;$ShopConfigDtoCopyWith<$Res> get shop;
+$DecayConfigDtoCopyWith<$Res> get decay;$ThresholdsConfigDtoCopyWith<$Res> get thresholds;$LimitsConfigDtoCopyWith<$Res> get limits;$RewardsConfigDtoCopyWith<$Res> get rewards;$ShopConfigDtoCopyWith<$Res> get shop;$ActionsConfigDtoCopyWith<$Res> get actions;
 
 }
 /// @nodoc
@@ -65,14 +65,15 @@ class _$GameConfigDtoCopyWithImpl<$Res>
 
 /// Create a copy of GameConfigDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? decay = null,Object? thresholds = null,Object? limits = null,Object? rewards = null,Object? shop = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? decay = null,Object? thresholds = null,Object? limits = null,Object? rewards = null,Object? shop = null,Object? actions = null,}) {
   return _then(_self.copyWith(
 decay: null == decay ? _self.decay : decay // ignore: cast_nullable_to_non_nullable
 as DecayConfigDto,thresholds: null == thresholds ? _self.thresholds : thresholds // ignore: cast_nullable_to_non_nullable
 as ThresholdsConfigDto,limits: null == limits ? _self.limits : limits // ignore: cast_nullable_to_non_nullable
 as LimitsConfigDto,rewards: null == rewards ? _self.rewards : rewards // ignore: cast_nullable_to_non_nullable
 as RewardsConfigDto,shop: null == shop ? _self.shop : shop // ignore: cast_nullable_to_non_nullable
-as ShopConfigDto,
+as ShopConfigDto,actions: null == actions ? _self.actions : actions // ignore: cast_nullable_to_non_nullable
+as ActionsConfigDto,
   ));
 }
 /// Create a copy of GameConfigDto
@@ -119,6 +120,15 @@ $ShopConfigDtoCopyWith<$Res> get shop {
   
   return $ShopConfigDtoCopyWith<$Res>(_self.shop, (value) {
     return _then(_self.copyWith(shop: value));
+  });
+}/// Create a copy of GameConfigDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ActionsConfigDtoCopyWith<$Res> get actions {
+  
+  return $ActionsConfigDtoCopyWith<$Res>(_self.actions, (value) {
+    return _then(_self.copyWith(actions: value));
   });
 }
 }
@@ -202,10 +212,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DecayConfigDto decay,  ThresholdsConfigDto thresholds,  LimitsConfigDto limits,  RewardsConfigDto rewards,  ShopConfigDto shop)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DecayConfigDto decay,  ThresholdsConfigDto thresholds,  LimitsConfigDto limits,  RewardsConfigDto rewards,  ShopConfigDto shop,  ActionsConfigDto actions)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _GameConfigDto() when $default != null:
-return $default(_that.decay,_that.thresholds,_that.limits,_that.rewards,_that.shop);case _:
+return $default(_that.decay,_that.thresholds,_that.limits,_that.rewards,_that.shop,_that.actions);case _:
   return orElse();
 
 }
@@ -223,10 +233,10 @@ return $default(_that.decay,_that.thresholds,_that.limits,_that.rewards,_that.sh
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DecayConfigDto decay,  ThresholdsConfigDto thresholds,  LimitsConfigDto limits,  RewardsConfigDto rewards,  ShopConfigDto shop)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DecayConfigDto decay,  ThresholdsConfigDto thresholds,  LimitsConfigDto limits,  RewardsConfigDto rewards,  ShopConfigDto shop,  ActionsConfigDto actions)  $default,) {final _that = this;
 switch (_that) {
 case _GameConfigDto():
-return $default(_that.decay,_that.thresholds,_that.limits,_that.rewards,_that.shop);case _:
+return $default(_that.decay,_that.thresholds,_that.limits,_that.rewards,_that.shop,_that.actions);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -243,10 +253,10 @@ return $default(_that.decay,_that.thresholds,_that.limits,_that.rewards,_that.sh
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DecayConfigDto decay,  ThresholdsConfigDto thresholds,  LimitsConfigDto limits,  RewardsConfigDto rewards,  ShopConfigDto shop)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DecayConfigDto decay,  ThresholdsConfigDto thresholds,  LimitsConfigDto limits,  RewardsConfigDto rewards,  ShopConfigDto shop,  ActionsConfigDto actions)?  $default,) {final _that = this;
 switch (_that) {
 case _GameConfigDto() when $default != null:
-return $default(_that.decay,_that.thresholds,_that.limits,_that.rewards,_that.shop);case _:
+return $default(_that.decay,_that.thresholds,_that.limits,_that.rewards,_that.shop,_that.actions);case _:
   return null;
 
 }
@@ -258,7 +268,7 @@ return $default(_that.decay,_that.thresholds,_that.limits,_that.rewards,_that.sh
 @JsonSerializable()
 
 class _GameConfigDto implements GameConfigDto {
-  const _GameConfigDto({required this.decay, required this.thresholds, required this.limits, required this.rewards, required this.shop});
+  const _GameConfigDto({required this.decay, required this.thresholds, required this.limits, required this.rewards, required this.shop, required this.actions});
   factory _GameConfigDto.fromJson(Map<String, dynamic> json) => _$GameConfigDtoFromJson(json);
 
 @override final  DecayConfigDto decay;
@@ -266,6 +276,7 @@ class _GameConfigDto implements GameConfigDto {
 @override final  LimitsConfigDto limits;
 @override final  RewardsConfigDto rewards;
 @override final  ShopConfigDto shop;
+@override final  ActionsConfigDto actions;
 
 /// Create a copy of GameConfigDto
 /// with the given fields replaced by the non-null parameter values.
@@ -280,16 +291,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _GameConfigDto&&(identical(other.decay, decay) || other.decay == decay)&&(identical(other.thresholds, thresholds) || other.thresholds == thresholds)&&(identical(other.limits, limits) || other.limits == limits)&&(identical(other.rewards, rewards) || other.rewards == rewards)&&(identical(other.shop, shop) || other.shop == shop));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _GameConfigDto&&(identical(other.decay, decay) || other.decay == decay)&&(identical(other.thresholds, thresholds) || other.thresholds == thresholds)&&(identical(other.limits, limits) || other.limits == limits)&&(identical(other.rewards, rewards) || other.rewards == rewards)&&(identical(other.shop, shop) || other.shop == shop)&&(identical(other.actions, actions) || other.actions == actions));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,decay,thresholds,limits,rewards,shop);
+int get hashCode => Object.hash(runtimeType,decay,thresholds,limits,rewards,shop,actions);
 
 @override
 String toString() {
-  return 'GameConfigDto(decay: $decay, thresholds: $thresholds, limits: $limits, rewards: $rewards, shop: $shop)';
+  return 'GameConfigDto(decay: $decay, thresholds: $thresholds, limits: $limits, rewards: $rewards, shop: $shop, actions: $actions)';
 }
 
 
@@ -300,11 +311,11 @@ abstract mixin class _$GameConfigDtoCopyWith<$Res> implements $GameConfigDtoCopy
   factory _$GameConfigDtoCopyWith(_GameConfigDto value, $Res Function(_GameConfigDto) _then) = __$GameConfigDtoCopyWithImpl;
 @override @useResult
 $Res call({
- DecayConfigDto decay, ThresholdsConfigDto thresholds, LimitsConfigDto limits, RewardsConfigDto rewards, ShopConfigDto shop
+ DecayConfigDto decay, ThresholdsConfigDto thresholds, LimitsConfigDto limits, RewardsConfigDto rewards, ShopConfigDto shop, ActionsConfigDto actions
 });
 
 
-@override $DecayConfigDtoCopyWith<$Res> get decay;@override $ThresholdsConfigDtoCopyWith<$Res> get thresholds;@override $LimitsConfigDtoCopyWith<$Res> get limits;@override $RewardsConfigDtoCopyWith<$Res> get rewards;@override $ShopConfigDtoCopyWith<$Res> get shop;
+@override $DecayConfigDtoCopyWith<$Res> get decay;@override $ThresholdsConfigDtoCopyWith<$Res> get thresholds;@override $LimitsConfigDtoCopyWith<$Res> get limits;@override $RewardsConfigDtoCopyWith<$Res> get rewards;@override $ShopConfigDtoCopyWith<$Res> get shop;@override $ActionsConfigDtoCopyWith<$Res> get actions;
 
 }
 /// @nodoc
@@ -317,14 +328,15 @@ class __$GameConfigDtoCopyWithImpl<$Res>
 
 /// Create a copy of GameConfigDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? decay = null,Object? thresholds = null,Object? limits = null,Object? rewards = null,Object? shop = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? decay = null,Object? thresholds = null,Object? limits = null,Object? rewards = null,Object? shop = null,Object? actions = null,}) {
   return _then(_GameConfigDto(
 decay: null == decay ? _self.decay : decay // ignore: cast_nullable_to_non_nullable
 as DecayConfigDto,thresholds: null == thresholds ? _self.thresholds : thresholds // ignore: cast_nullable_to_non_nullable
 as ThresholdsConfigDto,limits: null == limits ? _self.limits : limits // ignore: cast_nullable_to_non_nullable
 as LimitsConfigDto,rewards: null == rewards ? _self.rewards : rewards // ignore: cast_nullable_to_non_nullable
 as RewardsConfigDto,shop: null == shop ? _self.shop : shop // ignore: cast_nullable_to_non_nullable
-as ShopConfigDto,
+as ShopConfigDto,actions: null == actions ? _self.actions : actions // ignore: cast_nullable_to_non_nullable
+as ActionsConfigDto,
   ));
 }
 
@@ -372,6 +384,15 @@ $ShopConfigDtoCopyWith<$Res> get shop {
   
   return $ShopConfigDtoCopyWith<$Res>(_self.shop, (value) {
     return _then(_self.copyWith(shop: value));
+  });
+}/// Create a copy of GameConfigDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ActionsConfigDtoCopyWith<$Res> get actions {
+  
+  return $ActionsConfigDtoCopyWith<$Res>(_self.actions, (value) {
+    return _then(_self.copyWith(actions: value));
   });
 }
 }
@@ -1725,6 +1746,598 @@ as Map<String, int>,
 }
 
 
+}
+
+
+/// @nodoc
+mixin _$ActionConfigDto {
+
+ int get deltaHunger; int get deltaDirtiness; int get deltaBoredom;
+/// Create a copy of ActionConfigDto
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ActionConfigDtoCopyWith<ActionConfigDto> get copyWith => _$ActionConfigDtoCopyWithImpl<ActionConfigDto>(this as ActionConfigDto, _$identity);
+
+  /// Serializes this ActionConfigDto to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ActionConfigDto&&(identical(other.deltaHunger, deltaHunger) || other.deltaHunger == deltaHunger)&&(identical(other.deltaDirtiness, deltaDirtiness) || other.deltaDirtiness == deltaDirtiness)&&(identical(other.deltaBoredom, deltaBoredom) || other.deltaBoredom == deltaBoredom));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,deltaHunger,deltaDirtiness,deltaBoredom);
+
+@override
+String toString() {
+  return 'ActionConfigDto(deltaHunger: $deltaHunger, deltaDirtiness: $deltaDirtiness, deltaBoredom: $deltaBoredom)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ActionConfigDtoCopyWith<$Res>  {
+  factory $ActionConfigDtoCopyWith(ActionConfigDto value, $Res Function(ActionConfigDto) _then) = _$ActionConfigDtoCopyWithImpl;
+@useResult
+$Res call({
+ int deltaHunger, int deltaDirtiness, int deltaBoredom
+});
+
+
+
+
+}
+/// @nodoc
+class _$ActionConfigDtoCopyWithImpl<$Res>
+    implements $ActionConfigDtoCopyWith<$Res> {
+  _$ActionConfigDtoCopyWithImpl(this._self, this._then);
+
+  final ActionConfigDto _self;
+  final $Res Function(ActionConfigDto) _then;
+
+/// Create a copy of ActionConfigDto
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? deltaHunger = null,Object? deltaDirtiness = null,Object? deltaBoredom = null,}) {
+  return _then(_self.copyWith(
+deltaHunger: null == deltaHunger ? _self.deltaHunger : deltaHunger // ignore: cast_nullable_to_non_nullable
+as int,deltaDirtiness: null == deltaDirtiness ? _self.deltaDirtiness : deltaDirtiness // ignore: cast_nullable_to_non_nullable
+as int,deltaBoredom: null == deltaBoredom ? _self.deltaBoredom : deltaBoredom // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ActionConfigDto].
+extension ActionConfigDtoPatterns on ActionConfigDto {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ActionConfigDto value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ActionConfigDto() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ActionConfigDto value)  $default,){
+final _that = this;
+switch (_that) {
+case _ActionConfigDto():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ActionConfigDto value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ActionConfigDto() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int deltaHunger,  int deltaDirtiness,  int deltaBoredom)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ActionConfigDto() when $default != null:
+return $default(_that.deltaHunger,_that.deltaDirtiness,_that.deltaBoredom);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int deltaHunger,  int deltaDirtiness,  int deltaBoredom)  $default,) {final _that = this;
+switch (_that) {
+case _ActionConfigDto():
+return $default(_that.deltaHunger,_that.deltaDirtiness,_that.deltaBoredom);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int deltaHunger,  int deltaDirtiness,  int deltaBoredom)?  $default,) {final _that = this;
+switch (_that) {
+case _ActionConfigDto() when $default != null:
+return $default(_that.deltaHunger,_that.deltaDirtiness,_that.deltaBoredom);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ActionConfigDto implements ActionConfigDto {
+  const _ActionConfigDto({this.deltaHunger = 0, this.deltaDirtiness = 0, this.deltaBoredom = 0});
+  factory _ActionConfigDto.fromJson(Map<String, dynamic> json) => _$ActionConfigDtoFromJson(json);
+
+@override@JsonKey() final  int deltaHunger;
+@override@JsonKey() final  int deltaDirtiness;
+@override@JsonKey() final  int deltaBoredom;
+
+/// Create a copy of ActionConfigDto
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ActionConfigDtoCopyWith<_ActionConfigDto> get copyWith => __$ActionConfigDtoCopyWithImpl<_ActionConfigDto>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ActionConfigDtoToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ActionConfigDto&&(identical(other.deltaHunger, deltaHunger) || other.deltaHunger == deltaHunger)&&(identical(other.deltaDirtiness, deltaDirtiness) || other.deltaDirtiness == deltaDirtiness)&&(identical(other.deltaBoredom, deltaBoredom) || other.deltaBoredom == deltaBoredom));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,deltaHunger,deltaDirtiness,deltaBoredom);
+
+@override
+String toString() {
+  return 'ActionConfigDto(deltaHunger: $deltaHunger, deltaDirtiness: $deltaDirtiness, deltaBoredom: $deltaBoredom)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ActionConfigDtoCopyWith<$Res> implements $ActionConfigDtoCopyWith<$Res> {
+  factory _$ActionConfigDtoCopyWith(_ActionConfigDto value, $Res Function(_ActionConfigDto) _then) = __$ActionConfigDtoCopyWithImpl;
+@override @useResult
+$Res call({
+ int deltaHunger, int deltaDirtiness, int deltaBoredom
+});
+
+
+
+
+}
+/// @nodoc
+class __$ActionConfigDtoCopyWithImpl<$Res>
+    implements _$ActionConfigDtoCopyWith<$Res> {
+  __$ActionConfigDtoCopyWithImpl(this._self, this._then);
+
+  final _ActionConfigDto _self;
+  final $Res Function(_ActionConfigDto) _then;
+
+/// Create a copy of ActionConfigDto
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? deltaHunger = null,Object? deltaDirtiness = null,Object? deltaBoredom = null,}) {
+  return _then(_ActionConfigDto(
+deltaHunger: null == deltaHunger ? _self.deltaHunger : deltaHunger // ignore: cast_nullable_to_non_nullable
+as int,deltaDirtiness: null == deltaDirtiness ? _self.deltaDirtiness : deltaDirtiness // ignore: cast_nullable_to_non_nullable
+as int,deltaBoredom: null == deltaBoredom ? _self.deltaBoredom : deltaBoredom // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$ActionsConfigDto {
+
+ ActionConfigDto get feed; ActionConfigDto get clean; ActionConfigDto get play;
+/// Create a copy of ActionsConfigDto
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ActionsConfigDtoCopyWith<ActionsConfigDto> get copyWith => _$ActionsConfigDtoCopyWithImpl<ActionsConfigDto>(this as ActionsConfigDto, _$identity);
+
+  /// Serializes this ActionsConfigDto to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ActionsConfigDto&&(identical(other.feed, feed) || other.feed == feed)&&(identical(other.clean, clean) || other.clean == clean)&&(identical(other.play, play) || other.play == play));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,feed,clean,play);
+
+@override
+String toString() {
+  return 'ActionsConfigDto(feed: $feed, clean: $clean, play: $play)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ActionsConfigDtoCopyWith<$Res>  {
+  factory $ActionsConfigDtoCopyWith(ActionsConfigDto value, $Res Function(ActionsConfigDto) _then) = _$ActionsConfigDtoCopyWithImpl;
+@useResult
+$Res call({
+ ActionConfigDto feed, ActionConfigDto clean, ActionConfigDto play
+});
+
+
+$ActionConfigDtoCopyWith<$Res> get feed;$ActionConfigDtoCopyWith<$Res> get clean;$ActionConfigDtoCopyWith<$Res> get play;
+
+}
+/// @nodoc
+class _$ActionsConfigDtoCopyWithImpl<$Res>
+    implements $ActionsConfigDtoCopyWith<$Res> {
+  _$ActionsConfigDtoCopyWithImpl(this._self, this._then);
+
+  final ActionsConfigDto _self;
+  final $Res Function(ActionsConfigDto) _then;
+
+/// Create a copy of ActionsConfigDto
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? feed = null,Object? clean = null,Object? play = null,}) {
+  return _then(_self.copyWith(
+feed: null == feed ? _self.feed : feed // ignore: cast_nullable_to_non_nullable
+as ActionConfigDto,clean: null == clean ? _self.clean : clean // ignore: cast_nullable_to_non_nullable
+as ActionConfigDto,play: null == play ? _self.play : play // ignore: cast_nullable_to_non_nullable
+as ActionConfigDto,
+  ));
+}
+/// Create a copy of ActionsConfigDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ActionConfigDtoCopyWith<$Res> get feed {
+  
+  return $ActionConfigDtoCopyWith<$Res>(_self.feed, (value) {
+    return _then(_self.copyWith(feed: value));
+  });
+}/// Create a copy of ActionsConfigDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ActionConfigDtoCopyWith<$Res> get clean {
+  
+  return $ActionConfigDtoCopyWith<$Res>(_self.clean, (value) {
+    return _then(_self.copyWith(clean: value));
+  });
+}/// Create a copy of ActionsConfigDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ActionConfigDtoCopyWith<$Res> get play {
+  
+  return $ActionConfigDtoCopyWith<$Res>(_self.play, (value) {
+    return _then(_self.copyWith(play: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [ActionsConfigDto].
+extension ActionsConfigDtoPatterns on ActionsConfigDto {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ActionsConfigDto value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ActionsConfigDto() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ActionsConfigDto value)  $default,){
+final _that = this;
+switch (_that) {
+case _ActionsConfigDto():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ActionsConfigDto value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ActionsConfigDto() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ActionConfigDto feed,  ActionConfigDto clean,  ActionConfigDto play)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ActionsConfigDto() when $default != null:
+return $default(_that.feed,_that.clean,_that.play);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ActionConfigDto feed,  ActionConfigDto clean,  ActionConfigDto play)  $default,) {final _that = this;
+switch (_that) {
+case _ActionsConfigDto():
+return $default(_that.feed,_that.clean,_that.play);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ActionConfigDto feed,  ActionConfigDto clean,  ActionConfigDto play)?  $default,) {final _that = this;
+switch (_that) {
+case _ActionsConfigDto() when $default != null:
+return $default(_that.feed,_that.clean,_that.play);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ActionsConfigDto implements ActionsConfigDto {
+  const _ActionsConfigDto({required this.feed, required this.clean, required this.play});
+  factory _ActionsConfigDto.fromJson(Map<String, dynamic> json) => _$ActionsConfigDtoFromJson(json);
+
+@override final  ActionConfigDto feed;
+@override final  ActionConfigDto clean;
+@override final  ActionConfigDto play;
+
+/// Create a copy of ActionsConfigDto
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ActionsConfigDtoCopyWith<_ActionsConfigDto> get copyWith => __$ActionsConfigDtoCopyWithImpl<_ActionsConfigDto>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ActionsConfigDtoToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ActionsConfigDto&&(identical(other.feed, feed) || other.feed == feed)&&(identical(other.clean, clean) || other.clean == clean)&&(identical(other.play, play) || other.play == play));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,feed,clean,play);
+
+@override
+String toString() {
+  return 'ActionsConfigDto(feed: $feed, clean: $clean, play: $play)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ActionsConfigDtoCopyWith<$Res> implements $ActionsConfigDtoCopyWith<$Res> {
+  factory _$ActionsConfigDtoCopyWith(_ActionsConfigDto value, $Res Function(_ActionsConfigDto) _then) = __$ActionsConfigDtoCopyWithImpl;
+@override @useResult
+$Res call({
+ ActionConfigDto feed, ActionConfigDto clean, ActionConfigDto play
+});
+
+
+@override $ActionConfigDtoCopyWith<$Res> get feed;@override $ActionConfigDtoCopyWith<$Res> get clean;@override $ActionConfigDtoCopyWith<$Res> get play;
+
+}
+/// @nodoc
+class __$ActionsConfigDtoCopyWithImpl<$Res>
+    implements _$ActionsConfigDtoCopyWith<$Res> {
+  __$ActionsConfigDtoCopyWithImpl(this._self, this._then);
+
+  final _ActionsConfigDto _self;
+  final $Res Function(_ActionsConfigDto) _then;
+
+/// Create a copy of ActionsConfigDto
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? feed = null,Object? clean = null,Object? play = null,}) {
+  return _then(_ActionsConfigDto(
+feed: null == feed ? _self.feed : feed // ignore: cast_nullable_to_non_nullable
+as ActionConfigDto,clean: null == clean ? _self.clean : clean // ignore: cast_nullable_to_non_nullable
+as ActionConfigDto,play: null == play ? _self.play : play // ignore: cast_nullable_to_non_nullable
+as ActionConfigDto,
+  ));
+}
+
+/// Create a copy of ActionsConfigDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ActionConfigDtoCopyWith<$Res> get feed {
+  
+  return $ActionConfigDtoCopyWith<$Res>(_self.feed, (value) {
+    return _then(_self.copyWith(feed: value));
+  });
+}/// Create a copy of ActionsConfigDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ActionConfigDtoCopyWith<$Res> get clean {
+  
+  return $ActionConfigDtoCopyWith<$Res>(_self.clean, (value) {
+    return _then(_self.copyWith(clean: value));
+  });
+}/// Create a copy of ActionsConfigDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ActionConfigDtoCopyWith<$Res> get play {
+  
+  return $ActionConfigDtoCopyWith<$Res>(_self.play, (value) {
+    return _then(_self.copyWith(play: value));
+  });
+}
 }
 
 // dart format on

@@ -67,6 +67,23 @@ class GameMapper {
         rewardedAdBase: dto.rewards.rewardedAdBase,
       ),
       shop: ShopConfig(accessoryPrices: dto.shop.accessoryPrices),
+      actions: ActionsConfig(
+        feed: ActionConfig(
+          deltaHunger: dto.actions.feed.deltaHunger,
+          deltaDirtiness: dto.actions.feed.deltaDirtiness,
+          deltaBoredom: dto.actions.feed.deltaBoredom,
+        ),
+        clean: ActionConfig(
+          deltaHunger: dto.actions.clean.deltaHunger,
+          deltaDirtiness: dto.actions.clean.deltaDirtiness,
+          deltaBoredom: dto.actions.clean.deltaBoredom,
+        ),
+        play: ActionConfig(
+          deltaHunger: dto.actions.play.deltaHunger,
+          deltaDirtiness: dto.actions.play.deltaDirtiness,
+          deltaBoredom: dto.actions.play.deltaBoredom,
+        ),
+      ),
     );
   }
 
@@ -95,6 +112,23 @@ class GameMapper {
         rewardedAdBase: config.rewards.rewardedAdBase,
       ),
       shop: ShopConfigDto(accessoryPrices: config.shop.accessoryPrices),
+      actions: ActionsConfigDto(
+        feed: ActionConfigDto(
+          deltaHunger: config.actions.feed.deltaHunger,
+          deltaDirtiness: config.actions.feed.deltaDirtiness,
+          deltaBoredom: config.actions.feed.deltaBoredom,
+        ),
+        clean: ActionConfigDto(
+          deltaHunger: config.actions.clean.deltaHunger,
+          deltaDirtiness: config.actions.clean.deltaDirtiness,
+          deltaBoredom: config.actions.clean.deltaBoredom,
+        ),
+        play: ActionConfigDto(
+          deltaHunger: config.actions.play.deltaHunger,
+          deltaDirtiness: config.actions.play.deltaDirtiness,
+          deltaBoredom: config.actions.play.deltaBoredom,
+        ),
+      ),
     );
   }
 }

@@ -117,7 +117,7 @@ class _PetViewState extends State<_PetView> {
               padding: const EdgeInsets.all(16),
               child: Text(message, textAlign: TextAlign.center),
             ),
-            ready: (gameState, _) {
+            ready: (gameState, _, __) {
               final pet = gameState.pet;
               _initializePreviewCubits(pet.states, pet.cosmetics);
               return Stack(

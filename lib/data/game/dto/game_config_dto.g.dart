@@ -6,18 +6,18 @@ part of 'game_config_dto.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_GameConfigDto _$GameConfigDtoFromJson(Map<String, dynamic> json) =>
-    _GameConfigDto(
-      decay: DecayConfigDto.fromJson(json['decay'] as Map<String, dynamic>),
-      thresholds: ThresholdsConfigDto.fromJson(
-        json['thresholds'] as Map<String, dynamic>,
-      ),
-      limits: LimitsConfigDto.fromJson(json['limits'] as Map<String, dynamic>),
-      rewards: RewardsConfigDto.fromJson(
-        json['rewards'] as Map<String, dynamic>,
-      ),
-      shop: ShopConfigDto.fromJson(json['shop'] as Map<String, dynamic>),
-    );
+_GameConfigDto _$GameConfigDtoFromJson(
+  Map<String, dynamic> json,
+) => _GameConfigDto(
+  decay: DecayConfigDto.fromJson(json['decay'] as Map<String, dynamic>),
+  thresholds: ThresholdsConfigDto.fromJson(
+    json['thresholds'] as Map<String, dynamic>,
+  ),
+  limits: LimitsConfigDto.fromJson(json['limits'] as Map<String, dynamic>),
+  rewards: RewardsConfigDto.fromJson(json['rewards'] as Map<String, dynamic>),
+  shop: ShopConfigDto.fromJson(json['shop'] as Map<String, dynamic>),
+  actions: ActionsConfigDto.fromJson(json['actions'] as Map<String, dynamic>),
+);
 
 Map<String, dynamic> _$GameConfigDtoToJson(_GameConfigDto instance) =>
     <String, dynamic>{
@@ -26,6 +26,7 @@ Map<String, dynamic> _$GameConfigDtoToJson(_GameConfigDto instance) =>
       'limits': instance.limits,
       'rewards': instance.rewards,
       'shop': instance.shop,
+      'actions': instance.actions,
     };
 
 _DecayConfigDto _$DecayConfigDtoFromJson(Map<String, dynamic> json) =>
@@ -101,3 +102,31 @@ _ShopConfigDto _$ShopConfigDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$ShopConfigDtoToJson(_ShopConfigDto instance) =>
     <String, dynamic>{'accessoryPrices': instance.accessoryPrices};
+
+_ActionConfigDto _$ActionConfigDtoFromJson(Map<String, dynamic> json) =>
+    _ActionConfigDto(
+      deltaHunger: (json['deltaHunger'] as num?)?.toInt() ?? 0,
+      deltaDirtiness: (json['deltaDirtiness'] as num?)?.toInt() ?? 0,
+      deltaBoredom: (json['deltaBoredom'] as num?)?.toInt() ?? 0,
+    );
+
+Map<String, dynamic> _$ActionConfigDtoToJson(_ActionConfigDto instance) =>
+    <String, dynamic>{
+      'deltaHunger': instance.deltaHunger,
+      'deltaDirtiness': instance.deltaDirtiness,
+      'deltaBoredom': instance.deltaBoredom,
+    };
+
+_ActionsConfigDto _$ActionsConfigDtoFromJson(Map<String, dynamic> json) =>
+    _ActionsConfigDto(
+      feed: ActionConfigDto.fromJson(json['feed'] as Map<String, dynamic>),
+      clean: ActionConfigDto.fromJson(json['clean'] as Map<String, dynamic>),
+      play: ActionConfigDto.fromJson(json['play'] as Map<String, dynamic>),
+    );
+
+Map<String, dynamic> _$ActionsConfigDtoToJson(_ActionsConfigDto instance) =>
+    <String, dynamic>{
+      'feed': instance.feed,
+      'clean': instance.clean,
+      'play': instance.play,
+    };

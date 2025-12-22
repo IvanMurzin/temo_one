@@ -6,6 +6,7 @@ import "package:temo_one/domain/pet/entity/pet_states.dart";
 import "package:temo_one/domain/pet/service/pet_condition_service.dart";
 import "package:temo_one/presentation/game/bloc/game_cubit.dart";
 import "package:temo_one/presentation/game/bloc/game_state.dart";
+import "package:temo_one/presentation/game/model/action_report.dart";
 import "package:temo_one/presentation/game/model/progression_report.dart";
 
 /// Debug-only overlay showing ProgressionReport and threshold diagnostics.
@@ -27,10 +28,11 @@ class _ProgressionDebugOverlayState extends State<ProgressionDebugOverlay> {
     return BlocSelector<GameCubit, GameCubitState, _DebugData?>(
       selector: (state) {
         return state.maybeWhen(
-          ready: (gameState, report) {
+          ready: (gameState, report, actionReport) {
             final states = gameState.pet.states;
             return _DebugData(
               report: report,
+              actionReport: actionReport,
               hunger: states.hunger,
               dirtiness: states.dirtiness,
               boredom: states.boredom,
@@ -56,7 +58,7 @@ class _ProgressionDebugOverlayState extends State<ProgressionDebugOverlay> {
               borderRadius: BorderRadius.circular(8),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                width: _expanded ? 320 : 120,
+                width: _expanded ? 360 : 120,
                 padding: const EdgeInsets.all(8),
                 child: _expanded ? _ExpandedContent(data: data) : const _CollapsedContent(),
               ),
@@ -70,6 +72,7 @@ class _ProgressionDebugOverlayState extends State<ProgressionDebugOverlay> {
 
 class _DebugData {
   final ProgressionReport? report;
+  final ActionReport? actionReport;
   final int hunger;
   final int dirtiness;
   final int boredom;
@@ -78,6 +81,7 @@ class _DebugData {
 
   _DebugData({
     required this.report,
+    required this.actionReport,
     required this.hunger,
     required this.dirtiness,
     required this.boredom,
@@ -123,6 +127,7 @@ class _ExpandedContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final report = data.report;
+    final actionReport = data.actionReport;
     final thresholds = data.thresholds;
     final decay = data.decay;
 
@@ -140,6 +145,11 @@ class _ExpandedContent extends StatelessWidget {
       limits: const LimitsConfig(),
       rewards: const RewardsConfig(),
       shop: const ShopConfig(),
+      actions: const ActionsConfig(
+        feed: ActionConfig(),
+        clean: ActionConfig(),
+        play: ActionConfig(),
+      ),
     );
 
     final conditionService = PetConditionService();
@@ -178,6 +188,34 @@ class _ExpandedContent extends StatelessWidget {
           const SizedBox(height: 4),
         ] else
           const Text("No report yet", style: TextStyle(color: Colors.grey, fontSize: 10)),
+        if (actionReport != null) ...[
+          const Text(
+            "Last Action:",
+            style: TextStyle(color: Colors.blue, fontSize: 11, fontWeight: FontWeight.w600),
+          ),
+          _InfoRow("type", actionReport.actionType.name),
+          _InfoRow("nowUtc", _formatDateTime(actionReport.nowUtc)),
+          _InfoRow(
+            "before",
+            "H:${actionReport.beforeHunger} D:${actionReport.beforeDirtiness} B:${actionReport.beforeBoredom}",
+          ),
+          _InfoRow(
+            "baseEffect",
+            "H:${actionReport.baseEffect.hungerDelta} D:${actionReport.baseEffect.dirtinessDelta} B:${actionReport.baseEffect.boredomDelta}",
+          ),
+          _InfoRow(
+            "appliedEffect",
+            "H:${actionReport.appliedEffect.hungerDelta} D:${actionReport.appliedEffect.dirtinessDelta} B:${actionReport.appliedEffect.boredomDelta}",
+            isWarning:
+                actionReport.appliedEffect.hungerDelta == 0 &&
+                actionReport.appliedEffect.dirtinessDelta == 0 &&
+                actionReport.appliedEffect.boredomDelta == 0,
+          ),
+          if (actionReport.noOpReason != null)
+            _InfoRow("noOpReason", actionReport.noOpReason!, isWarning: true),
+          _InfoRow("commitPerformed", actionReport.commitPerformed.toString()),
+          const SizedBox(height: 4),
+        ],
         const Text(
           "Decay Rates:",
           style: TextStyle(color: Colors.purple, fontSize: 11, fontWeight: FontWeight.w600),

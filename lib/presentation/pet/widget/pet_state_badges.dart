@@ -56,6 +56,11 @@ class _PetStateBadgesState extends State<PetStateBadges> with SingleTickerProvid
       limits: const LimitsConfig(),
       rewards: const RewardsConfig(),
       shop: const ShopConfig(),
+      actions: const ActionsConfig(
+        feed: ActionConfig(),
+        clean: ActionConfig(),
+        play: ActionConfig(),
+      ),
     );
     // Create minimal states for condition service (only hunger/dirtiness/boredom needed)
     final minimalStates = PetStates(

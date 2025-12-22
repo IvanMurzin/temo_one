@@ -33,6 +33,7 @@ class SaveMigrator {
 
   /// v1 -> v1 (no-op, but validates structure).
   /// If configSnapshot is missing, injects defaults to ensure non-null.
+  /// If configSnapshot.actions is missing, injects actions defaults.
   SaveGameDto? _migrateFromV1(Map<String, dynamic> json) {
     try {
       // Validate required fields exist
@@ -43,6 +44,13 @@ class SaveMigrator {
       // If configSnapshot is missing, inject defaults
       if (json["configSnapshot"] == null) {
         json["configSnapshot"] = GameConfigDto.defaults().toJson();
+      } else {
+        // If configSnapshot exists but actions is missing, inject actions defaults
+        final configSnapshot = json["configSnapshot"] as Map<String, dynamic>;
+        if (configSnapshot["actions"] == null) {
+          final defaults = GameConfigDto.defaults();
+          configSnapshot["actions"] = defaults.actions.toJson();
+        }
       }
 
       // Parse as v1 structure (current format)

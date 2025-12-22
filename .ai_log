@@ -370,3 +370,67 @@
 - All code now uses logger.dart for logging, no debugPrint calls remain
 - Code is clean, no dead/redundant code, all linter errors fixed
 - Files: pet_canvas.dart, pet_host.dart, accessories_layer.dart, pet_renderer.dart
+
+## Task 3.1: Config-Driven Care Actions + Domain Action Applier with Modifiers
+- Added ActionsConfig to GameConfig (domain) with ActionConfig for feed/clean/play
+- ActionConfig contains deltaHunger, deltaDirtiness, deltaBoredom (int deltas)
+- Default values: feed={deltaHunger: -25, deltaDirtiness: 2, deltaBoredom: 0}, clean={deltaHunger: 0, deltaDirtiness: -30, deltaBoredom: 0}, play={deltaHunger: 3, deltaDirtiness: 1, deltaBoredom: -25}
+- Added ActionsConfigDto to GameConfigDto (data) with matching structure
+- Updated game_config.json with actions section (matches defaults)
+- Updated GameMapper to handle actions mapping (domain<->DTO)
+- Updated SaveMigrator to inject actions defaults if missing from old configSnapshot
+- Created CareActionType enum (feed, clean, play)
+- Created ActionEffect model (hungerDelta, dirtinessDelta, boredomDelta)
+- Created ActionApplyResult model (next GameState, applied ActionEffect, optional noOpReason)
+- Created ActionModifier interface (future-proof extension point for items/buffs)
+- Created CareActionService with apply() method:
+  - Gets base effect from configSnapshot.actions
+  - Applies modifiers in sequence (modifier pipeline)
+  - Clamps stats to 0..100 (from config.limits)
+  - Calculates actual applied deltas after clamping
+  - Returns ActionApplyResult with next state, applied effect, optional noOpReason
+- Service is deterministic and pure (no side effects)
+- Files: game_config.dart, game_config_dto.dart, game_config.json, game_mapper.dart, save_migrator.dart, care_action.dart (new), action_modifier.dart (new), care_action_service.dart (new)
+
+## Task 3.2: GameCubit performCareAction() with syncNow + ActionReport diagnostics
+- Created ActionReport model (presentation-only, not persisted) with actionType, nowUtc, before stats, baseEffect, appliedEffect, noOpReason, commitPerformed
+- Added lastActionReport to GameCubitState.ready() as optional field
+- Added performCareAction(CareActionType type) method to GameCubit:
+  - Always syncs time progression first (calls _timeProgression.apply before action)
+  - Protected by _isMutating guard flag to prevent race conditions with tick/resume
+  - Applies CareActionService.apply() with empty modifiers list
+  - Generates ActionReport with before/after stats and effects
+  - Emits updated GameState with lastActionReport
+  - Persists through GameRepository
+  - Comprehensive logger-based diagnostics (BEFORE sync, AFTER sync, AFTER action, EMIT)
+- Updated tickInSession() to respect mutation guard (skips tick if _isMutating is true)
+- Updated all emit calls to preserve existing lastActionReport when not performing action
+- Extended ProgressionDebugOverlay to show "Last Action" section (kDebugMode only):
+  - Displays actionType, nowUtc, before stats, baseEffect, appliedEffect, noOpReason, commitPerformed
+  - Uses BlocSelector with minimal data (only actionReport + primitives, not full GameState)
+  - Warning highlighting for no-op actions (all deltas zero)
+- Files: action_report.dart (new), game_state.dart, game_cubit.dart, progression_debug_overlay.dart
+
+## Task 3.3: Room-local action buttons + instant feedback overlay
+- Added isMutating getter to GameCubit (exposes _isMutating for UI to disable buttons)
+- Created RoomActionCta widget:
+  - Accepts CareActionType, label, icon, optional subtitle
+  - Uses BlocSelector to listen only to isMutating and lastActionReport (minimal rebuild scope)
+  - Disabled while isMutating is true
+  - Calls performCareAction() on press
+  - Styled as large elevated button with icon and subtitle
+- Created ActionFeedbackOverlay widget:
+  - Listens to lastActionReport changes via BlocSelector
+  - Shows animated feedback (emoji + text) for 2 seconds after action
+  - Feedback messages: feed="🍎 Yum!", clean="🫧 Sparkle!", play="⭐ Yay!"
+  - Uses AnimatedOpacity + AnimatedScale for smooth appearance
+  - Positioned above pet center (Alignment(0.0, -0.3))
+  - Auto-hides after 2 seconds via Timer
+- Added CTA buttons to room pages:
+  - KitchenRoomPage: Feed button with "+Satiety" subtitle
+  - BathroomRoomPage: Clean button with "-Dirt" subtitle
+  - PlayRoomPage: Play button with "+Fun" subtitle
+  - MainRoomPage: No action buttons (confirmed - only PetPage content)
+- Added ActionFeedbackOverlay to RoomShellPage Stack (above pet, below HUD)
+- All widgets use minimal selectors to prevent unnecessary rebuilds of PetCanvas/PetHost
+- Files: room_action_cta.dart (new), action_feedback_overlay.dart (new), kitchen_room_page.dart, bathroom_room_page.dart, play_room_page.dart, room_shell_page.dart, game_cubit.dart

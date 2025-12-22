@@ -14,6 +14,7 @@ _GameConfig _$GameConfigFromJson(Map<String, dynamic> json) => _GameConfig(
   limits: LimitsConfig.fromJson(json['limits'] as Map<String, dynamic>),
   rewards: RewardsConfig.fromJson(json['rewards'] as Map<String, dynamic>),
   shop: ShopConfig.fromJson(json['shop'] as Map<String, dynamic>),
+  actions: ActionsConfig.fromJson(json['actions'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$GameConfigToJson(_GameConfig instance) =>
@@ -23,6 +24,7 @@ Map<String, dynamic> _$GameConfigToJson(_GameConfig instance) =>
       'limits': instance.limits,
       'rewards': instance.rewards,
       'shop': instance.shop,
+      'actions': instance.actions,
     };
 
 _DecayConfig _$DecayConfigFromJson(Map<String, dynamic> json) => _DecayConfig(
@@ -95,3 +97,31 @@ _ShopConfig _$ShopConfigFromJson(Map<String, dynamic> json) => _ShopConfig(
 
 Map<String, dynamic> _$ShopConfigToJson(_ShopConfig instance) =>
     <String, dynamic>{'accessoryPrices': instance.accessoryPrices};
+
+_ActionConfig _$ActionConfigFromJson(Map<String, dynamic> json) =>
+    _ActionConfig(
+      deltaHunger: (json['deltaHunger'] as num?)?.toInt() ?? 0,
+      deltaDirtiness: (json['deltaDirtiness'] as num?)?.toInt() ?? 0,
+      deltaBoredom: (json['deltaBoredom'] as num?)?.toInt() ?? 0,
+    );
+
+Map<String, dynamic> _$ActionConfigToJson(_ActionConfig instance) =>
+    <String, dynamic>{
+      'deltaHunger': instance.deltaHunger,
+      'deltaDirtiness': instance.deltaDirtiness,
+      'deltaBoredom': instance.deltaBoredom,
+    };
+
+_ActionsConfig _$ActionsConfigFromJson(Map<String, dynamic> json) =>
+    _ActionsConfig(
+      feed: ActionConfig.fromJson(json['feed'] as Map<String, dynamic>),
+      clean: ActionConfig.fromJson(json['clean'] as Map<String, dynamic>),
+      play: ActionConfig.fromJson(json['play'] as Map<String, dynamic>),
+    );
+
+Map<String, dynamic> _$ActionsConfigToJson(_ActionsConfig instance) =>
+    <String, dynamic>{
+      'feed': instance.feed,
+      'clean': instance.clean,
+      'play': instance.play,
+    };

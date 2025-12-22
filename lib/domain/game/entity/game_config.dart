@@ -14,6 +14,7 @@ abstract class GameConfig with _$GameConfig {
     required LimitsConfig limits,
     required RewardsConfig rewards,
     required ShopConfig shop,
+    required ActionsConfig actions,
   }) = _GameConfig;
 
   factory GameConfig.fromJson(Map<String, dynamic> json) => _$GameConfigFromJson(json);
@@ -33,6 +34,11 @@ abstract class GameConfig with _$GameConfig {
     limits: LimitsConfig(min: 0, max: 100, maxProgressHours: 24),
     rewards: RewardsConfig(minigameBase: 10, rewardedAdBase: 25),
     shop: ShopConfig(accessoryPrices: {"bow": 50, "glasses": 75, "wristbands": 30}),
+    actions: ActionsConfig(
+      feed: ActionConfig(deltaHunger: -25, deltaDirtiness: 2, deltaBoredom: 0),
+      clean: ActionConfig(deltaHunger: 0, deltaDirtiness: -30, deltaBoredom: 0),
+      play: ActionConfig(deltaHunger: 3, deltaDirtiness: 1, deltaBoredom: -25),
+    ),
   );
 }
 
@@ -85,4 +91,26 @@ abstract class ShopConfig with _$ShopConfig {
   const factory ShopConfig({@Default({}) Map<String, int> accessoryPrices}) = _ShopConfig;
 
   factory ShopConfig.fromJson(Map<String, dynamic> json) => _$ShopConfigFromJson(json);
+}
+
+@freezed
+abstract class ActionConfig with _$ActionConfig {
+  const factory ActionConfig({
+    @Default(0) int deltaHunger,
+    @Default(0) int deltaDirtiness,
+    @Default(0) int deltaBoredom,
+  }) = _ActionConfig;
+
+  factory ActionConfig.fromJson(Map<String, dynamic> json) => _$ActionConfigFromJson(json);
+}
+
+@freezed
+abstract class ActionsConfig with _$ActionsConfig {
+  const factory ActionsConfig({
+    required ActionConfig feed,
+    required ActionConfig clean,
+    required ActionConfig play,
+  }) = _ActionsConfig;
+
+  factory ActionsConfig.fromJson(Map<String, dynamic> json) => _$ActionsConfigFromJson(json);
 }

@@ -17,7 +17,7 @@ class PetStatusHud extends StatelessWidget {
     return BlocSelector<GameCubit, GameCubitState, _HudData?>(
       selector: (state) {
         return state.maybeWhen(
-          ready: (gameState, _) {
+          ready: (gameState, _, __) {
             logger.d("gameState: ${gameState.pet.states}");
             return _HudData(
               states: gameState.pet.states,
@@ -82,6 +82,11 @@ class _StatusHudContent extends StatelessWidget {
       limits: const LimitsConfig(),
       rewards: const RewardsConfig(),
       shop: const ShopConfig(),
+      actions: const ActionsConfig(
+        feed: ActionConfig(),
+        clean: ActionConfig(),
+        play: ActionConfig(),
+      ),
     );
     final isHungryWarning = conditionService.isHungry(states, minimalConfig);
     final isDirtyWarning = conditionService.isDirty(states, minimalConfig);

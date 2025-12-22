@@ -19,7 +19,7 @@ class PetSingleStatHud extends StatelessWidget {
     return BlocSelector<GameCubit, GameCubitState, _HudData?>(
       selector: (state) {
         return state.maybeWhen(
-          ready: (gameState, _) {
+          ready: (gameState, _, __) {
             return _HudData(
               states: gameState.pet.states,
               thresholds: gameState.configSnapshot.thresholds,
@@ -109,6 +109,11 @@ class _SingleStatHudContent extends StatelessWidget {
       limits: const LimitsConfig(),
       rewards: const RewardsConfig(),
       shop: const ShopConfig(),
+      actions: const ActionsConfig(
+        feed: ActionConfig(),
+        clean: ActionConfig(),
+        play: ActionConfig(),
+      ),
     );
 
     switch (statType) {

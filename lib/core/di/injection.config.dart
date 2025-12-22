@@ -34,6 +34,7 @@ import 'package:temo_one/data/pet/service/pet_seed_generator_impl.dart'
 import 'package:temo_one/domain/config/repository/config_repository.dart'
     as _i840;
 import 'package:temo_one/domain/game/repository/game_repository.dart' as _i780;
+import 'package:temo_one/domain/game/service/care_action_service.dart' as _i827;
 import 'package:temo_one/domain/game/service/time_progression_service.dart'
     as _i350;
 import 'package:temo_one/domain/pet/repository/pet_repository.dart' as _i667;
@@ -133,6 +134,7 @@ extension GetItInjectableX on _i174.GetIt {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final coreModule = _$CoreModule();
     final secureStorageModule = _$SecureStorageModule();
+    gh.factory<_i827.CareActionService>(() => _i827.CareActionService());
     gh.factory<_i350.TimeProgressionService>(
       () => _i350.TimeProgressionService(),
     );
@@ -327,6 +329,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i780.GameRepository>(),
         gh<_i840.ConfigRepository>(),
         gh<_i350.TimeProgressionService>(),
+        gh<_i827.CareActionService>(),
         gh<_i151.EnsurePetExistsUseCase>(),
         gh<_i578.PetSeedGenerator>(),
         gh<_i659.PetDnaGenerator>(),

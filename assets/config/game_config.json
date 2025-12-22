@@ -27,5 +27,22 @@
       "glasses": 75,
       "wristbands": 30
     }
+  },
+  "actions": {
+    "feed": {
+      "deltaHunger": -25,
+      "deltaDirtiness": 2,
+      "deltaBoredom": 0
+    },
+    "clean": {
+      "deltaHunger": 0,
+      "deltaDirtiness": -30,
+      "deltaBoredom": 0
+    },
+    "play": {
+      "deltaHunger": 3,
+      "deltaDirtiness": 1,
+      "deltaBoredom": -25
+    }
   }
 }

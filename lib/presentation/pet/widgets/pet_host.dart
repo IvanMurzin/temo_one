@@ -1,10 +1,11 @@
 import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
+
 import "package:temo_one/domain/game/entity/game_config.dart";
 import "package:temo_one/presentation/game/bloc/game_cubit.dart";
 import "package:temo_one/presentation/game/bloc/game_state.dart";
-import "package:temo_one/presentation/pet/widget/pet_state_badges.dart";
 import "package:temo_one/presentation/pet/widget/pet_canvas.dart";
+import "package:temo_one/presentation/pet/widget/pet_state_badges.dart";
 
 /// Compact view model for badges rendering.
 /// Contains only the data needed for PetStateBadges to avoid unnecessary rebuilds.
@@ -46,7 +47,7 @@ class PetHost extends StatelessWidget {
     return BlocBuilder<GameCubit, GameCubitState>(
       builder: (context, state) {
         return state.maybeWhen(
-          ready: (gameState, _) {
+          ready: (gameState, _, __) {
             final pet = gameState.pet;
 
             // Position and scale based on room
@@ -78,7 +79,7 @@ class PetHost extends StatelessWidget {
                   child: BlocSelector<GameCubit, GameCubitState, _BadgesVm?>(
                     selector: (state) {
                       return state.maybeWhen(
-                        ready: (gameState, _) {
+                        ready: (gameState, _, __) {
                           final states = gameState.pet.states;
                           return _BadgesVm(
                             hunger: states.hunger,

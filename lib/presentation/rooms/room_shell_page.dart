@@ -7,6 +7,7 @@ import "package:temo_one/presentation/game/bloc/game_cubit.dart";
 import "package:temo_one/presentation/pet/widgets/pet_host.dart";
 import "package:temo_one/presentation/pet/widgets/pet_single_stat_hud.dart";
 import "package:temo_one/presentation/pet/widgets/pet_status_hud.dart";
+import "package:temo_one/presentation/rooms/widgets/action_feedback_overlay.dart";
 
 /// Wraps branch content with TickerMode to disable animations when branch is inactive.
 /// Uses StatefulNavigationShell.currentIndex to determine if this branch is active.
@@ -121,6 +122,7 @@ class _RoomShellPageState extends State<RoomShellPage> with WidgetsBindingObserv
 
     return Scaffold(
       body: Stack(
+        clipBehavior: Clip.none,
         children: [
           // Room content
           widget.navigationShell,
@@ -136,13 +138,15 @@ class _RoomShellPageState extends State<RoomShellPage> with WidgetsBindingObserv
           // Positioned outside PetHost so it doesn't interfere with touch events
           // Room-specific HUD: Main (3 stats), Bathroom (Clean), Kitchen (Sat), Play (Fun)
           Positioned(top: 52, left: 0, right: 0, child: _buildRoomHud(currentIndex)),
+          // Action feedback overlay (appears near pet after action)
+          const ActionFeedbackOverlay(),
         ],
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               blurRadius: 10,
               offset: const Offset(0, -2),
             ),
@@ -161,11 +165,11 @@ class _RoomShellPageState extends State<RoomShellPage> with WidgetsBindingObserv
           showUnselectedLabels: false,
           backgroundColor: colorScheme.surface,
           selectedItemColor: colorScheme.primary,
-          unselectedItemColor: colorScheme.onSurface.withOpacity(0.5),
+          unselectedItemColor: colorScheme.onSurface.withValues(alpha: 0.5),
           elevation: 0,
           selectedIconTheme: IconThemeData(color: colorScheme.primary, size: 28),
           unselectedIconTheme: IconThemeData(
-            color: colorScheme.onSurface.withOpacity(0.5),
+            color: colorScheme.onSurface.withValues(alpha: 0.5),
             size: 24,
           ),
           items: const [
