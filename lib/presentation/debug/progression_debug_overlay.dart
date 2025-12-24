@@ -6,6 +6,7 @@ import "package:temo_one/domain/pet/entity/pet_states.dart";
 import "package:temo_one/domain/pet/service/pet_condition_service.dart";
 import "package:temo_one/presentation/game/bloc/game_cubit.dart";
 import "package:temo_one/presentation/game/bloc/game_state.dart";
+import "package:temo_one/presentation/game/bloc/pet_feedback_event.dart";
 import "package:temo_one/presentation/game/model/action_report.dart";
 import "package:temo_one/presentation/game/model/progression_report.dart";
 
@@ -28,11 +29,12 @@ class _ProgressionDebugOverlayState extends State<ProgressionDebugOverlay> {
     return BlocSelector<GameCubit, GameCubitState, _DebugData?>(
       selector: (state) {
         return state.maybeWhen(
-          ready: (gameState, report, actionReport) {
+          ready: (gameState, report, actionReport, feedbackEvent) {
             final states = gameState.pet.states;
             return _DebugData(
               report: report,
               actionReport: actionReport,
+              feedbackEvent: feedbackEvent,
               hunger: states.hunger,
               dirtiness: states.dirtiness,
               boredom: states.boredom,
@@ -73,6 +75,7 @@ class _ProgressionDebugOverlayState extends State<ProgressionDebugOverlay> {
 class _DebugData {
   final ProgressionReport? report;
   final ActionReport? actionReport;
+  final PetFeedbackEvent? feedbackEvent;
   final int hunger;
   final int dirtiness;
   final int boredom;
@@ -82,6 +85,7 @@ class _DebugData {
   _DebugData({
     required this.report,
     required this.actionReport,
+    required this.feedbackEvent,
     required this.hunger,
     required this.dirtiness,
     required this.boredom,
@@ -214,6 +218,56 @@ class _ExpandedContent extends StatelessWidget {
           if (actionReport.noOpReason != null)
             _InfoRow("noOpReason", actionReport.noOpReason!, isWarning: true),
           _InfoRow("commitPerformed", actionReport.commitPerformed.toString()),
+          const SizedBox(height: 4),
+        ],
+        if (data.feedbackEvent != null) ...[
+          const Text(
+            "Feedback Event:",
+            style: TextStyle(color: Colors.green, fontSize: 11, fontWeight: FontWeight.w600),
+          ),
+          _InfoRow("source", data.feedbackEvent!.source.name),
+          if (data.feedbackEvent!.actionType != null)
+            _InfoRow("actionType", data.feedbackEvent!.actionType!.name),
+          _InfoRow(
+            "deltas",
+            "H:${data.feedbackEvent!.hungerDelta} D:${data.feedbackEvent!.dirtinessDelta} B:${data.feedbackEvent!.boredomDelta}",
+          ),
+          if (data.feedbackEvent!.hungerHitMin || data.feedbackEvent!.hungerHitMax)
+            _InfoRow(
+              "hungerHit",
+              "${data.feedbackEvent!.hungerHitMin ? "min" : ""}${data.feedbackEvent!.hungerHitMax ? "max" : ""}",
+              isWarning: true,
+            ),
+          if (data.feedbackEvent!.dirtinessHitMin || data.feedbackEvent!.dirtinessHitMax)
+            _InfoRow(
+              "dirtinessHit",
+              "${data.feedbackEvent!.dirtinessHitMin ? "min" : ""}${data.feedbackEvent!.dirtinessHitMax ? "max" : ""}",
+              isWarning: true,
+            ),
+          if (data.feedbackEvent!.boredomHitMin || data.feedbackEvent!.boredomHitMax)
+            _InfoRow(
+              "boredomHit",
+              "${data.feedbackEvent!.boredomHitMin ? "min" : ""}${data.feedbackEvent!.boredomHitMax ? "max" : ""}",
+              isWarning: true,
+            ),
+          if (data.feedbackEvent!.hungryBecameTrue || data.feedbackEvent!.hungryBecameFalse)
+            _InfoRow(
+              "hungryCross",
+              "${data.feedbackEvent!.hungryBecameTrue ? "true" : ""}${data.feedbackEvent!.hungryBecameFalse ? "false" : ""}",
+              isWarning: true,
+            ),
+          if (data.feedbackEvent!.dirtyBecameTrue || data.feedbackEvent!.dirtyBecameFalse)
+            _InfoRow(
+              "dirtyCross",
+              "${data.feedbackEvent!.dirtyBecameTrue ? "true" : ""}${data.feedbackEvent!.dirtyBecameFalse ? "false" : ""}",
+              isWarning: true,
+            ),
+          if (data.feedbackEvent!.boredBecameTrue || data.feedbackEvent!.boredBecameFalse)
+            _InfoRow(
+              "boredCross",
+              "${data.feedbackEvent!.boredBecameTrue ? "true" : ""}${data.feedbackEvent!.boredBecameFalse ? "false" : ""}",
+              isWarning: true,
+            ),
           const SizedBox(height: 4),
         ],
         const Text(

@@ -4,6 +4,8 @@ import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
 import "package:go_router/go_router.dart";
 import "package:temo_one/presentation/game/bloc/game_cubit.dart";
+import "package:temo_one/presentation/game/bloc/game_state.dart";
+import "package:temo_one/presentation/pet/reactions/pet_reaction_controller.dart";
 import "package:temo_one/presentation/pet/widgets/pet_host.dart";
 import "package:temo_one/presentation/pet/widgets/pet_single_stat_hud.dart";
 import "package:temo_one/presentation/pet/widgets/pet_status_hud.dart";
@@ -40,6 +42,7 @@ class _RoomShellPageState extends State<RoomShellPage> with WidgetsBindingObserv
   Timer? _sessionTickTimer;
   bool _isAppResumed = true;
   DateTime? _lastResumeAppliedAt;
+  final _petReactionController = PetReactionController();
 
   @override
   void initState() {
@@ -51,6 +54,7 @@ class _RoomShellPageState extends State<RoomShellPage> with WidgetsBindingObserv
   @override
   void dispose() {
     _stopSessionTick();
+    _petReactionController.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -120,64 +124,91 @@ class _RoomShellPageState extends State<RoomShellPage> with WidgetsBindingObserv
     final colorScheme = theme.colorScheme;
     final currentIndex = widget.navigationShell.currentIndex;
 
-    return Scaffold(
-      body: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          // Room content
-          widget.navigationShell,
-          // Pet host (single instance, animated between rooms)
-          // Wrap with TickerMode based on app lifecycle, not room index
-          Positioned.fill(
-            child: TickerMode(
-              enabled: _isAppResumed,
-              child: IgnorePointer(child: PetHost(currentRoomIndex: currentIndex)),
+    return BlocListener<GameCubit, GameCubitState>(
+      listenWhen: (prev, curr) {
+        final p = prev.maybeWhen(
+          ready: (_, __, ___, feedbackEvent) => feedbackEvent,
+          orElse: () => null,
+        );
+        final c = curr.maybeWhen(
+          ready: (_, __, ___, feedbackEvent) => feedbackEvent,
+          orElse: () => null,
+        );
+        return c != null && c != p;
+      },
+      listener: (context, state) {
+        final e = state.maybeWhen(
+          ready: (_, __, ___, feedbackEvent) => feedbackEvent,
+          orElse: () => null,
+        );
+        if (e != null) {
+          _petReactionController.play(e);
+        }
+      },
+      child: Scaffold(
+        body: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            // Room content
+            widget.navigationShell,
+            // Pet host (single instance, animated between rooms)
+            // Wrap with TickerMode based on app lifecycle, not room index
+            Positioned.fill(
+              child: TickerMode(
+                enabled: _isAppResumed,
+                child: IgnorePointer(
+                  child: PetHost(
+                    currentRoomIndex: currentIndex,
+                    reactionController: _petReactionController,
+                  ),
+                ),
+              ),
             ),
-          ),
-          // Status HUD overlay (floating card, centered near top)
-          // Positioned outside PetHost so it doesn't interfere with touch events
-          // Room-specific HUD: Main (3 stats), Bathroom (Clean), Kitchen (Sat), Play (Fun)
-          Positioned(top: 52, left: 0, right: 0, child: _buildRoomHud(currentIndex)),
-          // Action feedback overlay (appears near pet after action)
-          const ActionFeedbackOverlay(),
-        ],
-      ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1),
-              blurRadius: 10,
-              offset: const Offset(0, -2),
-            ),
+            // Status HUD overlay (floating card, centered near top)
+            // Positioned outside PetHost so it doesn't interfere with touch events
+            // Room-specific HUD: Main (3 stats), Bathroom (Clean), Kitchen (Sat), Play (Fun)
+            Positioned(top: 52, left: 0, right: 0, child: _buildRoomHud(currentIndex)),
+            // Action feedback overlay (appears near pet after action)
+            const ActionFeedbackOverlay(),
           ],
         ),
-        child: BottomNavigationBar(
-          currentIndex: widget.navigationShell.currentIndex,
-          onTap: (index) {
-            widget.navigationShell.goBranch(
-              index,
-              initialLocation: index == widget.navigationShell.currentIndex,
-            );
-          },
-          type: BottomNavigationBarType.fixed,
-          showSelectedLabels: false,
-          showUnselectedLabels: false,
-          backgroundColor: colorScheme.surface,
-          selectedItemColor: colorScheme.primary,
-          unselectedItemColor: colorScheme.onSurface.withValues(alpha: 0.5),
-          elevation: 0,
-          selectedIconTheme: IconThemeData(color: colorScheme.primary, size: 28),
-          unselectedIconTheme: IconThemeData(
-            color: colorScheme.onSurface.withValues(alpha: 0.5),
-            size: 24,
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.1),
+                blurRadius: 10,
+                offset: const Offset(0, -2),
+              ),
+            ],
           ),
-          items: const [
-            BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: ""),
-            BottomNavigationBarItem(icon: Icon(Icons.bathtub_rounded), label: ""),
-            BottomNavigationBarItem(icon: Icon(Icons.kitchen_rounded), label: ""),
-            BottomNavigationBarItem(icon: Icon(Icons.toys_rounded), label: ""),
-          ],
+          child: BottomNavigationBar(
+            currentIndex: widget.navigationShell.currentIndex,
+            onTap: (index) {
+              widget.navigationShell.goBranch(
+                index,
+                initialLocation: index == widget.navigationShell.currentIndex,
+              );
+            },
+            type: BottomNavigationBarType.fixed,
+            showSelectedLabels: false,
+            showUnselectedLabels: false,
+            backgroundColor: colorScheme.surface,
+            selectedItemColor: colorScheme.primary,
+            unselectedItemColor: colorScheme.onSurface.withValues(alpha: 0.5),
+            elevation: 0,
+            selectedIconTheme: IconThemeData(color: colorScheme.primary, size: 28),
+            unselectedIconTheme: IconThemeData(
+              color: colorScheme.onSurface.withValues(alpha: 0.5),
+              size: 24,
+            ),
+            items: const [
+              BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: ""),
+              BottomNavigationBarItem(icon: Icon(Icons.bathtub_rounded), label: ""),
+              BottomNavigationBarItem(icon: Icon(Icons.kitchen_rounded), label: ""),
+              BottomNavigationBarItem(icon: Icon(Icons.toys_rounded), label: ""),
+            ],
+          ),
         ),
       ),
     );

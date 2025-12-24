@@ -16,6 +16,7 @@ import "package:temo_one/domain/game/service/time_progression_service.dart";
 import "package:temo_one/domain/pet/entity/pet.dart";
 import "package:temo_one/domain/pet/entity/pet_cosmetics.dart";
 import "package:temo_one/domain/pet/entity/pet_states.dart";
+import "package:temo_one/domain/pet/service/pet_condition_service.dart";
 import "package:temo_one/domain/pet/service/pet_dna_generator.dart";
 import "package:temo_one/domain/pet/service/pet_seed_generator.dart";
 import "package:temo_one/domain/pet/usecase/apply_cosmetic_usecase.dart";
@@ -23,6 +24,7 @@ import "package:temo_one/domain/pet/usecase/ensure_pet_exists_usecase.dart";
 import "package:temo_one/domain/pet/usecase/set_pet_states_usecase.dart";
 import "package:temo_one/domain/pet/value_object/pet_id.dart";
 import "package:temo_one/presentation/game/bloc/game_state.dart";
+import "package:temo_one/presentation/game/bloc/pet_feedback_event.dart";
 import "package:temo_one/presentation/game/model/action_report.dart";
 import "package:temo_one/presentation/game/model/progression_report.dart";
 
@@ -41,6 +43,7 @@ class GameCubit extends Cubit<GameCubitState> {
 
   bool _hasLoadedOnce = false;
   bool _isMutating = false;
+  int _feedbackEventCounter = 0;
 
   /// Whether a mutation (care action, time progression, etc.) is currently in progress.
   /// Used by UI to disable buttons during mutations.
@@ -140,6 +143,7 @@ class GameCubit extends Cubit<GameCubitState> {
           // Generate progression report before applying
           final report = _generateProgressionReport(withConfig, config, nowUtc);
 
+          final beforeProgression = withConfig.pet.states;
           final progressed = _timeProgression.apply(withConfig, config, nowUtc);
 
           // Debug: log AFTER state in load()
@@ -148,6 +152,16 @@ class GameCubit extends Cubit<GameCubitState> {
             "load() applyTimeProgression AFTER:\n"
             "  lastSeenUtc: ${progressed.lastSeenUtc}\n"
             "  states: hunger=${after.hunger}, dirtiness=${after.dirtiness}, boredom=${after.boredom}",
+          );
+
+          // Generate feedback event if stats changed
+          final feedbackEvent = _generateFeedbackEvent(
+            before: beforeProgression,
+            after: progressed.pet.states,
+            config: config,
+            nowUtc: nowUtc,
+            source: PetFeedbackSource.progression,
+            actionType: null,
           );
 
           // Persist the progressed state
@@ -164,6 +178,7 @@ class GameCubit extends Cubit<GameCubitState> {
                   gameState: progressed,
                   lastProgressionReport: report,
                   lastActionReport: null,
+                  lastPetFeedbackEvent: feedbackEvent,
                 ),
               );
             },
@@ -205,6 +220,7 @@ class GameCubit extends Cubit<GameCubitState> {
                     gameState: gameState,
                     lastProgressionReport: report,
                     lastActionReport: null,
+                    lastPetFeedbackEvent: null, // No stats change for new pet
                   ),
                 );
               },
@@ -223,7 +239,7 @@ class GameCubit extends Cubit<GameCubitState> {
   /// This ensures single source of truth (no PetRepository writes).
   Future<void> regenerateForDebug() async {
     final currentGameState = state.maybeWhen(
-      ready: (gameState, _, __) => gameState,
+      ready: (gameState, _, __, ____) => gameState,
       orElse: () => null,
     );
     if (currentGameState == null) return;
@@ -246,11 +262,15 @@ class GameCubit extends Cubit<GameCubitState> {
       ok: (_) {
         // Preserve existing reports or create zero-delta report for regenerated pet
         final existingProgressionReport = state.maybeWhen(
-          ready: (_, report, __) => report,
+          ready: (_, report, __, ____) => report,
           orElse: () => null,
         );
         final existingActionReport = state.maybeWhen(
-          ready: (_, __, actionReport) => actionReport,
+          ready: (_, __, actionReport, ____) => actionReport,
+          orElse: () => null,
+        );
+        final existingFeedbackEvent = state.maybeWhen(
+          ready: (_, __, ___, feedbackEvent) => feedbackEvent,
           orElse: () => null,
         );
         emit(
@@ -258,6 +278,7 @@ class GameCubit extends Cubit<GameCubitState> {
             gameState: updatedGameState,
             lastProgressionReport: existingProgressionReport,
             lastActionReport: existingActionReport,
+            lastPetFeedbackEvent: existingFeedbackEvent,
           ),
         );
       },
@@ -267,7 +288,7 @@ class GameCubit extends Cubit<GameCubitState> {
 
   Future<void> applyTimeProgression() async {
     final currentGameState = state.maybeWhen(
-      ready: (gameState, _, __) => gameState,
+      ready: (gameState, _, __, ____) => gameState,
       orElse: () => null,
     );
     if (currentGameState == null) return;
@@ -306,6 +327,16 @@ class GameCubit extends Cubit<GameCubitState> {
       "  states: hunger=${after.hunger}, dirtiness=${after.dirtiness}, boredom=${after.boredom}",
     );
 
+    // Generate feedback event if stats changed
+    final feedbackEvent = _generateFeedbackEvent(
+      before: before,
+      after: progressed.pet.states,
+      config: config,
+      nowUtc: nowUtc,
+      source: PetFeedbackSource.progression,
+      actionType: null,
+    );
+
     final saved = await _repo.write(progressed);
     saved.when(
       ok: (_) {
@@ -315,7 +346,7 @@ class GameCubit extends Cubit<GameCubitState> {
           "applyTimeProgression EMIT: emitting progressed GameState with hunger=${progressed.pet.states.hunger}, dirtiness=${progressed.pet.states.dirtiness}, boredom=${progressed.pet.states.boredom}",
         );
         final existingActionReport = state.maybeWhen(
-          ready: (_, __, actionReport) => actionReport,
+          ready: (_, __, actionReport, ____) => actionReport,
           orElse: () => null,
         );
         emit(
@@ -323,6 +354,7 @@ class GameCubit extends Cubit<GameCubitState> {
             gameState: progressed,
             lastProgressionReport: report,
             lastActionReport: existingActionReport,
+            lastPetFeedbackEvent: feedbackEvent,
           ),
         );
       },
@@ -338,13 +370,45 @@ class GameCubit extends Cubit<GameCubitState> {
     if (!_hasLoadedOnce) return;
 
     final currentGameState = state.maybeWhen(
-      ready: (gameState, _, __) => gameState,
+      ready: (gameState, _, __, ____) => gameState,
       orElse: () => null,
     );
     if (currentGameState == null) return;
 
     // Apply progression (same logic as applyTimeProgression)
     await applyTimeProgression();
+  }
+
+  /// Checks if a care action can be performed.
+  /// Returns false if:
+  /// - State is not ready
+  /// - Mutation is in progress
+  /// - Primary stat for the action is already at best (0)
+  bool canPerformCareAction(CareActionType type) {
+    // Check if state is ready
+    final currentGameState = state.maybeWhen(
+      ready: (gameState, _, __, ____) => gameState,
+      orElse: () => null,
+    );
+    if (currentGameState == null) {
+      return false;
+    }
+
+    // Check if mutation is in progress
+    if (_isMutating) {
+      return false;
+    }
+
+    // Check if primary stat is already at best (0)
+    final states = currentGameState.pet.states;
+    switch (type) {
+      case CareActionType.feed:
+        return states.hunger > 0;
+      case CareActionType.clean:
+        return states.dirtiness > 0;
+      case CareActionType.play:
+        return states.boredom > 0;
+    }
   }
 
   /// Applies a care action (feed/clean/play) to the pet.
@@ -358,7 +422,7 @@ class GameCubit extends Cubit<GameCubitState> {
     }
 
     final currentGameState = state.maybeWhen(
-      ready: (gameState, _, __) => gameState,
+      ready: (gameState, _, __, ____) => gameState,
       orElse: () => null,
     );
     if (currentGameState == null) return;
@@ -410,12 +474,22 @@ class GameCubit extends Cubit<GameCubitState> {
         commitPerformed: true,
       );
 
-      // Step 4: Persist and emit
+      // Step 4: Generate feedback event (before action vs after action)
+      final feedbackEvent = _generateFeedbackEvent(
+        before: beforeAction,
+        after: actionResult.next.pet.states,
+        config: config,
+        nowUtc: nowUtc,
+        source: PetFeedbackSource.action,
+        actionType: type,
+      );
+
+      // Step 5: Persist and emit
       final saved = await _repo.write(actionResult.next);
       saved.when(
         ok: (_) {
           final existingProgressionReport = state.maybeWhen(
-            ready: (_, report, __) => report,
+            ready: (_, report, __, ____) => report,
             orElse: () => null,
           );
           logger.d(
@@ -426,6 +500,7 @@ class GameCubit extends Cubit<GameCubitState> {
               gameState: actionResult.next,
               lastProgressionReport: existingProgressionReport,
               lastActionReport: actionReport,
+              lastPetFeedbackEvent: feedbackEvent,
             ),
           );
         },
@@ -454,6 +529,82 @@ class GameCubit extends Cubit<GameCubitState> {
     );
   }
 
+  /// Generates PetFeedbackEvent from before/after states.
+  /// Only creates event if stats actually changed.
+  PetFeedbackEvent? _generateFeedbackEvent({
+    required PetStates before,
+    required PetStates after,
+    required GameConfig config,
+    required DateTime nowUtc,
+    required PetFeedbackSource source,
+    CareActionType? actionType,
+  }) {
+    // Check if stats actually changed
+    final statsChanged =
+        before.hunger != after.hunger ||
+        before.dirtiness != after.dirtiness ||
+        before.boredom != after.boredom;
+
+    if (!statsChanged) {
+      return null;
+    }
+
+    // Calculate deltas (badness deltas: positive = worse, negative = better)
+    final hungerDelta = after.hunger - before.hunger;
+    final dirtinessDelta = after.dirtiness - before.dirtiness;
+    final boredomDelta = after.boredom - before.boredom;
+
+    // Check hit min/max (only if stat changed AND reached boundary)
+    final hungerHitMin = before.hunger != after.hunger && after.hunger == 0;
+    final hungerHitMax = before.hunger != after.hunger && after.hunger == 100;
+    final dirtinessHitMin = before.dirtiness != after.dirtiness && after.dirtiness == 0;
+    final dirtinessHitMax = before.dirtiness != after.dirtiness && after.dirtiness == 100;
+    final boredomHitMin = before.boredom != after.boredom && after.boredom == 0;
+    final boredomHitMax = before.boredom != after.boredom && after.boredom == 100;
+
+    // Check threshold crossings using PetConditionService
+    final conditionService = PetConditionService();
+    final beforeHungry = conditionService.isHungry(before, config);
+    final afterHungry = conditionService.isHungry(after, config);
+    final beforeDirty = conditionService.isDirty(before, config);
+    final afterDirty = conditionService.isDirty(after, config);
+    final beforeBored = conditionService.isBored(before, config);
+    final afterBored = conditionService.isBored(after, config);
+
+    final hungryBecameTrue = !beforeHungry && afterHungry;
+    final hungryBecameFalse = beforeHungry && !afterHungry;
+    final dirtyBecameTrue = !beforeDirty && afterDirty;
+    final dirtyBecameFalse = beforeDirty && !afterDirty;
+    final boredBecameTrue = !beforeBored && afterBored;
+    final boredBecameFalse = beforeBored && !afterBored;
+
+    // Generate unique ID
+    _feedbackEventCounter++;
+    final id = "${nowUtc.millisecondsSinceEpoch}-$_feedbackEventCounter";
+
+    return PetFeedbackEvent(
+      id: id,
+      nowUtc: nowUtc,
+      source: source,
+      actionType: actionType,
+      hungerDelta: hungerDelta,
+      dirtinessDelta: dirtinessDelta,
+      boredomDelta: boredomDelta,
+      hungerHitMin: hungerHitMin,
+      hungerHitMax: hungerHitMax,
+      dirtinessHitMin: dirtinessHitMin,
+      dirtinessHitMax: dirtinessHitMax,
+      boredomHitMin: boredomHitMin,
+      boredomHitMax: boredomHitMax,
+      hungryBecameTrue: hungryBecameTrue,
+      hungryBecameFalse: hungryBecameFalse,
+      dirtyBecameTrue: dirtyBecameTrue,
+      dirtyBecameFalse: dirtyBecameFalse,
+      boredBecameTrue: boredBecameTrue,
+      boredBecameFalse: boredBecameFalse,
+    );
+  }
+
   /// Periodic tick for in-session stat updates.
   /// Only commits if pet.states actually changed (preserves fractional deltas).
   /// Does not update lastSeenUtc if no change occurred.
@@ -466,7 +617,7 @@ class GameCubit extends Cubit<GameCubitState> {
     }
 
     final currentGameState = state.maybeWhen(
-      ready: (gameState, _, __) => gameState,
+      ready: (gameState, _, __, ____) => gameState,
       orElse: () => null,
     );
     if (currentGameState == null) return;
@@ -501,12 +652,22 @@ class GameCubit extends Cubit<GameCubitState> {
     // Generate progression report
     final report = _generateProgressionReport(currentGameState, config, nowUtc);
 
+    // Generate feedback event (stats changed, so event will be created)
+    final feedbackEvent = _generateFeedbackEvent(
+      before: currentStates,
+      after: candidateStates,
+      config: config,
+      nowUtc: nowUtc,
+      source: PetFeedbackSource.progression,
+      actionType: null,
+    );
+
     // Persist and emit
     final saved = await _repo.write(candidate);
     saved.when(
       ok: (_) {
         final existingActionReport = state.maybeWhen(
-          ready: (_, __, actionReport) => actionReport,
+          ready: (_, __, actionReport, ____) => actionReport,
           orElse: () => null,
         );
         emit(
@@ -514,6 +675,7 @@ class GameCubit extends Cubit<GameCubitState> {
             gameState: candidate,
             lastProgressionReport: report,
             lastActionReport: existingActionReport,
+            lastPetFeedbackEvent: feedbackEvent,
           ),
         );
       },
@@ -524,7 +686,7 @@ class GameCubit extends Cubit<GameCubitState> {
   /// Applies cosmetics to pet and updates GameState.
   Future<void> applyCosmetics(EquippedCosmetics cosmetics) async {
     final currentGameState = state.maybeWhen(
-      ready: (gameState, _, __) => gameState,
+      ready: (gameState, _, __, ____) => gameState,
       orElse: () => null,
     );
     if (currentGameState == null) return;
@@ -566,11 +728,15 @@ class GameCubit extends Cubit<GameCubitState> {
       ok: (_) {
         // Emit updated state with cosmetics
         final existingProgressionReport = state.maybeWhen(
-          ready: (_, report, __) => report,
+          ready: (_, report, __, ____) => report,
           orElse: () => null,
         );
         final existingActionReport = state.maybeWhen(
-          ready: (_, __, actionReport) => actionReport,
+          ready: (_, __, actionReport, ____) => actionReport,
+          orElse: () => null,
+        );
+        final existingFeedbackEvent = state.maybeWhen(
+          ready: (_, __, ___, feedbackEvent) => feedbackEvent,
           orElse: () => null,
         );
         emit(
@@ -578,6 +744,7 @@ class GameCubit extends Cubit<GameCubitState> {
             gameState: updatedGameState,
             lastProgressionReport: existingProgressionReport,
             lastActionReport: existingActionReport,
+            lastPetFeedbackEvent: existingFeedbackEvent,
           ),
         );
       },
@@ -588,7 +755,7 @@ class GameCubit extends Cubit<GameCubitState> {
   /// Applies states to pet and updates GameState.
   Future<void> applyStates(PetStates states) async {
     final currentGameState = state.maybeWhen(
-      ready: (gameState, _, __) => gameState,
+      ready: (gameState, _, __, ____) => gameState,
       orElse: () => null,
     );
     if (currentGameState == null) return;
@@ -607,11 +774,15 @@ class GameCubit extends Cubit<GameCubitState> {
       ok: (_) {
         // Emit updated state with new states
         final existingProgressionReport = state.maybeWhen(
-          ready: (_, report, __) => report,
+          ready: (_, report, __, ____) => report,
           orElse: () => null,
         );
         final existingActionReport = state.maybeWhen(
-          ready: (_, __, actionReport) => actionReport,
+          ready: (_, __, actionReport, ____) => actionReport,
+          orElse: () => null,
+        );
+        final existingFeedbackEvent = state.maybeWhen(
+          ready: (_, __, ___, feedbackEvent) => feedbackEvent,
           orElse: () => null,
         );
         emit(
@@ -619,6 +790,7 @@ class GameCubit extends Cubit<GameCubitState> {
             gameState: updatedGameState,
             lastProgressionReport: existingProgressionReport,
             lastActionReport: existingActionReport,
+            lastPetFeedbackEvent: existingFeedbackEvent,
           ),
         );
       },

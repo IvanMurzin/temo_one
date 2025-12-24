@@ -25,17 +25,17 @@ class RoomActionCta extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocSelector<GameCubit, GameCubitState, _CtaData>(
       selector: (state) {
-        final isMutating = context.read<GameCubit>().isMutating;
+        final cubit = context.read<GameCubit>();
+        final canPerform = cubit.canPerformCareAction(type);
         final lastActionReport = state.maybeWhen(
-          ready: (_, __, actionReport) => actionReport,
+          ready: (_, __, actionReport, ____) => actionReport,
           orElse: () => null,
         );
-        return _CtaData(isMutating: isMutating, lastActionReport: lastActionReport);
+        return _CtaData(canPerform: canPerform, lastActionReport: lastActionReport);
       },
       builder: (context, data) {
         final theme = Theme.of(context);
         final colorScheme = theme.colorScheme;
-        final isDisabled = data.isMutating;
 
         return SafeArea(
           child: Align(
@@ -43,11 +43,11 @@ class RoomActionCta extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.only(bottom: 16, left: 24, right: 24),
               child: ElevatedButton.icon(
-                onPressed: isDisabled
-                    ? null
-                    : () {
+                onPressed: data.canPerform
+                    ? () {
                         context.read<GameCubit>().performCareAction(type);
-                      },
+                      }
+                    : null,
                 icon: Icon(icon, size: 24),
                 label: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -82,8 +82,8 @@ class RoomActionCta extends StatelessWidget {
 }
 
 class _CtaData {
-  final bool isMutating;
+  final bool canPerform;
   final ActionReport? lastActionReport;
 
-  _CtaData({required this.isMutating, required this.lastActionReport});
+  _CtaData({required this.canPerform, required this.lastActionReport});
 }

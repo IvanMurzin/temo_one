@@ -1,11 +1,16 @@
+import "dart:math" as math;
+
 import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
 
 import "package:temo_one/domain/game/entity/game_config.dart";
 import "package:temo_one/presentation/game/bloc/game_cubit.dart";
 import "package:temo_one/presentation/game/bloc/game_state.dart";
+import "package:temo_one/presentation/pet/reactions/pet_reaction.dart";
+import "package:temo_one/presentation/pet/reactions/pet_reaction_controller.dart";
 import "package:temo_one/presentation/pet/widget/pet_canvas.dart";
 import "package:temo_one/presentation/pet/widget/pet_state_badges.dart";
+import "package:temo_one/presentation/pet/widgets/pet_reaction_fx_overlay.dart";
 
 /// Compact view model for badges rendering.
 /// Contains only the data needed for PetStateBadges to avoid unnecessary rebuilds.
@@ -37,28 +42,135 @@ class _BadgesVm {
 }
 
 /// Hosts a single PetCanvas instance and animates its position/scale between rooms.
-class PetHost extends StatelessWidget {
+/// Applies micro-move animations based on pet reactions.
+class PetHost extends StatefulWidget {
   final int currentRoomIndex;
+  final PetReactionController reactionController;
 
-  const PetHost({super.key, required this.currentRoomIndex});
+  const PetHost({super.key, required this.currentRoomIndex, required this.reactionController});
+
+  @override
+  State<PetHost> createState() => _PetHostState();
+}
+
+class _PetHostState extends State<PetHost> with SingleTickerProviderStateMixin {
+  late final AnimationController _micro;
+  PetReaction? _active;
+
+  /// Micro-move transform parameters.
+  static const double _feedScaleBump = 0.04;
+  static const double _cleanShakeAmplitude = 0.05;
+  static const double _cleanShakeFrequency = 4.0;
+  static const double _playJumpBase = 10.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _micro = AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
+    widget.reactionController.addListener(_onReaction);
+  }
+
+  @override
+  void didUpdateWidget(covariant PetHost oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.reactionController != widget.reactionController) {
+      oldWidget.reactionController.removeListener(_onReaction);
+      widget.reactionController.addListener(_onReaction);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.reactionController.removeListener(_onReaction);
+    _micro.dispose();
+    super.dispose();
+  }
+
+  /// Animation durations for different reaction types (in milliseconds).
+  static const Map<PetReactionKind, int> _animationDurations = {
+    PetReactionKind.feed: 420,
+    PetReactionKind.clean: 520,
+    PetReactionKind.play: 520,
+  };
+
+  void _onReaction() {
+    final reaction = widget.reactionController.value;
+    if (reaction == null) {
+      return;
+    }
+
+    _active = reaction;
+
+    final durationMs = _animationDurations[reaction.kind] ?? 420;
+    _micro.duration = Duration(milliseconds: durationMs);
+    _micro.forward(from: 0);
+  }
+
+  /// Calculates micro-move transform (scale, rotation, translation) for the reaction.
+  _MicroMoveTransform _calculateMicroMoveTransform({
+    required PetReactionKind kind,
+    required double intensity,
+    required double progress,
+  }) {
+    double scale = 1.0;
+    double rotation = 0.0;
+    Offset translation = Offset.zero;
+
+    switch (kind) {
+      case PetReactionKind.feed:
+        // Scale bump: 1.0 -> 1.06 -> 1.0
+        final bump = progress < 0.5 ? progress / 0.5 : 1.0 - (progress - 0.5) / 0.5;
+        scale = 1.0 + (_feedScaleBump + _feedScaleBump * intensity) * bump;
+        break;
+
+      case PetReactionKind.clean:
+        // Shake: rotation -4°..+4°..0 with slight horizontal translation
+        final shake =
+            math.sin(progress * math.pi * _cleanShakeFrequency) *
+            (_cleanShakeAmplitude + 0.04 * intensity);
+        rotation = shake;
+        translation = Offset(shake * 10, 0);
+        break;
+
+      case PetReactionKind.play:
+        // Jump up: 10-20px vertical translation
+        final jump = math.sin(progress * math.pi) * (_playJumpBase + _playJumpBase * intensity);
+        translation = Offset(0, -jump);
+        break;
+    }
+
+    return _MicroMoveTransform(scale: scale, rotation: rotation, translation: translation);
+  }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<GameCubit, GameCubitState>(
       builder: (context, state) {
         return state.maybeWhen(
-          ready: (gameState, _, __) {
+          ready: (gameState, _, __, ____) {
             final pet = gameState.pet;
 
             // Position and scale based on room
-            final alignment = _getAlignmentForRoom(currentRoomIndex);
-            final scale = _getScaleForRoom(currentRoomIndex);
+            final alignment = _getAlignmentForRoom(widget.currentRoomIndex);
+            final scale = _getScaleForRoom(widget.currentRoomIndex);
 
             // PetCanvas is stable child - doesn't rebuild when badges data changes
-            final petCanvas = PetCanvas(
-              pet: pet,
-              config: gameState.configSnapshot,
-              animationsEnabled: true, // Always enabled - pause only on app background
+            final petCanvas = RepaintBoundary(
+              child: PetCanvas(
+                pet: pet,
+                config: gameState.configSnapshot,
+                animationsEnabled: true, // Always enabled - pause only on app background
+              ),
+            );
+
+            // Content: PetCanvas + FX overlay (FX moves together with micro-move animations).
+            final content = Stack(
+              alignment: Alignment.center,
+              children: [
+                petCanvas,
+                // FX overlay positioned relative to center of Stack (aligns with PetCanvas center).
+                Center(child: PetReactionFxOverlay(reaction: widget.reactionController)),
+              ],
             );
 
             return LayoutBuilder(
@@ -79,7 +191,7 @@ class PetHost extends StatelessWidget {
                   child: BlocSelector<GameCubit, GameCubitState, _BadgesVm?>(
                     selector: (state) {
                       return state.maybeWhen(
-                        ready: (gameState, _, __) {
+                        ready: (gameState, _, __, ____) {
                           final states = gameState.pet.states;
                           return _BadgesVm(
                             hunger: states.hunger,
@@ -95,7 +207,7 @@ class PetHost extends StatelessWidget {
                       return Stack(
                         clipBehavior: Clip.none,
                         children: [
-                          // Pet canvas with animated position and scale
+                          // Pet canvas with animated position and scale + micro-move
                           AnimatedPositioned(
                             duration: const Duration(milliseconds: 400),
                             curve: Curves.easeOutCubic,
@@ -105,7 +217,33 @@ class PetHost extends StatelessWidget {
                               duration: const Duration(milliseconds: 400),
                               curve: Curves.easeOutCubic,
                               scale: scale,
-                              child: petCanvas,
+                              child: AnimatedBuilder(
+                                animation: _micro,
+                                child: content,
+                                builder: (context, child) {
+                                  final reaction = _active;
+                                  if (reaction == null) {
+                                    return child!;
+                                  }
+
+                                  final intensity = reaction.intensity.clamp(0.0, 1.0);
+                                  final progress = Curves.easeOutCubic.transform(_micro.value);
+
+                                  final transform = _calculateMicroMoveTransform(
+                                    kind: reaction.kind,
+                                    intensity: intensity,
+                                    progress: progress,
+                                  );
+
+                                  return Transform.translate(
+                                    offset: transform.translation,
+                                    child: Transform.rotate(
+                                      angle: transform.rotation,
+                                      child: Transform.scale(scale: transform.scale, child: child),
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
                           ),
                           // Accessories are rendered in PetRenderer (inside PetCanvas)
@@ -174,4 +312,17 @@ class PetHost extends StatelessWidget {
         return 1.0;
     }
   }
+}
+
+/// Micro-move transform parameters for pet reaction animations.
+class _MicroMoveTransform {
+  final double scale;
+  final double rotation;
+  final Offset translation;
+
+  const _MicroMoveTransform({
+    required this.scale,
+    required this.rotation,
+    required this.translation,
+  });
 }

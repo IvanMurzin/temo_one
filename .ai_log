@@ -434,3 +434,104 @@
 - Added ActionFeedbackOverlay to RoomShellPage Stack (above pet, below HUD)
 - All widgets use minimal selectors to prevent unnecessary rebuilds of PetCanvas/PetHost
 - Files: room_action_cta.dart (new), action_feedback_overlay.dart (new), kitchen_room_page.dart, bathroom_room_page.dart, play_room_page.dart, room_shell_page.dart, game_cubit.dart
+
+## Task L-1: Add PetFeedbackEvent (presentation-only) emitted on any stat change
+- Created PetFeedbackEvent model (presentation-only, not persisted) with:
+  - id (unique: "${nowUtc.millisecondsSinceEpoch}-${incrementingCounter}")
+  - nowUtc, source (action/progression), actionType (nullable)
+  - hungerDelta, dirtinessDelta, boredomDelta (badness deltas: after - before)
+  - hit min/max flags for each stat (only if stat changed AND reached boundary)
+  - threshold crossing flags (hungryBecameTrue/False, dirtyBecameTrue/False, boredBecameTrue/False)
+- Added lastPetFeedbackEvent to GameCubitState.ready() as optional field
+- Added _generateFeedbackEvent() method in GameCubit:
+  - Only creates event if stats actually changed (hunger/dirtiness/boredom)
+  - Calculates deltas, hit min/max, threshold crossings using PetConditionService
+  - Uses incrementing counter for unique IDs
+- Emit event in performCareAction():
+  - Compares before (after syncNow) vs after (after action) states
+  - Creates event with source=action, actionType=type
+- Emit event in applyTimeProgression() and tickInSession():
+  - Compares before vs after progression states
+  - Creates event with source=progression, actionType=null
+  - Only emits if stats actually changed
+- Emit event in load() when applying time progression on startup
+- Updated all emit calls to preserve existing lastPetFeedbackEvent when not generating new event
+- Extended ProgressionDebugOverlay to show "Feedback Event" section (kDebugMode only):
+  - Displays source, actionType, deltas, hit min/max flags, threshold crossings
+  - Warning highlighting for hit min/max and threshold crossings
+- Files: pet_feedback_event.dart (new), game_state.dart, game_cubit.dart, progression_debug_overlay.dart
+
+## Task: Pet Reaction Animations (micro-move + FX overlay)
+- Created PetReaction model with kind (feed/clean/play/negative/uhOh/relief) and intensity (0..1)
+- Created PetReactionMapper that maps PetFeedbackEvent to PetReaction:
+  - Actions: feed/clean/play → соответствующие реакции
+  - Progression: hitMax → uhOh, hitMin → relief, becameTrue → uhOh, net worsening → negative
+  - Intensity calculated from primary delta / 25.0 (clamped 0.15..1.0)
+- Created PetReactionController (ValueNotifier) with play() method and auto-incrementing token
+- Created PetReactionFxOverlay widget with animated FX:
+  - Hearts for feed/relief (3-6 hearts, radial spread)
+  - Bubbles for clean (6-12 bubbles, floating up)
+  - Stars for play (5-10 stars, burst pattern)
+  - Dots for negative/uhOh (animated "..." text)
+  - FX duration: 1.4s, positioned near pet head
+- Updated PetHost to StatefulWidget with micro-move animations:
+  - AnimationController _micro for micro-move (300-600ms depending on reaction kind)
+  - Listens to reactionController and triggers animation on new reaction
+  - AnimatedBuilder wraps PetCanvas with Transform (scale/rotate/translate):
+    - feed/relief: scale bump (1.0 -> 1.06 -> 1.0)
+    - clean: shake rotation (-4°..+4°) + x translation
+    - play: jump up (10-14px)
+    - negative: tilt down + y translation
+    - uhOh: stronger tilt + pulse
+  - PetCanvas wrapped in RepaintBoundary to prevent rebuilds
+  - FX overlay added as separate layer in Stack
+- Updated RoomShellPage:
+  - Added PetReactionController in State
+  - Added BlocListener that listens to lastPetFeedbackEvent changes
+  - Controller passed to PetHost
+- All animations are presentation-only, no domain/data changes
+- PetCanvas remains stable (no rebuilds on animation frames)
+- Files: pet_reaction.dart (new), pet_reaction_mapper.dart (new), pet_reaction_controller.dart (new), pet_reaction_fx_overlay.dart (new), pet_host.dart, room_shell_page.dart
+
+## Fixes: Pet Reaction Animations
+- Fixed intensity calculation for actions: now uses primary stat (feed->hunger, clean->dirtiness, play->boredom) instead of max of all deltas
+- Added cooldown + deduplication in PetReactionController:
+  - Dedup: hash-based check prevents duplicate events from triggering animations
+  - Cooldown: progression events are ignored for 750ms after an action to prevent overriding positive action feedback
+  - _lastActionAt tracks last action time, _lastEventHash tracks last event signature
+- Fixed FX positioning: FX overlay now moves with pet during micro-move animations:
+  - Added anchorAlignment and anchorOffset parameters to PetReactionFxOverlay
+  - FX overlay moved inside AnimatedBuilder (same Transform as PetCanvas)
+  - FX positioned near pet head (Alignment(0.10, -0.62), Offset(0, -18))
+  - Removed separate Positioned.fill layer for FX overlay
+- Files: pet_reaction_mapper.dart, pet_reaction_controller.dart, pet_reaction_fx_overlay.dart, pet_host.dart
+
+## Fixes: Pet Reaction Animations (Part 2)
+- Removed reactions on progression: map() now returns PetReaction? and returns null for progression events
+  - Only actions (feed/clean/play) trigger reactions now
+  - Controller handles null return and skips setting value
+- Fixed FX centering: changed anchorAlignment from Alignment(0.10, -0.60) to Alignment(0.0, -0.62)
+  - FX now appear above center of pet head, not above left ear
+  - Updated both default values and PetHost usage
+- Fixed FX fade-out and auto-hide:
+  - Added _done flag and AnimationStatus.completed listener to auto-hide widget after animation
+  - Fixed opacity calculation: fade-in (0..0.12) + fade-out (0.35..1.0) ensures opacity reaches 0
+  - Widget returns SizedBox.shrink() when _done is true, preventing "ghost" artifacts
+- Removed unused dart:math import from pet_reaction_mapper.dart
+- Files: pet_reaction_mapper.dart, pet_reaction_controller.dart, pet_reaction_fx_overlay.dart, pet_host.dart
+
+## Task 3.4.1: Disable room action button when primary stat at best or while mutating
+- Added canPerformCareAction(CareActionType type) method to GameCubit:
+  - Returns false if state is not ready
+  - Returns false if mutation is in progress (_isMutating)
+  - Returns false if primary stat is already at best (0):
+    - feed: hunger == 0
+    - clean: dirtiness == 0
+    - play: boredom == 0
+  - Returns true otherwise
+- Updated RoomActionCta to use canPerformCareAction():
+  - BlocSelector calls cubit.canPerformCareAction(type) to determine enabled state
+  - _CtaData now uses canPerform instead of isMutating
+  - Button is disabled when canPerform is false (onPressed = null)
+  - Button uses standard Flutter disabled styling (surfaceContainerHighest background, reduced opacity)
+- Files: game_cubit.dart, room_action_cta.dart
