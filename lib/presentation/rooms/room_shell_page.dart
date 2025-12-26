@@ -9,6 +9,7 @@ import "package:temo_one/presentation/pet/reactions/pet_reaction_controller.dart
 import "package:temo_one/presentation/pet/widgets/pet_host.dart";
 import "package:temo_one/presentation/pet/widgets/pet_single_stat_hud.dart";
 import "package:temo_one/presentation/pet/widgets/pet_status_hud.dart";
+import "package:temo_one/presentation/rooms/room_background_contract.dart";
 import "package:temo_one/presentation/rooms/widgets/action_feedback_overlay.dart";
 
 /// Wraps branch content with TickerMode to disable animations when branch is inactive.
@@ -43,12 +44,19 @@ class _RoomShellPageState extends State<RoomShellPage> with WidgetsBindingObserv
   bool _isAppResumed = true;
   DateTime? _lastResumeAppliedAt;
   final _petReactionController = PetReactionController();
+  bool _didPrecache = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _startSessionTick();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_didPrecache && mounted) {
+        _didPrecache = true;
+        precacheAllRoomBackgrounds(context);
+      }
+    });
   }
 
   @override

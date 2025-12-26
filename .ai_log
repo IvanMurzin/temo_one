@@ -535,3 +535,53 @@
   - Button is disabled when canPerform is false (onPressed = null)
   - Button uses standard Flutter disabled styling (surfaceContainerHighest background, reduced opacity)
 - Files: game_cubit.dart, room_action_cta.dart
+
+## Task R1-L1: Add RoomId + roomBackgroundPath mapping
+- Created room_background_contract.dart with RoomId enum (main, bathroom, kitchen, play)
+- Added const Map<RoomId, String> roomBackgroundPath mapping each room to asset path
+- Added roomIdFromIndex() helper function for future use (maps index 0-3 to RoomId, defaults to main)
+- Single source of truth for room background asset paths (no hardcoded strings in UI)
+- Files: room_background_contract.dart (new)
+
+## Task R1-L2: Implement RoomBackground widget
+- Created RoomBackground widget that renders single Image.asset per room
+- Uses roomBackgroundPath contract to get asset path by RoomId
+- Wrapped in RepaintBoundary for performance optimization
+- Image uses BoxFit.cover and FilterQuality.low for full-screen coverage
+- Widget returns Image.asset (caller can wrap in Positioned.fill when used in Stack)
+- Files: room_background.dart (new)
+
+## Task R1-L3: Integrate RoomBackground into each RoomPage via RoomScaffold
+- Created RoomScaffold widget that wraps content with RoomBackground in Stack
+- Updated MainRoomPage: wrapped PetPage in RoomScaffold(RoomId.main)
+- Updated BathroomRoomPage: wrapped Scaffold in RoomScaffold(RoomId.bathroom), made Scaffold transparent
+- Updated KitchenRoomPage: wrapped Scaffold in RoomScaffold(RoomId.kitchen), made Scaffold transparent
+- Updated PlayRoomPage: wrapped Scaffold in RoomScaffold(RoomId.play), made Scaffold transparent
+- Made PetPage Scaffold transparent so background shows through
+- Backgrounds are now rendered inside room pages, PetHost/HUD/FX overlays remain on top from RoomShell
+- Files: room_scaffold.dart (new), main_room_page.dart, bathroom_room_page.dart, kitchen_room_page.dart, play_room_page.dart, pet_page.dart
+
+## Task R1-L4: Precache all room backgrounds on startup
+- Added precacheAllRoomBackgrounds() function to room_background_contract.dart
+- Function iterates through all roomBackgroundPath values and precaches each AssetImage
+- Added _didPrecache guard flag to RoomShellPage state
+- Called precacheAllRoomBackgrounds() in initState() via addPostFrameCallback
+- All 4 room background images are now precached on app startup, eliminating micro-freezes when switching rooms
+- Files: room_background_contract.dart, room_shell_page.dart
+
+## Task R1-L5: Add placeholder background PNGs + pubspec assets wiring
+- Created 4 placeholder PNG files (1x1 pixel minimal valid PNG):
+  - assets/rooms/main/room_main.png
+  - assets/rooms/bathroom/room_bathroom.png
+  - assets/rooms/kitchen/room_kitchen.png
+  - assets/rooms/play/room_play.png
+- Updated pubspec.yaml to include assets/rooms/ directory in assets section
+- Paths match exactly with roomBackgroundPath contract
+- All room backgrounds are now loadable and will display placeholder images
+- Files: pubspec.yaml, assets/rooms/**/*.png (new)
+
+## Task: Remove center text from room pages
+- Removed Center(child: Text("...")) placeholder text from BathroomRoomPage, KitchenRoomPage, and PlayRoomPage
+- Room backgrounds are now visible without any overlay text
+- Action CTA buttons remain functional
+- Files: bathroom_room_page.dart, kitchen_room_page.dart, play_room_page.dart

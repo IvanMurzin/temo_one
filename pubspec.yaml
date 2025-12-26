@@ -37,3 +37,7 @@ flutter:
 
   assets:
     - assets/config/game_config.json
+    - assets/rooms/main/
+    - assets/rooms/bathroom/
+    - assets/rooms/kitchen/
+    - assets/rooms/play/

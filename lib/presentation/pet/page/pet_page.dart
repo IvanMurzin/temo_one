@@ -88,6 +88,7 @@ class _PetViewState extends State<_PetView> {
     return BlocBuilder<GameCubit, GameCubitState>(
       builder: (context, state) {
         return Scaffold(
+          backgroundColor: Colors.transparent,
           appBar: AppBar(
             title: const Text("Pet"),
             actions: [
