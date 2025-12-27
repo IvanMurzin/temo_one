@@ -30,7 +30,11 @@ abstract class GameConfigDto with _$GameConfigDto {
       boredomRenderStart: 60,
     ),
     limits: LimitsConfigDto(min: 0, max: 100, maxProgressHours: 24),
-    rewards: RewardsConfigDto(minigameBase: 10, rewardedAdBase: 25),
+    rewards: RewardsConfigDto(
+      minigameBase: 10,
+      rewardedAdBase: 25,
+      minigame: MinigameRewardsConfigDto(baseSoft: 10, softPerScore: 1, maxSoft: 200),
+    ),
     shop: ShopConfigDto(accessoryPrices: {"bow": 50, "glasses": 75, "wristbands": 30}),
     actions: ActionsConfigDto(
       feed: ActionConfigDto(deltaHunger: -25, deltaDirtiness: 2, deltaBoredom: 0),
@@ -78,9 +82,24 @@ abstract class LimitsConfigDto with _$LimitsConfigDto {
 }
 
 @freezed
+abstract class MinigameRewardsConfigDto with _$MinigameRewardsConfigDto {
+  const factory MinigameRewardsConfigDto({
+    @Default(10) int baseSoft,
+    @Default(1) int softPerScore,
+    @Default(200) int maxSoft,
+  }) = _MinigameRewardsConfigDto;
+
+  factory MinigameRewardsConfigDto.fromJson(Map<String, dynamic> json) =>
+      _$MinigameRewardsConfigDtoFromJson(json);
+}
+
+@freezed
 abstract class RewardsConfigDto with _$RewardsConfigDto {
-  const factory RewardsConfigDto({@Default(10) int minigameBase, @Default(25) int rewardedAdBase}) =
-      _RewardsConfigDto;
+  const factory RewardsConfigDto({
+    @Default(10) int minigameBase,
+    @Default(25) int rewardedAdBase,
+    @Default(MinigameRewardsConfigDto()) MinigameRewardsConfigDto minigame,
+  }) = _RewardsConfigDto;
 
   factory RewardsConfigDto.fromJson(Map<String, dynamic> json) => _$RewardsConfigDtoFromJson(json);
 }

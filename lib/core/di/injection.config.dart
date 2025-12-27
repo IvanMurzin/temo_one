@@ -37,6 +37,8 @@ import 'package:temo_one/domain/game/repository/game_repository.dart' as _i780;
 import 'package:temo_one/domain/game/service/care_action_service.dart' as _i827;
 import 'package:temo_one/domain/game/service/time_progression_service.dart'
     as _i350;
+import 'package:temo_one/domain/minigame/service/minigame_reward_service.dart'
+    as _i1008;
 import 'package:temo_one/domain/pet/repository/pet_repository.dart' as _i667;
 import 'package:temo_one/domain/pet/service/pet_condition_service.dart' as _i10;
 import 'package:temo_one/domain/pet/service/pet_dna_generator.dart' as _i659;
@@ -145,6 +147,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i480.SaveMigrator>(() => _i480.SaveMigrator());
     gh.lazySingleton<_i982.PetMapper>(() => _i982.PetMapper());
+    gh.lazySingleton<_i1008.MinigameRewardService>(
+      () => _i1008.MinigameRewardService(),
+    );
     gh.lazySingleton<_i455.WristbandsAccessory>(
       () => _i455.WristbandsAccessory(),
     );
@@ -336,6 +341,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i497.Clock>(),
         gh<_i682.ApplyCosmeticUseCase>(),
         gh<_i769.SetPetStatesUseCase>(),
+        gh<_i1008.MinigameRewardService>(),
       ),
     );
     gh.factory<_i608.PetCubit>(

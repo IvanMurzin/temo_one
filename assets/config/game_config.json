@@ -19,7 +19,12 @@
   },
   "rewards": {
     "minigameBase": 10,
-    "rewardedAdBase": 25
+    "rewardedAdBase": 25,
+    "minigame": {
+      "baseSoft": 10,
+      "softPerScore": 1,
+      "maxSoft": 200
+    }
   },
   "shop": {
     "accessoryPrices": {

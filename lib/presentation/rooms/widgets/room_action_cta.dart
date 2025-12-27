@@ -28,7 +28,7 @@ class RoomActionCta extends StatelessWidget {
         final cubit = context.read<GameCubit>();
         final canPerform = cubit.canPerformCareAction(type);
         final lastActionReport = state.maybeWhen(
-          ready: (_, __, actionReport, ____) => actionReport,
+          ready: (_, __, actionReport, ___, ____) => actionReport,
           orElse: () => null,
         );
         return _CtaData(canPerform: canPerform, lastActionReport: lastActionReport);

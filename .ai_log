@@ -585,3 +585,319 @@
 - Room backgrounds are now visible without any overlay text
 - Action CTA buttons remain functional
 - Files: bathroom_room_page.dart, kitchen_room_page.dart, play_room_page.dart
+## Task S3-C1: Add MiniGameOutcome + config-driven reward contract + apply pipeline in GameCubit
+- Created MiniGameOutcome entity (domain, pure, no Flutter):
+  - lib/domain/minigame/entity/mini_game_outcome.dart
+  - Fields: score, duration, completed, collected (optional, default 0)
+  - Contract between Flame and App, no currency/rewards
+- Extended game_config.json with minigame rewards:
+  - rewards.minigame: { baseSoft: 10, softPerScore: 1, maxSoft: 200 }
+- Extended domain GameConfig with MinigameRewardsConfig:
+  - lib/domain/game/entity/game_config.dart
+  - MinigameRewardsConfig: baseSoft, softPerScore, maxSoft
+  - Updated RewardsConfig to include minigame field
+- Updated DTOs and mappers:
+  - lib/data/game/dto/game_config_dto.dart: MinigameRewardsConfigDto
+  - lib/data/game/mapper/game_mapper.dart: mapper handles new config structure
+  - Defaults() methods updated for both domain and DTO
+- Created MinigameRewardService (domain, pure):
+  - lib/domain/minigame/service/minigame_reward_service.dart
+  - @lazySingleton for DI
+  - compute() method: soft = clamp(baseSoft + score * softPerScore, 0..maxSoft)
+  - Returns RewardResult with softDelta
+- Created RewardReport model:
+  - lib/presentation/game/model/reward_report.dart
+  - Runtime diagnostic report (similar to ActionReport)
+  - Fields: outcome, softDelta, walletBefore, walletAfter, nowUtc, commitPerformed
+- Added applyMinigameOutcome() to GameCubit:
+  - Atomic pipeline: time sync → reward computation → wallet update → persist → emit
+  - Protected by mutation guard (_isMutating)
+  - Generates RewardReport for debug visibility
+  - Updates GameCubitState with lastRewardReport
+- Updated GameCubitState:
+  - Added lastRewardReport field to ready() state
+  - All emit() calls updated to include lastRewardReport parameter
+- Updated debug overlay:
+  - lib/presentation/debug/progression_debug_overlay.dart
+  - Added "Last Reward" section showing outcome, softDelta, wallet before/after
+  - Added "Wallet" section showing current softCurrency
+- Files: mini_game_outcome.dart, game_config.json, game_config.dart, game_config_dto.dart, game_mapper.dart, minigame_reward_service.dart, reward_report.dart, game_cubit.dart, game_state.dart, progression_debug_overlay.dart
+
+## Task S3-GD1.1: Create MiniGamePage with GameWidget + result pop contract
+- Created MiniGamePage:
+  - lib/presentation/minigame/mini_game_page.dart
+  - StatefulWidget with WidgetsBindingObserver for lifecycle
+  - Hosts Flame game via GameWidget.controlled()
+  - Returns MiniGameOutcome via Navigator.pop()
+- Lifecycle handling:
+  - didChangeAppLifecycleState: pause/resume engine on app state changes
+  - paused/inactive/detached → pauseEngine()
+  - resumed → resumeEngine()
+- Back button handling:
+  - PopScope with canPop: false
+  - onPopInvokedWithResult: returns outcome with completed: false
+  - Prevents default pop, handles manually
+- HUD overlay:
+  - Shows Score and Time left at top
+  - Exit button for early exit
+  - Overlay via GameWidget overlayBuilderMap
+- Double pop prevention:
+  - _returned flag prevents multiple Navigator.pop calls
+  - mounted check before all Navigator.pop calls
+- Added flame dependency: ^1.34.0 to pubspec.yaml
+- Files: mini_game_page.dart, pubspec.yaml
+
+## Task S3-GD1.2: Implement TapCollectGame with 45s timer + score growth
+- Created TapCollectGame:
+  - lib/presentation/minigame/flame/tap_collect_game.dart
+  - Extends FlameGame with HasGameReference
+  - Public fields: score, collected, elapsed, timeLimit (45s)
+  - timeLeft getter (clamped >= 0)
+  - Callback: void Function(MiniGameOutcome outcome) onFinished
+- Timer implementation:
+  - update(dt): updates elapsed time, checks timeLimit
+  - Auto-finish when elapsed >= timeLimit
+  - _finished guard prevents double finish
+- Tap-to-collect mechanics:
+  - TapTarget component spawns in random position (safe area with 60px margin)
+  - TapAreaComponent handles tap detection
+  - On successful tap: score++, collected++, target respawns, hit animation
+- Visual feedback:
+  - lib/presentation/minigame/flame/components/tap_target.dart
+  - CircleComponent (no assets, shape only)
+  - Subtle pulse animation (infinite scale effect)
+  - Hit animation: quick scale up/down (0.08s) on tap
+- Finish handling:
+  - finish(completed: bool) method with _finished guard
+  - Creates MiniGameOutcome and calls onFinished callback
+  - Pauses engine on finish
+- Files: tap_collect_game.dart, tap_target.dart, tap_area_component.dart
+
+## Task S3-GD1.3: Guard rails: single pop, pause-safe timer, consistent outcome
+- MiniGamePage guards:
+  - _returned flag checked in _handleFinished and _handleEarlyExit
+  - mounted check before all Navigator.pop calls
+  - Early exit: forms outcome directly from game state, then pauses engine
+  - Prevents race conditions between game callback and manual exit
+- TapCollectGame guards:
+  - _finished flag in finish() prevents double finish
+  - update(dt) checks _finished first (early return)
+  - pauseEngine() called in finish() to stop updates
+  - isFinished getter exposes finished state
+- Input blocking:
+  - TapAreaComponent checks game.isFinished before processing taps
+  - Taps ignored after game finishes
+- Pause safety:
+  - Engine pauses on app lifecycle pause (already implemented)
+  - Engine pauses on game finish (prevents updates after finish)
+  - Timer stops when engine is paused (Flame handles automatically)
+- Files: mini_game_page.dart, tap_collect_game.dart, tap_area_component.dart
+
+## Task S3-GD1.4: Make minigame HUD reactive (score/time updates live)
+- Added Timer.periodic(250ms) to MiniGamePageState for HUD updates:
+  - _hudTick timer triggers setState() every 250ms
+  - Guards: checks mounted and _returned before setState
+  - Prevents spam after game finishes (_returned=true)
+- HUD continues reading game.score and game.timeLeft directly:
+  - Score updates immediately on taps (via setState refresh)
+  - Time left decreases smoothly every 250ms
+  - No changes to HUD widget itself (still reads from game instance)
+- Timer lifecycle:
+  - Created in initState()
+  - Cancelled in dispose()
+  - Stops automatically when _returned=true (guard prevents setState)
+- Files: mini_game_page.dart
+
+## Task S3-GD1.5: Guard resumeEngine() after finished/returned
+- Added guards in didChangeAppLifecycleState(resumed):
+  - if (_returned) return; - prevents resume after early exit
+  - if (_game.isFinished) return; - prevents resume after game completion
+  - Both guards checked before calling resumeEngine()
+- Pause remains unconditional:
+  - pauseEngine() called on paused/inactive/detached without guards
+  - Pause is safe even if game is already finished
+- Edge case protection:
+  - After timer completion: app resume won't restart game or trigger double pop
+  - After early exit: app resume won't resume game or cause side effects
+- Files: mini_game_page.dart
+
+## Task S3-GD1.6: Clamp outcome.duration to timeLimit (debug-friendly)
+- Added duration clamping in finish() method:
+  - For completed: true: duration = min(elapsed, timeLimit)
+  - For completed: false: duration = elapsed (actual time played)
+- Prevents duration from exceeding timeLimit in completed outcomes:
+  - Debug logs show clean values (e.g., 45s instead of 45.02s)
+  - Makes reporting and debugging easier
+- Files: tap_collect_game.dart
+
+## Task S3-C3: Add minigame entry from PlayRoom + debug ResultScreen
+- Created MiniGameResultPage:
+  - lib/presentation/minigame/minigame_result_page.dart
+  - Shows outcome fields: score, completed, durationSeconds, collected
+  - "Back to Play" button (Navigator.pop)
+  - Simple debug-friendly UI
+- Updated PlayRoomPage:
+  - Added "Play Mini-game" button (separate from care action CTA)
+  - _launchMinigame() method:
+    - Navigates to MiniGamePage using rootNavigator: true (above shell)
+    - Waits for outcome result
+    - Logs outcome via logger (score, completed, duration, collected)
+    - Navigates to MiniGameResultPage to show results
+  - Guard: returns early if outcome is null
+- Navigation flow:
+  - PlayRoom → MiniGamePage (rootNavigator) → MiniGameResultPage (rootNavigator)
+  - Both navigations use rootNavigator: true to appear above shell
+- No economy integration:
+  - No GameCubit calls, no wallet updates, no reward application
+  - Pure navigation and logging for debugging
+- Files: minigame_result_page.dart (new), play_room_page.dart
+
+## Task S3-C4: Add debug-only "Launch Minigame" button in RoomShell overlay
+- Added debug minigame launcher button in RoomShellPage:
+  - Small FilledButton "MG" positioned bottom-left (above bottom nav bar)
+  - Only visible in kDebugMode (wrapped in if (kDebugMode))
+  - Positioned with SafeArea to avoid system UI
+  - Minimal styling: 48x32px, small padding, 12px font
+- Added _launchMinigame() method to RoomShellPage:
+  - Same logic as PlayRoomPage: push MiniGamePage → outcome → push ResultScreen
+  - Uses rootNavigator: true for navigation above shell
+  - Logs outcome via logger for debugging
+  - Guard: returns early if outcome is null
+- Button placement:
+  - Positioned at bottom: 80 (above bottom nav bar), left: 8
+  - Non-intrusive, doesn't interfere with room content or navigation
+- Debug-only feature:
+  - Button only appears in debug builds (kDebugMode check)
+  - Not visible in release builds
+- Files: room_shell_page.dart
+
+## Task S3-C5: Remove all minigame entrypoints except PlayRoom button
+- Removed debug launcher from RoomShellPage:
+  - Deleted "MG" button (kDebugMode section) from overlay Stack
+  - Removed _launchMinigame() method from RoomShellPage
+  - Removed unused imports: MiniGamePage, MiniGameResultPage, kDebugMode, logger, MiniGameOutcome
+- Updated PlayRoomPage:
+  - Removed RoomActionCta for CareActionType.play (old play care-action)
+  - Kept single "Play Mini-game" button as only entry point
+  - Removed unused imports: CareActionType, RoomActionCta
+  - Added context.mounted check before navigation to ResultScreen
+- Single entry point:
+  - Only PlayRoomPage has minigame launch button
+  - No other rooms have minigame access
+  - Clean navigation flow: PlayRoom → MiniGamePage → ResultScreen
+- Files: room_shell_page.dart, play_room_page.dart
+
+## Task S3-GD2.1: Wire minigame assets (sprites + bg)
+- Added assets to pubspec.yaml:
+  - assets/minigame/catch_treates/ folder added to assets section
+- Implemented asset loading in TapCollectGame.onLoad():
+  - await images.loadAll() for all 6 assets:
+    - mg_background.png
+    - mg_treat_01.png, mg_treat_02.png, mg_treat_03.png
+    - mg_bad_01.png, mg_bad_02.png
+- Created BackgroundComponent:
+  - lib/presentation/minigame/flame/components/background_component.dart
+  - SpriteComponent that fills entire game area
+  - Updates size automatically via onGameResize()
+  - Priority -1 (rendered first, behind everything)
+  - Handles size initialization safely (waits for onGameResize)
+- Background rendering:
+  - Background sprite added first in onLoad()
+  - Stretches to game.size automatically
+  - No missing texture errors
+- Files: pubspec.yaml, tap_collect_game.dart, background_component.dart (new)
+
+## Task S3-GD2.2: Implement moving SpawnSystem + Treat/Bad components
+- Added game parameters to TapCollectGame:
+  - maxOnScreen=5, lifetime=1.6s, badChance=0.20
+  - hudReservedTopPx=140, minDistance=96
+- Implemented SpawnSystem in TapCollectGame:
+  - _spawnAccumulator tracks time since last spawn
+  - Spawn interval calculated by 9s segments (ramping difficulty):
+    - 0-9s: 1.2s, 9-18s: 0.9s, 18-27s: 0.7s, 27-36s: 0.5s, 36-45s: 0.4s
+  - Double spawn chance ramps from 20% to 55% over game duration
+  - Spawns 1-2 items when interval reached and under maxOnScreen
+- Created FlyingItemComponent:
+  - lib/presentation/minigame/flame/components/flying_item.dart
+  - SpriteComponent with TapCallbacks
+  - Fields: isBad, _consumed, lifetime, targetPosition
+  - Movement: MoveEffect.to() across screen (1.6s)
+  - Rotation: RotateEffect.by() (alternate, infinite)
+  - Sway: MoveByEffect (alternate, infinite)
+  - Spawn animation: scale-in with overshoot (0.85 → 1.06 → 1.0)
+  - Lifetime: after 1.6s if not tapped → OpacityEffect + remove
+  - Hit-test: onTapDown() calls game.handleItemTap()
+- Spawn position logic:
+  - Spawns on edge (left/right/bottom) avoiding HUD zone
+  - Target on opposite side
+  - Min distance check: up to 5 attempts to find valid position
+- Removed old components:
+  - Deleted TapTarget and TapAreaComponent (replaced by FlyingItemComponent)
+- Files: tap_collect_game.dart, flying_item.dart (new), tap_target.dart (deleted), tap_area_component.dart (deleted)
+
+## Task S3-GD2.3: Implement scoring+streak + procedural FX layer
+- Added streak system to TapCollectGame:
+  - int streak = 0 field
+  - Good items: streak++, multiplier = min(4, 1 + (streak ~/ 8))
+  - Bad items: streak = 0
+- Updated handleItemTap() logic:
+  - Good: collected++, streak++, score += 1 * mult
+  - Bad: score = max(0, score - 2), streak = 0
+- Created FX layer system:
+  - lib/presentation/minigame/flame/components/fx/fx_layer.dart
+  - FxLayer component with priority 1 (above items, below HUD)
+  - Added to game in onLoad()
+- Created TapRingFx:
+  - lib/presentation/minigame/flame/components/fx/tap_ring_fx.dart
+  - Circle stroke, radius 8→28 over 0.18s + fade
+  - Always shown on any tap
+- Created PopParticlesFx:
+  - lib/presentation/minigame/flame/components/fx/pop_particles_fx.dart
+  - 6-10 small circles with random velocity + fade 0.25s
+  - Shown on good tap
+- Created BadPuffFx:
+  - lib/presentation/minigame/flame/components/fx/bad_puff_fx.dart
+  - 2-3 gray circles with light spread + fade 0.25s
+  - Shown on bad tap
+- Added item animations:
+  - playGoodCollectAnimation(): scale-up 1.15 (0.08s) + shrink+fade (0.12s) → remove
+  - playBadTapAnimation(): bounce down 0.92→1.0 (0.05s each) + fade (0.12s) → remove
+- All FX use shape components (CircleComponent), no PNG assets
+- Files: tap_collect_game.dart, fx_layer.dart (new), tap_ring_fx.dart (new), pop_particles_fx.dart (new), bad_puff_fx.dart (new), flying_item.dart
+
+## Task S3-GD2.4: Add camera shake (2–3px, 120ms) on bad tap
+- Created CameraShakeController:
+  - lib/presentation/minigame/flame/components/fx/camera_shake_controller.dart
+  - Simple camera shake implementation
+  - Fields: timeLeft, amplitude, basePosition (nullable)
+  - shake() method: saves basePosition on first call, sets amplitude and duration
+  - update(): applies random jitter to camera.viewfinder.position during active shake
+  - Restores basePosition when shake ends
+- Integrated into TapCollectGame:
+  - CameraShakeController added in onLoad()
+  - Triggered in handleItemTap() on bad tap: shake(amplitude: 3.0, duration: 0.12)
+- Camera shake behavior:
+  - Random jitter applied to camera position (no Perlin noise, simple random)
+  - Amplitude: 3px, duration: 120ms
+  - Only affects game world (camera.viewfinder.position)
+  - HUD not affected (separate overlay in MiniGamePage)
+- Files: tap_collect_game.dart, camera_shake_controller.dart (new)
+
+## Task S3-GD2.5: Finish flow correctness + duration clamp
+- Improved finish() method in TapCollectGame:
+  - Guard _finished stands first (before any effects/removals)
+  - pauseEngine() called immediately after _finished = true (before forming outcome)
+  - Duration clamp: elapsed > timeLimit ? timeLimit : elapsed for completed games
+  - Ensures exactly 45s duration for completed games (no 45.02s)
+  - Added comments for clarity
+- Early-exit handling (already correct):
+  - _handleEarlyExit() in MiniGamePage forms outcome from game state
+  - completed: false, current score/collected/duration
+  - No changes needed
+- Flow guarantees:
+  - No double-finish (guard prevents multiple calls)
+  - Engine paused before outcome formation
+  - Duration always clamped correctly
+  - Early-exit uses actual game state
+- Files: tap_collect_game.dart
+

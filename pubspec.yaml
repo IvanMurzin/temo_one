@@ -21,6 +21,7 @@ dependencies:
   flutter_bloc: ^9.1.1
   logger: ^2.6.2
   go_router: ^17.0.1
+  flame: ^1.34.0
 
 dev_dependencies:
   flutter_test:
@@ -41,3 +42,4 @@ flutter:
     - assets/rooms/bathroom/
     - assets/rooms/kitchen/
     - assets/rooms/play/
+    - assets/images/minigame/catch_treates/

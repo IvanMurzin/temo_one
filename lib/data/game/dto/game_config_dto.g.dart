@@ -79,16 +79,38 @@ Map<String, dynamic> _$LimitsConfigDtoToJson(_LimitsConfigDto instance) =>
       'maxProgressHours': instance.maxProgressHours,
     };
 
+_MinigameRewardsConfigDto _$MinigameRewardsConfigDtoFromJson(
+  Map<String, dynamic> json,
+) => _MinigameRewardsConfigDto(
+  baseSoft: (json['baseSoft'] as num?)?.toInt() ?? 10,
+  softPerScore: (json['softPerScore'] as num?)?.toInt() ?? 1,
+  maxSoft: (json['maxSoft'] as num?)?.toInt() ?? 200,
+);
+
+Map<String, dynamic> _$MinigameRewardsConfigDtoToJson(
+  _MinigameRewardsConfigDto instance,
+) => <String, dynamic>{
+  'baseSoft': instance.baseSoft,
+  'softPerScore': instance.softPerScore,
+  'maxSoft': instance.maxSoft,
+};
+
 _RewardsConfigDto _$RewardsConfigDtoFromJson(Map<String, dynamic> json) =>
     _RewardsConfigDto(
       minigameBase: (json['minigameBase'] as num?)?.toInt() ?? 10,
       rewardedAdBase: (json['rewardedAdBase'] as num?)?.toInt() ?? 25,
+      minigame: json['minigame'] == null
+          ? const MinigameRewardsConfigDto()
+          : MinigameRewardsConfigDto.fromJson(
+              json['minigame'] as Map<String, dynamic>,
+            ),
     );
 
 Map<String, dynamic> _$RewardsConfigDtoToJson(_RewardsConfigDto instance) =>
     <String, dynamic>{
       'minigameBase': instance.minigameBase,
       'rewardedAdBase': instance.rewardedAdBase,
+      'minigame': instance.minigame,
     };
 
 _ShopConfigDto _$ShopConfigDtoFromJson(Map<String, dynamic> json) =>

@@ -1215,9 +1215,278 @@ as int,
 
 
 /// @nodoc
+mixin _$MinigameRewardsConfig {
+
+ int get baseSoft; int get softPerScore; int get maxSoft;
+/// Create a copy of MinigameRewardsConfig
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$MinigameRewardsConfigCopyWith<MinigameRewardsConfig> get copyWith => _$MinigameRewardsConfigCopyWithImpl<MinigameRewardsConfig>(this as MinigameRewardsConfig, _$identity);
+
+  /// Serializes this MinigameRewardsConfig to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MinigameRewardsConfig&&(identical(other.baseSoft, baseSoft) || other.baseSoft == baseSoft)&&(identical(other.softPerScore, softPerScore) || other.softPerScore == softPerScore)&&(identical(other.maxSoft, maxSoft) || other.maxSoft == maxSoft));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,baseSoft,softPerScore,maxSoft);
+
+@override
+String toString() {
+  return 'MinigameRewardsConfig(baseSoft: $baseSoft, softPerScore: $softPerScore, maxSoft: $maxSoft)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $MinigameRewardsConfigCopyWith<$Res>  {
+  factory $MinigameRewardsConfigCopyWith(MinigameRewardsConfig value, $Res Function(MinigameRewardsConfig) _then) = _$MinigameRewardsConfigCopyWithImpl;
+@useResult
+$Res call({
+ int baseSoft, int softPerScore, int maxSoft
+});
+
+
+
+
+}
+/// @nodoc
+class _$MinigameRewardsConfigCopyWithImpl<$Res>
+    implements $MinigameRewardsConfigCopyWith<$Res> {
+  _$MinigameRewardsConfigCopyWithImpl(this._self, this._then);
+
+  final MinigameRewardsConfig _self;
+  final $Res Function(MinigameRewardsConfig) _then;
+
+/// Create a copy of MinigameRewardsConfig
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? baseSoft = null,Object? softPerScore = null,Object? maxSoft = null,}) {
+  return _then(_self.copyWith(
+baseSoft: null == baseSoft ? _self.baseSoft : baseSoft // ignore: cast_nullable_to_non_nullable
+as int,softPerScore: null == softPerScore ? _self.softPerScore : softPerScore // ignore: cast_nullable_to_non_nullable
+as int,maxSoft: null == maxSoft ? _self.maxSoft : maxSoft // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [MinigameRewardsConfig].
+extension MinigameRewardsConfigPatterns on MinigameRewardsConfig {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _MinigameRewardsConfig value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _MinigameRewardsConfig() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _MinigameRewardsConfig value)  $default,){
+final _that = this;
+switch (_that) {
+case _MinigameRewardsConfig():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _MinigameRewardsConfig value)?  $default,){
+final _that = this;
+switch (_that) {
+case _MinigameRewardsConfig() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int baseSoft,  int softPerScore,  int maxSoft)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _MinigameRewardsConfig() when $default != null:
+return $default(_that.baseSoft,_that.softPerScore,_that.maxSoft);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int baseSoft,  int softPerScore,  int maxSoft)  $default,) {final _that = this;
+switch (_that) {
+case _MinigameRewardsConfig():
+return $default(_that.baseSoft,_that.softPerScore,_that.maxSoft);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int baseSoft,  int softPerScore,  int maxSoft)?  $default,) {final _that = this;
+switch (_that) {
+case _MinigameRewardsConfig() when $default != null:
+return $default(_that.baseSoft,_that.softPerScore,_that.maxSoft);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _MinigameRewardsConfig implements MinigameRewardsConfig {
+  const _MinigameRewardsConfig({this.baseSoft = 10, this.softPerScore = 1, this.maxSoft = 200});
+  factory _MinigameRewardsConfig.fromJson(Map<String, dynamic> json) => _$MinigameRewardsConfigFromJson(json);
+
+@override@JsonKey() final  int baseSoft;
+@override@JsonKey() final  int softPerScore;
+@override@JsonKey() final  int maxSoft;
+
+/// Create a copy of MinigameRewardsConfig
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$MinigameRewardsConfigCopyWith<_MinigameRewardsConfig> get copyWith => __$MinigameRewardsConfigCopyWithImpl<_MinigameRewardsConfig>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$MinigameRewardsConfigToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MinigameRewardsConfig&&(identical(other.baseSoft, baseSoft) || other.baseSoft == baseSoft)&&(identical(other.softPerScore, softPerScore) || other.softPerScore == softPerScore)&&(identical(other.maxSoft, maxSoft) || other.maxSoft == maxSoft));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,baseSoft,softPerScore,maxSoft);
+
+@override
+String toString() {
+  return 'MinigameRewardsConfig(baseSoft: $baseSoft, softPerScore: $softPerScore, maxSoft: $maxSoft)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$MinigameRewardsConfigCopyWith<$Res> implements $MinigameRewardsConfigCopyWith<$Res> {
+  factory _$MinigameRewardsConfigCopyWith(_MinigameRewardsConfig value, $Res Function(_MinigameRewardsConfig) _then) = __$MinigameRewardsConfigCopyWithImpl;
+@override @useResult
+$Res call({
+ int baseSoft, int softPerScore, int maxSoft
+});
+
+
+
+
+}
+/// @nodoc
+class __$MinigameRewardsConfigCopyWithImpl<$Res>
+    implements _$MinigameRewardsConfigCopyWith<$Res> {
+  __$MinigameRewardsConfigCopyWithImpl(this._self, this._then);
+
+  final _MinigameRewardsConfig _self;
+  final $Res Function(_MinigameRewardsConfig) _then;
+
+/// Create a copy of MinigameRewardsConfig
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? baseSoft = null,Object? softPerScore = null,Object? maxSoft = null,}) {
+  return _then(_MinigameRewardsConfig(
+baseSoft: null == baseSoft ? _self.baseSoft : baseSoft // ignore: cast_nullable_to_non_nullable
+as int,softPerScore: null == softPerScore ? _self.softPerScore : softPerScore // ignore: cast_nullable_to_non_nullable
+as int,maxSoft: null == maxSoft ? _self.maxSoft : maxSoft // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$RewardsConfig {
 
- int get minigameBase; int get rewardedAdBase;
+ int get minigameBase; int get rewardedAdBase; MinigameRewardsConfig get minigame;
 /// Create a copy of RewardsConfig
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1230,16 +1499,16 @@ $RewardsConfigCopyWith<RewardsConfig> get copyWith => _$RewardsConfigCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RewardsConfig&&(identical(other.minigameBase, minigameBase) || other.minigameBase == minigameBase)&&(identical(other.rewardedAdBase, rewardedAdBase) || other.rewardedAdBase == rewardedAdBase));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RewardsConfig&&(identical(other.minigameBase, minigameBase) || other.minigameBase == minigameBase)&&(identical(other.rewardedAdBase, rewardedAdBase) || other.rewardedAdBase == rewardedAdBase)&&(identical(other.minigame, minigame) || other.minigame == minigame));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,minigameBase,rewardedAdBase);
+int get hashCode => Object.hash(runtimeType,minigameBase,rewardedAdBase,minigame);
 
 @override
 String toString() {
-  return 'RewardsConfig(minigameBase: $minigameBase, rewardedAdBase: $rewardedAdBase)';
+  return 'RewardsConfig(minigameBase: $minigameBase, rewardedAdBase: $rewardedAdBase, minigame: $minigame)';
 }
 
 
@@ -1250,11 +1519,11 @@ abstract mixin class $RewardsConfigCopyWith<$Res>  {
   factory $RewardsConfigCopyWith(RewardsConfig value, $Res Function(RewardsConfig) _then) = _$RewardsConfigCopyWithImpl;
 @useResult
 $Res call({
- int minigameBase, int rewardedAdBase
+ int minigameBase, int rewardedAdBase, MinigameRewardsConfig minigame
 });
 
 
-
+$MinigameRewardsConfigCopyWith<$Res> get minigame;
 
 }
 /// @nodoc
@@ -1267,14 +1536,24 @@ class _$RewardsConfigCopyWithImpl<$Res>
 
 /// Create a copy of RewardsConfig
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? minigameBase = null,Object? rewardedAdBase = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? minigameBase = null,Object? rewardedAdBase = null,Object? minigame = null,}) {
   return _then(_self.copyWith(
 minigameBase: null == minigameBase ? _self.minigameBase : minigameBase // ignore: cast_nullable_to_non_nullable
 as int,rewardedAdBase: null == rewardedAdBase ? _self.rewardedAdBase : rewardedAdBase // ignore: cast_nullable_to_non_nullable
-as int,
+as int,minigame: null == minigame ? _self.minigame : minigame // ignore: cast_nullable_to_non_nullable
+as MinigameRewardsConfig,
   ));
 }
-
+/// Create a copy of RewardsConfig
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$MinigameRewardsConfigCopyWith<$Res> get minigame {
+  
+  return $MinigameRewardsConfigCopyWith<$Res>(_self.minigame, (value) {
+    return _then(_self.copyWith(minigame: value));
+  });
+}
 }
 
 
@@ -1356,10 +1635,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int minigameBase,  int rewardedAdBase)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int minigameBase,  int rewardedAdBase,  MinigameRewardsConfig minigame)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RewardsConfig() when $default != null:
-return $default(_that.minigameBase,_that.rewardedAdBase);case _:
+return $default(_that.minigameBase,_that.rewardedAdBase,_that.minigame);case _:
   return orElse();
 
 }
@@ -1377,10 +1656,10 @@ return $default(_that.minigameBase,_that.rewardedAdBase);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int minigameBase,  int rewardedAdBase)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int minigameBase,  int rewardedAdBase,  MinigameRewardsConfig minigame)  $default,) {final _that = this;
 switch (_that) {
 case _RewardsConfig():
-return $default(_that.minigameBase,_that.rewardedAdBase);case _:
+return $default(_that.minigameBase,_that.rewardedAdBase,_that.minigame);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1397,10 +1676,10 @@ return $default(_that.minigameBase,_that.rewardedAdBase);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int minigameBase,  int rewardedAdBase)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int minigameBase,  int rewardedAdBase,  MinigameRewardsConfig minigame)?  $default,) {final _that = this;
 switch (_that) {
 case _RewardsConfig() when $default != null:
-return $default(_that.minigameBase,_that.rewardedAdBase);case _:
+return $default(_that.minigameBase,_that.rewardedAdBase,_that.minigame);case _:
   return null;
 
 }
@@ -1412,11 +1691,12 @@ return $default(_that.minigameBase,_that.rewardedAdBase);case _:
 @JsonSerializable()
 
 class _RewardsConfig implements RewardsConfig {
-  const _RewardsConfig({this.minigameBase = 10, this.rewardedAdBase = 25});
+  const _RewardsConfig({this.minigameBase = 10, this.rewardedAdBase = 25, this.minigame = const MinigameRewardsConfig()});
   factory _RewardsConfig.fromJson(Map<String, dynamic> json) => _$RewardsConfigFromJson(json);
 
 @override@JsonKey() final  int minigameBase;
 @override@JsonKey() final  int rewardedAdBase;
+@override@JsonKey() final  MinigameRewardsConfig minigame;
 
 /// Create a copy of RewardsConfig
 /// with the given fields replaced by the non-null parameter values.
@@ -1431,16 +1711,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RewardsConfig&&(identical(other.minigameBase, minigameBase) || other.minigameBase == minigameBase)&&(identical(other.rewardedAdBase, rewardedAdBase) || other.rewardedAdBase == rewardedAdBase));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RewardsConfig&&(identical(other.minigameBase, minigameBase) || other.minigameBase == minigameBase)&&(identical(other.rewardedAdBase, rewardedAdBase) || other.rewardedAdBase == rewardedAdBase)&&(identical(other.minigame, minigame) || other.minigame == minigame));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,minigameBase,rewardedAdBase);
+int get hashCode => Object.hash(runtimeType,minigameBase,rewardedAdBase,minigame);
 
 @override
 String toString() {
-  return 'RewardsConfig(minigameBase: $minigameBase, rewardedAdBase: $rewardedAdBase)';
+  return 'RewardsConfig(minigameBase: $minigameBase, rewardedAdBase: $rewardedAdBase, minigame: $minigame)';
 }
 
 
@@ -1451,11 +1731,11 @@ abstract mixin class _$RewardsConfigCopyWith<$Res> implements $RewardsConfigCopy
   factory _$RewardsConfigCopyWith(_RewardsConfig value, $Res Function(_RewardsConfig) _then) = __$RewardsConfigCopyWithImpl;
 @override @useResult
 $Res call({
- int minigameBase, int rewardedAdBase
+ int minigameBase, int rewardedAdBase, MinigameRewardsConfig minigame
 });
 
 
-
+@override $MinigameRewardsConfigCopyWith<$Res> get minigame;
 
 }
 /// @nodoc
@@ -1468,15 +1748,25 @@ class __$RewardsConfigCopyWithImpl<$Res>
 
 /// Create a copy of RewardsConfig
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? minigameBase = null,Object? rewardedAdBase = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? minigameBase = null,Object? rewardedAdBase = null,Object? minigame = null,}) {
   return _then(_RewardsConfig(
 minigameBase: null == minigameBase ? _self.minigameBase : minigameBase // ignore: cast_nullable_to_non_nullable
 as int,rewardedAdBase: null == rewardedAdBase ? _self.rewardedAdBase : rewardedAdBase // ignore: cast_nullable_to_non_nullable
-as int,
+as int,minigame: null == minigame ? _self.minigame : minigame // ignore: cast_nullable_to_non_nullable
+as MinigameRewardsConfig,
   ));
 }
 
-
+/// Create a copy of RewardsConfig
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$MinigameRewardsConfigCopyWith<$Res> get minigame {
+  
+  return $MinigameRewardsConfigCopyWith<$Res>(_self.minigame, (value) {
+    return _then(_self.copyWith(minigame: value));
+  });
+}
 }
 
 

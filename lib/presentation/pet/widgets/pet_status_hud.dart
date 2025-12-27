@@ -17,7 +17,7 @@ class PetStatusHud extends StatelessWidget {
     return BlocSelector<GameCubit, GameCubitState, _HudData?>(
       selector: (state) {
         return state.maybeWhen(
-          ready: (gameState, _, __, ____) {
+          ready: (gameState, _, __, ___, ____) {
             logger.d("gameState: ${gameState.pet.states}");
             return _HudData(
               states: gameState.pet.states,

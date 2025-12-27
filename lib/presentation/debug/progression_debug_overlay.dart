@@ -9,6 +9,7 @@ import "package:temo_one/presentation/game/bloc/game_state.dart";
 import "package:temo_one/presentation/game/bloc/pet_feedback_event.dart";
 import "package:temo_one/presentation/game/model/action_report.dart";
 import "package:temo_one/presentation/game/model/progression_report.dart";
+import "package:temo_one/presentation/game/model/reward_report.dart";
 
 /// Debug-only overlay showing ProgressionReport and threshold diagnostics.
 /// Only visible in debug builds (kDebugMode).
@@ -29,17 +30,19 @@ class _ProgressionDebugOverlayState extends State<ProgressionDebugOverlay> {
     return BlocSelector<GameCubit, GameCubitState, _DebugData?>(
       selector: (state) {
         return state.maybeWhen(
-          ready: (gameState, report, actionReport, feedbackEvent) {
+          ready: (gameState, report, actionReport, rewardReport, feedbackEvent) {
             final states = gameState.pet.states;
             return _DebugData(
               report: report,
               actionReport: actionReport,
+              rewardReport: rewardReport,
               feedbackEvent: feedbackEvent,
               hunger: states.hunger,
               dirtiness: states.dirtiness,
               boredom: states.boredom,
               thresholds: gameState.configSnapshot.thresholds,
               decay: gameState.configSnapshot.decay,
+              wallet: gameState.wallet.softCurrency,
             );
           },
           orElse: () => null,
@@ -75,22 +78,26 @@ class _ProgressionDebugOverlayState extends State<ProgressionDebugOverlay> {
 class _DebugData {
   final ProgressionReport? report;
   final ActionReport? actionReport;
+  final RewardReport? rewardReport;
   final PetFeedbackEvent? feedbackEvent;
   final int hunger;
   final int dirtiness;
   final int boredom;
   final ThresholdsConfig thresholds;
   final DecayConfig decay;
+  final int wallet;
 
   _DebugData({
     required this.report,
     required this.actionReport,
+    required this.rewardReport,
     required this.feedbackEvent,
     required this.hunger,
     required this.dirtiness,
     required this.boredom,
     required this.thresholds,
     required this.decay,
+    required this.wallet,
   });
 }
 
@@ -220,6 +227,21 @@ class _ExpandedContent extends StatelessWidget {
           _InfoRow("commitPerformed", actionReport.commitPerformed.toString()),
           const SizedBox(height: 4),
         ],
+        if (data.rewardReport != null) ...[
+          const Text(
+            "Last Reward:",
+            style: TextStyle(color: Colors.amber, fontSize: 11, fontWeight: FontWeight.w600),
+          ),
+          _InfoRow("nowUtc", _formatDateTime(data.rewardReport!.nowUtc)),
+          _InfoRow("score", "${data.rewardReport!.outcome.score}"),
+          _InfoRow("duration", _formatDuration(data.rewardReport!.outcome.duration)),
+          _InfoRow("completed", data.rewardReport!.outcome.completed.toString()),
+          _InfoRow("softDelta", "+${data.rewardReport!.softDelta}"),
+          _InfoRow("walletBefore", "${data.rewardReport!.walletBefore}"),
+          _InfoRow("walletAfter", "${data.rewardReport!.walletAfter}"),
+          _InfoRow("commitPerformed", data.rewardReport!.commitPerformed.toString()),
+          const SizedBox(height: 4),
+        ],
         if (data.feedbackEvent != null) ...[
           const Text(
             "Feedback Event:",
@@ -296,6 +318,12 @@ class _ExpandedContent extends StatelessWidget {
         _InfoRow("hunger", "${data.hunger}"),
         _InfoRow("dirtiness", "${data.dirtiness}"),
         _InfoRow("boredom", "${data.boredom}"),
+        const SizedBox(height: 4),
+        const Text(
+          "Wallet:",
+          style: TextStyle(color: Colors.lime, fontSize: 11, fontWeight: FontWeight.w600),
+        ),
+        _InfoRow("softCurrency", "${data.wallet}"),
         const SizedBox(height: 4),
         const Text(
           "Resolved:",

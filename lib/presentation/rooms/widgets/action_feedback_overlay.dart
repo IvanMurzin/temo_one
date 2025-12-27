@@ -67,7 +67,7 @@ class _ActionFeedbackOverlayState extends State<ActionFeedbackOverlay> {
     return BlocSelector<GameCubit, GameCubitState, ActionReport?>(
       selector: (state) {
         return state.maybeWhen(
-          ready: (_, __, actionReport, ____) => actionReport,
+          ready: (_, __, actionReport, ___, ____) => actionReport,
           orElse: () => null,
         );
       },

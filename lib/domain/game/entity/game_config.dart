@@ -32,7 +32,11 @@ abstract class GameConfig with _$GameConfig {
       boredomRenderStart: 60,
     ),
     limits: LimitsConfig(min: 0, max: 100, maxProgressHours: 24),
-    rewards: RewardsConfig(minigameBase: 10, rewardedAdBase: 25),
+    rewards: RewardsConfig(
+      minigameBase: 10,
+      rewardedAdBase: 25,
+      minigame: MinigameRewardsConfig(baseSoft: 10, softPerScore: 1, maxSoft: 200),
+    ),
     shop: ShopConfig(accessoryPrices: {"bow": 50, "glasses": 75, "wristbands": 30}),
     actions: ActionsConfig(
       feed: ActionConfig(deltaHunger: -25, deltaDirtiness: 2, deltaBoredom: 0),
@@ -79,9 +83,24 @@ abstract class LimitsConfig with _$LimitsConfig {
 }
 
 @freezed
+abstract class MinigameRewardsConfig with _$MinigameRewardsConfig {
+  const factory MinigameRewardsConfig({
+    @Default(10) int baseSoft,
+    @Default(1) int softPerScore,
+    @Default(200) int maxSoft,
+  }) = _MinigameRewardsConfig;
+
+  factory MinigameRewardsConfig.fromJson(Map<String, dynamic> json) =>
+      _$MinigameRewardsConfigFromJson(json);
+}
+
+@freezed
 abstract class RewardsConfig with _$RewardsConfig {
-  const factory RewardsConfig({@Default(10) int minigameBase, @Default(25) int rewardedAdBase}) =
-      _RewardsConfig;
+  const factory RewardsConfig({
+    @Default(10) int minigameBase,
+    @Default(25) int rewardedAdBase,
+    @Default(MinigameRewardsConfig()) MinigameRewardsConfig minigame,
+  }) = _RewardsConfig;
 
   factory RewardsConfig.fromJson(Map<String, dynamic> json) => _$RewardsConfigFromJson(json);
 }

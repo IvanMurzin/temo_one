@@ -65,6 +65,11 @@ class GameMapper {
       rewards: RewardsConfig(
         minigameBase: dto.rewards.minigameBase,
         rewardedAdBase: dto.rewards.rewardedAdBase,
+        minigame: MinigameRewardsConfig(
+          baseSoft: dto.rewards.minigame.baseSoft,
+          softPerScore: dto.rewards.minigame.softPerScore,
+          maxSoft: dto.rewards.minigame.maxSoft,
+        ),
       ),
       shop: ShopConfig(accessoryPrices: dto.shop.accessoryPrices),
       actions: ActionsConfig(
@@ -110,6 +115,11 @@ class GameMapper {
       rewards: RewardsConfigDto(
         minigameBase: config.rewards.minigameBase,
         rewardedAdBase: config.rewards.rewardedAdBase,
+        minigame: MinigameRewardsConfigDto(
+          baseSoft: config.rewards.minigame.baseSoft,
+          softPerScore: config.rewards.minigame.softPerScore,
+          maxSoft: config.rewards.minigame.maxSoft,
+        ),
       ),
       shop: ShopConfigDto(accessoryPrices: config.shop.accessoryPrices),
       actions: ActionsConfigDto(
