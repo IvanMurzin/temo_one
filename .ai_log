@@ -901,3 +901,38 @@
   - Early-exit uses actual game state
 - Files: tap_collect_game.dart
 
+## Task S3-UI1: Upgrade MiniGameResultPage UI + show mock coin reward
+- Redesigned result screen with game-like UI:
+  - Scaffold + SafeArea with centered layout
+  - Result card: rounded corners (24px), soft shadow, padding (32px)
+  - Large title: "Great job!" if completed, "Session ended" if not
+  - Large stat numbers: Score, Collected, Duration (24px font, bold)
+  - Reward block: animated scale/fade (300ms) showing "+N coins" with icon
+  - Two buttons: "Collect" (primary ElevatedButton) and "Collect more" (OutlinedButton)
+  - Both buttons navigate back using rootNavigator: true
+- Mock reward function:
+  - _mockSoftReward(): returns 0 if not completed, otherwise (base + score * perScore).clamp(0, max)
+  - Constants moved to MinigameConstants: mockRewardBase=10, mockRewardPerScore=1, mockRewardMax=200
+- UI-only implementation: no economy changes, no wallet updates, no GameCubit calls
+- Early-exit shows reward = 0 (consistent with completed: false)
+- Files: minigame_result_page.dart, minigame_constants.dart
+
+## Task S3-UI2: Add optional softReward param (future-proof, still mock today)
+- Added optional `softReward` parameter to MiniGameResultPage:
+  - `final int? softReward;` field
+  - Constructor accepts optional `this.softReward`
+  - UI uses `final reward = softReward ?? _mockSoftReward(outcome);`
+- Backward compatible: existing calls without `softReward` continue to work (uses mock)
+- Future-proof: later can pass real reward from app pipeline via single parameter
+- No changes needed to call sites (play_room_page.dart works as-is)
+- Files: minigame_result_page.dart
+
+## Task: Add minigame background to result screen
+- Added minigame background image to result screen:
+  - Stack layout with Positioned.fill background layer
+  - Background: assets/images/minigame/catch_treates/mg_background.png
+  - Same background as used in minigame (mg_background.png)
+  - BoxFit.cover with FilterQuality.low for performance
+  - Content layer above background (SafeArea + Center + SingleChildScrollView)
+- Files: minigame_result_page.dart
+

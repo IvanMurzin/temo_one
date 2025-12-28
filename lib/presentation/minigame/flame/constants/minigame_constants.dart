@@ -90,4 +90,9 @@ abstract final class MinigameConstants {
   static const double fxFloatingTextFontSize = 24.0;
   static const double fxFloatingTextShadowAlpha = 0.5;
   static const double fxFloatingTextShadowBlur = 2.0;
+
+  // Mock reward (UI-only, for result screen)
+  static const int mockRewardBase = 10;
+  static const int mockRewardPerScore = 1;
+  static const int mockRewardMax = 200;
 }
