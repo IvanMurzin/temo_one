@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 import "package:temo_one/presentation/rooms/room_background_contract.dart";
+import "package:temo_one/presentation/store/store_screen.dart";
 import "package:temo_one/presentation/ui/widgets/wallet_chip.dart";
 
 /// Game-like top bar showing room name/icon and wallet.
@@ -53,7 +54,7 @@ class GameTopBar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Room name/icon (left)
+              // Room name/icon (left) + Shop button (if main room)
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -66,6 +67,21 @@ class GameTopBar extends StatelessWidget {
                       color: colorScheme.onSurface,
                     ),
                   ),
+                  if (_roomId == RoomId.main) ...[
+                    const SizedBox(width: 16.0),
+                    IconButton(
+                      icon: const Icon(Icons.shopping_bag_rounded),
+                      iconSize: 20.0,
+                      color: colorScheme.primary,
+                      onPressed: () {
+                        Navigator.of(
+                          context,
+                          rootNavigator: true,
+                        ).push(MaterialPageRoute(builder: (_) => const StoreScreen()));
+                      },
+                      tooltip: "Shop",
+                    ),
+                  ],
                 ],
               ),
               // Wallet chip (right) - icon+text icon+text

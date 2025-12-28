@@ -71,7 +71,19 @@ class GameMapper {
           maxSoft: dto.rewards.minigame.maxSoft,
         ),
       ),
-      shop: ShopConfig(accessoryPrices: dto.shop.accessoryPrices),
+      shop: ShopConfig(
+        items: dto.shop.items
+            .map(
+              (item) => ShopItem(
+                id: item.id,
+                title: item.title,
+                priceSoft: item.priceSoft,
+                slot: item.slot,
+                accessoryKey: item.accessoryKey,
+              ),
+            )
+            .toList(),
+      ),
       actions: ActionsConfig(
         feed: ActionConfig(
           deltaHunger: dto.actions.feed.deltaHunger,
@@ -121,7 +133,19 @@ class GameMapper {
           maxSoft: config.rewards.minigame.maxSoft,
         ),
       ),
-      shop: ShopConfigDto(accessoryPrices: config.shop.accessoryPrices),
+      shop: ShopConfigDto(
+        items: config.shop.items
+            .map(
+              (item) => ShopItemDto(
+                id: item.id,
+                title: item.title,
+                priceSoft: item.priceSoft,
+                slot: item.slot,
+                accessoryKey: item.accessoryKey,
+              ),
+            )
+            .toList(),
+      ),
       actions: ActionsConfigDto(
         feed: ActionConfigDto(
           deltaHunger: config.actions.feed.deltaHunger,

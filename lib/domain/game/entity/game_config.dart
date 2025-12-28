@@ -37,7 +37,66 @@ abstract class GameConfig with _$GameConfig {
       rewardedAdBase: 25,
       minigame: MinigameRewardsConfig(baseSoft: 10, softPerScore: 1, maxSoft: 200),
     ),
-    shop: ShopConfig(accessoryPrices: {"bow": 50, "glasses": 75, "wristbands": 30}),
+    shop: ShopConfig(
+      items: [
+        ShopItem(
+          id: "bow.cute",
+          title: "Cute Bow",
+          priceSoft: 50,
+          slot: "head",
+          accessoryKey: "bow.cute",
+        ),
+        ShopItem(
+          id: "glasses.round",
+          title: "Round Glasses",
+          priceSoft: 75,
+          slot: "face",
+          accessoryKey: "glasses.round",
+        ),
+        ShopItem(
+          id: "paws.wristbands",
+          title: "Wristbands",
+          priceSoft: 30,
+          slot: "paws",
+          accessoryKey: "paws.wristbands",
+        ),
+        ShopItem(
+          id: "bow.elegant",
+          title: "Elegant Bow",
+          priceSoft: 80,
+          slot: "head",
+          accessoryKey: "bow.elegant",
+        ),
+        ShopItem(
+          id: "glasses.sunglasses",
+          title: "Sunglasses",
+          priceSoft: 100,
+          slot: "face",
+          accessoryKey: "glasses.sunglasses",
+        ),
+        ShopItem(
+          id: "paws.anklets",
+          title: "Anklets",
+          priceSoft: 40,
+          slot: "paws",
+          accessoryKey: "paws.anklets",
+        ),
+        ShopItem(
+          id: "back.cape",
+          title: "Cape",
+          priceSoft: 120,
+          slot: "back",
+          accessoryKey: "back.cape",
+        ),
+        ShopItem(
+          id: "hand.ring",
+          title: "Ring",
+          priceSoft: 60,
+          slot: "hand",
+          accessoryKey: "hand.ring",
+        ),
+      ],
+    ),
     actions: ActionsConfig(
       feed: ActionConfig(deltaHunger: -25, deltaDirtiness: 2, deltaBoredom: 0),
       clean: ActionConfig(deltaHunger: 0, deltaDirtiness: -30, deltaBoredom: 0),
@@ -106,8 +165,21 @@ abstract class RewardsConfig with _$RewardsConfig {
 }
 
 @freezed
+abstract class ShopItem with _$ShopItem {
+  const factory ShopItem({
+    required String id,
+    required String title,
+    required int priceSoft,
+    required String slot,
+    required String accessoryKey,
+  }) = _ShopItem;
+
+  factory ShopItem.fromJson(Map<String, dynamic> json) => _$ShopItemFromJson(json);
+}
+
+@freezed
 abstract class ShopConfig with _$ShopConfig {
-  const factory ShopConfig({@Default({}) Map<String, int> accessoryPrices}) = _ShopConfig;
+  const factory ShopConfig({@Default([]) List<ShopItem> items}) = _ShopConfig;
 
   factory ShopConfig.fromJson(Map<String, dynamic> json) => _$ShopConfigFromJson(json);
 }

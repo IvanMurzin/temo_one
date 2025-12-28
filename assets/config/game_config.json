@@ -27,11 +27,64 @@
     }
   },
   "shop": {
-    "accessoryPrices": {
-      "bow": 50,
-      "glasses": 75,
-      "wristbands": 30
-    }
+    "items": [
+      {
+        "id": "bow.cute",
+        "title": "Cute Bow",
+        "priceSoft": 50,
+        "slot": "head",
+        "accessoryKey": "bow.cute"
+      },
+      {
+        "id": "glasses.round",
+        "title": "Round Glasses",
+        "priceSoft": 75,
+        "slot": "face",
+        "accessoryKey": "glasses.round"
+      },
+      {
+        "id": "paws.wristbands",
+        "title": "Wristbands",
+        "priceSoft": 30,
+        "slot": "paws",
+        "accessoryKey": "paws.wristbands"
+      },
+      {
+        "id": "bow.elegant",
+        "title": "Elegant Bow",
+        "priceSoft": 80,
+        "slot": "head",
+        "accessoryKey": "bow.elegant"
+      },
+      {
+        "id": "glasses.sunglasses",
+        "title": "Sunglasses",
+        "priceSoft": 100,
+        "slot": "face",
+        "accessoryKey": "glasses.sunglasses"
+      },
+      {
+        "id": "paws.anklets",
+        "title": "Anklets",
+        "priceSoft": 40,
+        "slot": "paws",
+        "accessoryKey": "paws.anklets"
+      },
+      {
+        "id": "back.cape",
+        "title": "Cape",
+        "priceSoft": 120,
+        "slot": "back",
+        "accessoryKey": "back.cape"
+      },
+      {
+        "id": "hand.ring",
+        "title": "Ring",
+        "priceSoft": 60,
+        "slot": "hand",
+        "accessoryKey": "hand.ring"
+      }
+    ]
   },
   "actions": {
     "feed": {

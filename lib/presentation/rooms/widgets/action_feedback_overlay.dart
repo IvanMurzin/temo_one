@@ -66,10 +66,7 @@ class _ActionFeedbackOverlayState extends State<ActionFeedbackOverlay> {
   Widget build(BuildContext context) {
     return BlocSelector<GameCubit, GameCubitState, ActionReport?>(
       selector: (state) {
-        return state.maybeWhen(
-          ready: (_, __, actionReport, ___, ____) => actionReport,
-          orElse: () => null,
-        );
+        return state.maybeMap(ready: (state) => state.lastActionReport, orElse: () => null);
       },
       builder: (context, report) {
         // Handle report changes - only if it's a new report we haven't shown yet

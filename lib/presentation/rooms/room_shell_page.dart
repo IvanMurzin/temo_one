@@ -135,21 +135,12 @@ class _RoomShellPageState extends State<RoomShellPage> with WidgetsBindingObserv
 
     return BlocListener<GameCubit, GameCubitState>(
       listenWhen: (prev, curr) {
-        final p = prev.maybeWhen(
-          ready: (_, __, ___, ____, feedbackEvent) => feedbackEvent,
-          orElse: () => null,
-        );
-        final c = curr.maybeWhen(
-          ready: (_, __, ___, ____, feedbackEvent) => feedbackEvent,
-          orElse: () => null,
-        );
+        final p = prev.maybeMap(ready: (state) => state.lastPetFeedbackEvent, orElse: () => null);
+        final c = curr.maybeMap(ready: (state) => state.lastPetFeedbackEvent, orElse: () => null);
         return c != null && c != p;
       },
       listener: (context, state) {
-        final e = state.maybeWhen(
-          ready: (_, __, ___, ____, feedbackEvent) => feedbackEvent,
-          orElse: () => null,
-        );
+        final e = state.maybeMap(ready: (state) => state.lastPetFeedbackEvent, orElse: () => null);
         if (e != null) {
           _petReactionController.play(e);
         }

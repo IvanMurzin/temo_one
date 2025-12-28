@@ -113,17 +113,34 @@ Map<String, dynamic> _$RewardsConfigDtoToJson(_RewardsConfigDto instance) =>
       'minigame': instance.minigame,
     };
 
+_ShopItemDto _$ShopItemDtoFromJson(Map<String, dynamic> json) => _ShopItemDto(
+  id: json['id'] as String,
+  title: json['title'] as String,
+  priceSoft: (json['priceSoft'] as num).toInt(),
+  slot: json['slot'] as String,
+  accessoryKey: json['accessoryKey'] as String,
+);
+
+Map<String, dynamic> _$ShopItemDtoToJson(_ShopItemDto instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'title': instance.title,
+      'priceSoft': instance.priceSoft,
+      'slot': instance.slot,
+      'accessoryKey': instance.accessoryKey,
+    };
+
 _ShopConfigDto _$ShopConfigDtoFromJson(Map<String, dynamic> json) =>
     _ShopConfigDto(
-      accessoryPrices:
-          (json['accessoryPrices'] as Map<String, dynamic>?)?.map(
-            (k, e) => MapEntry(k, (e as num).toInt()),
-          ) ??
-          const {},
+      items:
+          (json['items'] as List<dynamic>?)
+              ?.map((e) => ShopItemDto.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
     );
 
 Map<String, dynamic> _$ShopConfigDtoToJson(_ShopConfigDto instance) =>
-    <String, dynamic>{'accessoryPrices': instance.accessoryPrices};
+    <String, dynamic>{'items': instance.items};
 
 _ActionConfigDto _$ActionConfigDtoFromJson(Map<String, dynamic> json) =>
     _ActionConfigDto(

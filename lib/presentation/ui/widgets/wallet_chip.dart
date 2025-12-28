@@ -12,8 +12,9 @@ class WalletChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocSelector<GameCubit, GameCubitState, _WalletData?>(
       selector: (state) {
-        return state.maybeWhen(
-          ready: (gameState, _, __, ___, ____) {
+        return state.maybeMap(
+          ready: (state) {
+            final gameState = state.gameState;
             return _WalletData(
               soft: gameState.wallet.softCurrency,
               hard: 0, // Placeholder for future hard currency

@@ -1771,9 +1771,284 @@ $MinigameRewardsConfigDtoCopyWith<$Res> get minigame {
 
 
 /// @nodoc
+mixin _$ShopItemDto {
+
+ String get id; String get title; int get priceSoft; String get slot; String get accessoryKey;
+/// Create a copy of ShopItemDto
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ShopItemDtoCopyWith<ShopItemDto> get copyWith => _$ShopItemDtoCopyWithImpl<ShopItemDto>(this as ShopItemDto, _$identity);
+
+  /// Serializes this ShopItemDto to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ShopItemDto&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.priceSoft, priceSoft) || other.priceSoft == priceSoft)&&(identical(other.slot, slot) || other.slot == slot)&&(identical(other.accessoryKey, accessoryKey) || other.accessoryKey == accessoryKey));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,title,priceSoft,slot,accessoryKey);
+
+@override
+String toString() {
+  return 'ShopItemDto(id: $id, title: $title, priceSoft: $priceSoft, slot: $slot, accessoryKey: $accessoryKey)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ShopItemDtoCopyWith<$Res>  {
+  factory $ShopItemDtoCopyWith(ShopItemDto value, $Res Function(ShopItemDto) _then) = _$ShopItemDtoCopyWithImpl;
+@useResult
+$Res call({
+ String id, String title, int priceSoft, String slot, String accessoryKey
+});
+
+
+
+
+}
+/// @nodoc
+class _$ShopItemDtoCopyWithImpl<$Res>
+    implements $ShopItemDtoCopyWith<$Res> {
+  _$ShopItemDtoCopyWithImpl(this._self, this._then);
+
+  final ShopItemDto _self;
+  final $Res Function(ShopItemDto) _then;
+
+/// Create a copy of ShopItemDto
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? priceSoft = null,Object? slot = null,Object? accessoryKey = null,}) {
+  return _then(_self.copyWith(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,priceSoft: null == priceSoft ? _self.priceSoft : priceSoft // ignore: cast_nullable_to_non_nullable
+as int,slot: null == slot ? _self.slot : slot // ignore: cast_nullable_to_non_nullable
+as String,accessoryKey: null == accessoryKey ? _self.accessoryKey : accessoryKey // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ShopItemDto].
+extension ShopItemDtoPatterns on ShopItemDto {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ShopItemDto value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ShopItemDto() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ShopItemDto value)  $default,){
+final _that = this;
+switch (_that) {
+case _ShopItemDto():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ShopItemDto value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ShopItemDto() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  int priceSoft,  String slot,  String accessoryKey)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ShopItemDto() when $default != null:
+return $default(_that.id,_that.title,_that.priceSoft,_that.slot,_that.accessoryKey);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  int priceSoft,  String slot,  String accessoryKey)  $default,) {final _that = this;
+switch (_that) {
+case _ShopItemDto():
+return $default(_that.id,_that.title,_that.priceSoft,_that.slot,_that.accessoryKey);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  int priceSoft,  String slot,  String accessoryKey)?  $default,) {final _that = this;
+switch (_that) {
+case _ShopItemDto() when $default != null:
+return $default(_that.id,_that.title,_that.priceSoft,_that.slot,_that.accessoryKey);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ShopItemDto implements ShopItemDto {
+  const _ShopItemDto({required this.id, required this.title, required this.priceSoft, required this.slot, required this.accessoryKey});
+  factory _ShopItemDto.fromJson(Map<String, dynamic> json) => _$ShopItemDtoFromJson(json);
+
+@override final  String id;
+@override final  String title;
+@override final  int priceSoft;
+@override final  String slot;
+@override final  String accessoryKey;
+
+/// Create a copy of ShopItemDto
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ShopItemDtoCopyWith<_ShopItemDto> get copyWith => __$ShopItemDtoCopyWithImpl<_ShopItemDto>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ShopItemDtoToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShopItemDto&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.priceSoft, priceSoft) || other.priceSoft == priceSoft)&&(identical(other.slot, slot) || other.slot == slot)&&(identical(other.accessoryKey, accessoryKey) || other.accessoryKey == accessoryKey));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,title,priceSoft,slot,accessoryKey);
+
+@override
+String toString() {
+  return 'ShopItemDto(id: $id, title: $title, priceSoft: $priceSoft, slot: $slot, accessoryKey: $accessoryKey)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ShopItemDtoCopyWith<$Res> implements $ShopItemDtoCopyWith<$Res> {
+  factory _$ShopItemDtoCopyWith(_ShopItemDto value, $Res Function(_ShopItemDto) _then) = __$ShopItemDtoCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String title, int priceSoft, String slot, String accessoryKey
+});
+
+
+
+
+}
+/// @nodoc
+class __$ShopItemDtoCopyWithImpl<$Res>
+    implements _$ShopItemDtoCopyWith<$Res> {
+  __$ShopItemDtoCopyWithImpl(this._self, this._then);
+
+  final _ShopItemDto _self;
+  final $Res Function(_ShopItemDto) _then;
+
+/// Create a copy of ShopItemDto
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? priceSoft = null,Object? slot = null,Object? accessoryKey = null,}) {
+  return _then(_ShopItemDto(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,priceSoft: null == priceSoft ? _self.priceSoft : priceSoft // ignore: cast_nullable_to_non_nullable
+as int,slot: null == slot ? _self.slot : slot // ignore: cast_nullable_to_non_nullable
+as String,accessoryKey: null == accessoryKey ? _self.accessoryKey : accessoryKey // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$ShopConfigDto {
 
- Map<String, int> get accessoryPrices;
+ List<ShopItemDto> get items;
 /// Create a copy of ShopConfigDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1786,16 +2061,16 @@ $ShopConfigDtoCopyWith<ShopConfigDto> get copyWith => _$ShopConfigDtoCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ShopConfigDto&&const DeepCollectionEquality().equals(other.accessoryPrices, accessoryPrices));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ShopConfigDto&&const DeepCollectionEquality().equals(other.items, items));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(accessoryPrices));
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(items));
 
 @override
 String toString() {
-  return 'ShopConfigDto(accessoryPrices: $accessoryPrices)';
+  return 'ShopConfigDto(items: $items)';
 }
 
 
@@ -1806,7 +2081,7 @@ abstract mixin class $ShopConfigDtoCopyWith<$Res>  {
   factory $ShopConfigDtoCopyWith(ShopConfigDto value, $Res Function(ShopConfigDto) _then) = _$ShopConfigDtoCopyWithImpl;
 @useResult
 $Res call({
- Map<String, int> accessoryPrices
+ List<ShopItemDto> items
 });
 
 
@@ -1823,10 +2098,10 @@ class _$ShopConfigDtoCopyWithImpl<$Res>
 
 /// Create a copy of ShopConfigDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? accessoryPrices = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? items = null,}) {
   return _then(_self.copyWith(
-accessoryPrices: null == accessoryPrices ? _self.accessoryPrices : accessoryPrices // ignore: cast_nullable_to_non_nullable
-as Map<String, int>,
+items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
+as List<ShopItemDto>,
   ));
 }
 
@@ -1911,10 +2186,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, int> accessoryPrices)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<ShopItemDto> items)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ShopConfigDto() when $default != null:
-return $default(_that.accessoryPrices);case _:
+return $default(_that.items);case _:
   return orElse();
 
 }
@@ -1932,10 +2207,10 @@ return $default(_that.accessoryPrices);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, int> accessoryPrices)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<ShopItemDto> items)  $default,) {final _that = this;
 switch (_that) {
 case _ShopConfigDto():
-return $default(_that.accessoryPrices);case _:
+return $default(_that.items);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1952,10 +2227,10 @@ return $default(_that.accessoryPrices);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, int> accessoryPrices)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<ShopItemDto> items)?  $default,) {final _that = this;
 switch (_that) {
 case _ShopConfigDto() when $default != null:
-return $default(_that.accessoryPrices);case _:
+return $default(_that.items);case _:
   return null;
 
 }
@@ -1967,14 +2242,14 @@ return $default(_that.accessoryPrices);case _:
 @JsonSerializable()
 
 class _ShopConfigDto implements ShopConfigDto {
-  const _ShopConfigDto({final  Map<String, int> accessoryPrices = const {}}): _accessoryPrices = accessoryPrices;
+  const _ShopConfigDto({final  List<ShopItemDto> items = const []}): _items = items;
   factory _ShopConfigDto.fromJson(Map<String, dynamic> json) => _$ShopConfigDtoFromJson(json);
 
- final  Map<String, int> _accessoryPrices;
-@override@JsonKey() Map<String, int> get accessoryPrices {
-  if (_accessoryPrices is EqualUnmodifiableMapView) return _accessoryPrices;
+ final  List<ShopItemDto> _items;
+@override@JsonKey() List<ShopItemDto> get items {
+  if (_items is EqualUnmodifiableListView) return _items;
   // ignore: implicit_dynamic_type
-  return EqualUnmodifiableMapView(_accessoryPrices);
+  return EqualUnmodifiableListView(_items);
 }
 
 
@@ -1991,16 +2266,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShopConfigDto&&const DeepCollectionEquality().equals(other._accessoryPrices, _accessoryPrices));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShopConfigDto&&const DeepCollectionEquality().equals(other._items, _items));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_accessoryPrices));
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_items));
 
 @override
 String toString() {
-  return 'ShopConfigDto(accessoryPrices: $accessoryPrices)';
+  return 'ShopConfigDto(items: $items)';
 }
 
 
@@ -2011,7 +2286,7 @@ abstract mixin class _$ShopConfigDtoCopyWith<$Res> implements $ShopConfigDtoCopy
   factory _$ShopConfigDtoCopyWith(_ShopConfigDto value, $Res Function(_ShopConfigDto) _then) = __$ShopConfigDtoCopyWithImpl;
 @override @useResult
 $Res call({
- Map<String, int> accessoryPrices
+ List<ShopItemDto> items
 });
 
 
@@ -2028,10 +2303,10 @@ class __$ShopConfigDtoCopyWithImpl<$Res>
 
 /// Create a copy of ShopConfigDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? accessoryPrices = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? items = null,}) {
   return _then(_ShopConfigDto(
-accessoryPrices: null == accessoryPrices ? _self._accessoryPrices : accessoryPrices // ignore: cast_nullable_to_non_nullable
-as Map<String, int>,
+items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
+as List<ShopItemDto>,
   ));
 }
 

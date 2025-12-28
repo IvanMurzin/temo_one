@@ -29,14 +29,15 @@ class _ProgressionDebugOverlayState extends State<ProgressionDebugOverlay> {
 
     return BlocSelector<GameCubit, GameCubitState, _DebugData?>(
       selector: (state) {
-        return state.maybeWhen(
-          ready: (gameState, report, actionReport, rewardReport, feedbackEvent) {
+        return state.maybeMap(
+          ready: (state) {
+            final gameState = state.gameState;
             final states = gameState.pet.states;
             return _DebugData(
-              report: report,
-              actionReport: actionReport,
-              rewardReport: rewardReport,
-              feedbackEvent: feedbackEvent,
+              report: state.lastProgressionReport,
+              actionReport: state.lastActionReport,
+              rewardReport: state.lastRewardReport,
+              feedbackEvent: state.lastPetFeedbackEvent,
               hunger: states.hunger,
               dirtiness: states.dirtiness,
               boredom: states.boredom,

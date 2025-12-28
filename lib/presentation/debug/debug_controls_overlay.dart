@@ -13,6 +13,7 @@ import "package:temo_one/presentation/game/bloc/pet_feedback_event.dart";
 import "package:temo_one/presentation/game/model/action_report.dart";
 import "package:temo_one/presentation/game/model/progression_report.dart";
 import "package:temo_one/presentation/game/model/reward_report.dart";
+import "package:temo_one/presentation/game/model/store_report.dart";
 import "package:temo_one/presentation/pet/preview/pet_cosmetics_preview_cubit.dart";
 import "package:temo_one/presentation/pet/preview/pet_preview_cubit.dart";
 
@@ -29,7 +30,7 @@ class _DebugControlsOverlayState extends State<DebugControlsOverlay> {
   PetPreviewCubit? _previewCubit;
   PetCosmeticsPreviewCubit? _cosmeticsCubit;
   bool _expanded = false;
-  String? _activeSection; // null, "progression", "states", "cosmetics"
+  String? _activeSection; // null, "progression", "store", "states", "cosmetics"
 
   @override
   void dispose() {
@@ -77,18 +78,20 @@ class _DebugControlsOverlayState extends State<DebugControlsOverlay> {
 
     return BlocSelector<GameCubit, GameCubitState, _DebugControlsData?>(
       selector: (state) {
-        return state.maybeWhen(
-          ready: (gameState, report, actionReport, rewardReport, feedbackEvent) {
+        return state.maybeMap(
+          ready: (state) {
+            final gameState = state.gameState;
             final pet = gameState.pet;
             _initializePreviewCubits(pet.states, pet.cosmetics);
             final states = gameState.pet.states;
             return _DebugControlsData(
               canOpenStates: _previewCubit != null,
               canOpenCosmetics: _cosmeticsCubit != null,
-              report: report,
-              actionReport: actionReport,
-              rewardReport: rewardReport,
-              feedbackEvent: feedbackEvent,
+              report: state.lastProgressionReport,
+              actionReport: state.lastActionReport,
+              rewardReport: state.lastRewardReport,
+              storeReport: state.lastStoreReport,
+              feedbackEvent: state.lastPetFeedbackEvent,
               hunger: states.hunger,
               dirtiness: states.dirtiness,
               boredom: states.boredom,
@@ -104,7 +107,8 @@ class _DebugControlsOverlayState extends State<DebugControlsOverlay> {
         if (data == null) return const SizedBox.shrink();
 
         final isProgressionActive = _activeSection == "progression";
-        final width = isProgressionActive ? 480 : (_expanded ? 200 : 40);
+        final isStoreActive = _activeSection == "store";
+        final width = (isProgressionActive || isStoreActive) ? 480 : (_expanded ? 200 : 40);
 
         return Positioned(
           top: 8,
@@ -131,6 +135,11 @@ class _DebugControlsOverlayState extends State<DebugControlsOverlay> {
                         data: data,
                         onClose: () => setState(() => _activeSection = null),
                       )
+                    : isStoreActive
+                    ? _StoreContent(
+                        data: data,
+                        onClose: () => setState(() => _activeSection = null),
+                      )
                     : (_expanded
                           ? _ExpandedContent(
                               data: data,
@@ -139,6 +148,8 @@ class _DebugControlsOverlayState extends State<DebugControlsOverlay> {
                               onRegenerateTap: () => context.read<GameCubit>().regenerateForDebug(),
                               onProgressionTap: () =>
                                   setState(() => _activeSection = "progression"),
+                              onStoreTap: () => setState(() => _activeSection = "store"),
+                              onAddMoneyTap: () => context.read<GameCubit>().addDebugMoney(),
                             )
                           : const _CollapsedContent()),
               ),
@@ -156,6 +167,7 @@ class _DebugControlsData {
   final ProgressionReport? report;
   final ActionReport? actionReport;
   final RewardReport? rewardReport;
+  final StoreReport? storeReport;
   final PetFeedbackEvent? feedbackEvent;
   final int hunger;
   final int dirtiness;
@@ -170,6 +182,7 @@ class _DebugControlsData {
     required this.report,
     required this.actionReport,
     required this.rewardReport,
+    required this.storeReport,
     required this.feedbackEvent,
     required this.hunger,
     required this.dirtiness,
@@ -199,6 +212,8 @@ class _ExpandedContent extends StatelessWidget {
     required this.onCosmeticsTap,
     required this.onRegenerateTap,
     required this.onProgressionTap,
+    required this.onStoreTap,
+    required this.onAddMoneyTap,
   });
 
   final _DebugControlsData data;
@@ -206,6 +221,8 @@ class _ExpandedContent extends StatelessWidget {
   final VoidCallback onCosmeticsTap;
   final VoidCallback onRegenerateTap;
   final VoidCallback onProgressionTap;
+  final VoidCallback onStoreTap;
+  final VoidCallback onAddMoneyTap;
 
   @override
   Widget build(BuildContext context) {
@@ -239,6 +256,10 @@ class _ExpandedContent extends StatelessWidget {
         _DebugButton(icon: Icons.casino, label: "Regenerate", onTap: onRegenerateTap),
         const SizedBox(height: 4),
         _DebugButton(icon: Icons.bug_report, label: "Progression", onTap: onProgressionTap),
+        const SizedBox(height: 4),
+        _DebugButton(icon: Icons.shopping_bag_rounded, label: "Store", onTap: onStoreTap),
+        const SizedBox(height: 4),
+        _DebugButton(icon: Icons.attach_money, label: "+10 Coins", onTap: onAddMoneyTap),
       ],
     );
   }
@@ -523,6 +544,66 @@ class _ProgressionContent extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _StoreContent extends StatelessWidget {
+  const _StoreContent({required this.data, required this.onClose});
+
+  final _DebugControlsData data;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Icon(Icons.shopping_bag_rounded, color: Colors.orange, size: 16),
+            const SizedBox(width: 4),
+            const Text(
+              "Store",
+              style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+            const Spacer(),
+            IconButton(
+              icon: const Icon(Icons.close, size: 16, color: Colors.white70),
+              onPressed: onClose,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        if (data.storeReport != null) ...[
+          const Text(
+            "Last Store Operation:",
+            style: TextStyle(color: Colors.orange, fontSize: 11, fontWeight: FontWeight.w600),
+          ),
+          _InfoRow("operation", data.storeReport!.operation),
+          _InfoRow("itemId", data.storeReport!.itemId),
+          _InfoRow("walletBefore", "${data.storeReport!.walletBefore}"),
+          _InfoRow("walletAfter", "${data.storeReport!.walletAfter}"),
+          _InfoRow(
+            "walletDelta",
+            "${data.storeReport!.walletAfter - data.storeReport!.walletBefore}",
+          ),
+          _InfoRow(
+            "success",
+            data.storeReport!.success.toString(),
+            isWarning: !data.storeReport!.success,
+          ),
+          if (data.storeReport!.errorMessage != null)
+            _InfoRow("error", data.storeReport!.errorMessage!, isWarning: true),
+        ] else
+          const Text(
+            "No store operations yet",
+            style: TextStyle(color: Colors.white70, fontSize: 10),
+          ),
+      ],
     );
   }
 }

@@ -44,7 +44,9 @@ class ConfigRepositoryImpl implements ConfigRepository {
       if (jsonStr == null) return null;
 
       final json = jsonDecode(jsonStr) as Map<String, dynamic>;
-      return GameConfig.fromJson(json);
+      // Migrate old shop format (accessoryPrices) to new format (items)
+      final migratedJson = _migrateShopConfig(json);
+      return GameConfig.fromJson(migratedJson);
     } catch (_) {
       // Invalid cache: ignore and fallback to bundled
       return null;
@@ -65,12 +67,58 @@ class ConfigRepositoryImpl implements ConfigRepository {
     try {
       final jsonStr = await rootBundle.loadString(_assetPath);
       final json = jsonDecode(jsonStr) as Map<String, dynamic>;
-      final config = GameConfig.fromJson(json);
+      // Migrate old shop format (accessoryPrices) to new format (items)
+      final migratedJson = _migrateShopConfig(json);
+      final config = GameConfig.fromJson(migratedJson);
       return Result.ok(config);
     } catch (e, st) {
       return Result.err(
         Failure.unexpected(message: "Failed to load bundled game config", cause: e, stackTrace: st),
       );
     }
+  }
+
+  Map<String, dynamic> _migrateShopConfig(Map<String, dynamic> json) {
+    if (!json.containsKey("shop")) return json;
+    final shop = json["shop"] as Map<String, dynamic>;
+    // If already has items, no migration needed
+    if (shop.containsKey("items") && shop["items"] is List) {
+      return json;
+    }
+    // Migrate from accessoryPrices to items
+    final prices = shop["accessoryPrices"] as Map<String, dynamic>? ?? {};
+    final items = <Map<String, dynamic>>[];
+    // Map legacy keys to known accessory IDs
+    if (prices.containsKey("bow")) {
+      items.add({
+        "id": "bow.cute",
+        "title": "Cute Bow",
+        "priceSoft": prices["bow"],
+        "slot": "head",
+        "accessoryKey": "bow.cute",
+      });
+    }
+    if (prices.containsKey("glasses")) {
+      items.add({
+        "id": "glasses.round",
+        "title": "Round Glasses",
+        "priceSoft": prices["glasses"],
+        "slot": "face",
+        "accessoryKey": "glasses.round",
+      });
+    }
+    if (prices.containsKey("wristbands")) {
+      items.add({
+        "id": "paws.wristbands",
+        "title": "Wristbands",
+        "priceSoft": prices["wristbands"],
+        "slot": "paws",
+        "accessoryKey": "paws.wristbands",
+      });
+    }
+    final migratedShop = <String, dynamic>{"items": items};
+    final migratedJson = Map<String, dynamic>.from(json);
+    migratedJson["shop"] = migratedShop;
+    return migratedJson;
   }
 }

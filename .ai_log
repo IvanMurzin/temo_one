@@ -1170,3 +1170,117 @@
   - Minigame logic encapsulated in RoomActionCta widget
 - Files: room_action_cta.dart, play_room_page.dart
 
+## Task S5-1: Add Shop catalog config (5–8 items) and mapping to domain
+- Added shop.items array to game_config.json:
+  - 8 accessory items with: id, title, priceSoft, slot, accessoryKey
+  - Items: bow.cute, glasses.round, paws.wristbands, bow.elegant, glasses.sunglasses, paws.anklets, back.cape, hand.ring
+  - Removed old accessoryPrices map structure
+- Created ShopItem domain entity (lib/domain/game/entity/game_config.dart):
+  - Freezed class with: id, title, priceSoft, slot, accessoryKey
+  - Updated ShopConfig to hold List<ShopItem> instead of Map<String, int>
+- Created ShopItemDto (lib/data/game/dto/game_config_dto.dart):
+  - Mirrors domain structure for JSON serialization
+  - Updated ShopConfigDto to hold List<ShopItemDto>
+- Updated GameMapper (lib/data/game/mapper/game_mapper.dart):
+  - Maps ShopConfigDto.items to ShopConfig.items
+  - Maps ShopConfig.items to ShopConfigDto.items
+- Added migration logic in ConfigRepositoryImpl:
+  - Converts old accessoryPrices map to new items list format
+  - Ensures backward compatibility with old configs
+  - Migration runs during config loading (cached and bundled)
+- Updated GameConfig.defaults() to reflect new ShopConfig structure
+- DoD: Changing prices/list in JSON updates catalog without code changes
+- Files: game_config.json, game_config.dart, game_config_dto.dart, game_mapper.dart, config_repository_impl.dart
+
+## Task S5-2: Implement Store screen (list items, buy/equip) and entry point
+- Created StoreScreen (lib/presentation/store/store_screen.dart):
+  - Displays shop items from configSnapshot.shop.items
+  - Shows title, price, and dynamic action button per item
+  - Button states: "Buy" (if not owned), "Equip" (if owned but not equipped), "Equipped" (if already equipped)
+  - Disabled state with tooltip "Not enough coins" if insufficient funds
+  - Uses BlocBuilder to react to state changes
+- Created _ShopItemCard widget:
+  - Displays item icon (based on slot), title, formatted price
+  - Dynamic action button with state-based styling
+  - Uses BlocSelector for optimized rebuilds
+- Added Shop button to GameTopBar (lib/presentation/ui/game_top_bar.dart):
+  - Icon: Icons.shopping_bag_rounded
+  - Visible only in Main room
+  - Opens StoreScreen as overlay using rootNavigator: true
+- Implemented buyShopItem(String itemId) in GameCubit:
+  - Validates funds, deducts priceSoft, adds to inventory
+  - Returns bool for success/failure
+- Implemented equipShopItem(String itemId) in GameCubit:
+  - Validates ownership, applies cosmetic via ApplyCosmeticUseCase
+  - Returns bool for success/failure
+- UI states handled:
+  - Disabled button with snackbar/tooltip for insufficient funds
+  - "Equip" button if owned but not equipped
+  - "Equipped" state if already equipped
+- Files: store_screen.dart, game_top_bar.dart, game_cubit.dart
+
+## Task S5-3: Add purchase + equip methods in GameCubit with StoreReport
+- Created StoreReport model (lib/presentation/game/model/store_report.dart):
+  - Fields: operation ("buy"/"equip"), itemId, walletBefore, walletAfter, success, errorMessage
+  - Runtime-only diagnostic report (not persisted)
+- Added StoreReport to GameCubitState.ready:
+  - Added lastStoreReport parameter to GameCubitState.ready
+  - Updated all emit calls to include lastStoreReport (null for non-store operations)
+- Implemented buyShopItem(String itemId) in GameCubit:
+  - Validates funds (creates StoreReport on insufficient funds)
+  - Deducts priceSoft from wallet.softCurrency
+  - Adds item to inventory (increments count if already owned)
+  - Creates StoreReport with before/after wallet values
+  - Persists through GameRepository
+  - Emits updated state with StoreReport
+- Implemented equipShopItem(String itemId) in GameCubit:
+  - Validates ownership (creates StoreReport if not owned)
+  - Applies cosmetic via ApplyCosmeticUseCase
+  - Creates StoreReport (wallet unchanged for equip)
+  - Handles errors (cosmetic application, save failures) with StoreReport
+  - Persists through GameRepository
+- Added Store section to debug overlay:
+  - Added "Store" button in _ExpandedContent
+  - Created _StoreContent widget displaying:
+    - operation, itemId, walletBefore, walletAfter, walletDelta
+    - success status (highlighted if false)
+    - errorMessage (if present)
+- Files: game_cubit.dart, game_state.dart, store_report.dart, debug_controls_overlay.dart
+
+## Global Refactoring: maybeWhen → maybeMap
+- Replaced all maybeWhen usages with maybeMap across entire codebase:
+  - Uses named parameters (state.gameState, state.lastProgressionReport, etc.)
+  - More resilient to GameCubitState structure changes
+  - Eliminates positional parameter issues (gameState, _, __, ___, ____, ______)
+- Updated files:
+  - lib/presentation/game/bloc/game_cubit.dart (all 60+ occurrences)
+  - lib/presentation/debug/debug_controls_overlay.dart
+  - lib/presentation/pet/widgets/pet_host.dart
+  - lib/presentation/rooms/room_shell_page.dart
+  - lib/presentation/rooms/widgets/action_feedback_overlay.dart
+  - lib/presentation/pet/widgets/pet_single_stat_hud.dart
+  - lib/presentation/ui/widgets/wallet_chip.dart
+  - lib/presentation/store/store_screen.dart
+  - lib/presentation/rooms/widgets/room_action_cta.dart
+  - lib/presentation/pet/widgets/pet_status_hud.dart
+  - lib/presentation/debug/progression_debug_overlay.dart
+  - lib/presentation/pet/page/pet_page.dart (when → map)
+- Benefits:
+  - Future-proof: adding/removing fields in GameCubitState.ready doesn't break code
+  - Readable: state.gameState instead of positional parameters
+  - Type-safe: compiler validates named field access
+- Verification: flutter analyze passes with no errors
+
+## Debug Feature: Add Money Button
+- Added addDebugMoney() method in GameCubit:
+  - Adds +10 soft currency to wallet
+  - Atomic operation with state validation
+  - Persists through GameRepository
+  - Preserves all existing reports in state
+- Added "+10 Coins" button to debug overlay:
+  - Icon: Icons.attach_money
+  - Label: "+10 Coins"
+  - Calls GameCubit().addDebugMoney() on tap
+  - Positioned at end of debug button list
+- Files: game_cubit.dart, debug_controls_overlay.dart
+

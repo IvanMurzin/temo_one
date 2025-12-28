@@ -35,7 +35,18 @@ abstract class GameConfigDto with _$GameConfigDto {
       rewardedAdBase: 25,
       minigame: MinigameRewardsConfigDto(baseSoft: 10, softPerScore: 1, maxSoft: 200),
     ),
-    shop: ShopConfigDto(accessoryPrices: {"bow": 50, "glasses": 75, "wristbands": 30}),
+    shop: ShopConfigDto(
+      items: [
+        ShopItemDto(id: "bow.cute", title: "Cute Bow", priceSoft: 50, slot: "head", accessoryKey: "bow.cute"),
+        ShopItemDto(id: "glasses.round", title: "Round Glasses", priceSoft: 75, slot: "face", accessoryKey: "glasses.round"),
+        ShopItemDto(id: "paws.wristbands", title: "Wristbands", priceSoft: 30, slot: "paws", accessoryKey: "paws.wristbands"),
+        ShopItemDto(id: "bow.elegant", title: "Elegant Bow", priceSoft: 80, slot: "head", accessoryKey: "bow.elegant"),
+        ShopItemDto(id: "glasses.sunglasses", title: "Sunglasses", priceSoft: 100, slot: "face", accessoryKey: "glasses.sunglasses"),
+        ShopItemDto(id: "paws.anklets", title: "Anklets", priceSoft: 40, slot: "paws", accessoryKey: "paws.anklets"),
+        ShopItemDto(id: "back.cape", title: "Cape", priceSoft: 120, slot: "back", accessoryKey: "back.cape"),
+        ShopItemDto(id: "hand.ring", title: "Ring", priceSoft: 60, slot: "hand", accessoryKey: "hand.ring"),
+      ],
+    ),
     actions: ActionsConfigDto(
       feed: ActionConfigDto(deltaHunger: -25, deltaDirtiness: 2, deltaBoredom: 0),
       clean: ActionConfigDto(deltaHunger: 0, deltaDirtiness: -30, deltaBoredom: 0),
@@ -105,8 +116,23 @@ abstract class RewardsConfigDto with _$RewardsConfigDto {
 }
 
 @freezed
+abstract class ShopItemDto with _$ShopItemDto {
+  const factory ShopItemDto({
+    required String id,
+    required String title,
+    required int priceSoft,
+    required String slot,
+    required String accessoryKey,
+  }) = _ShopItemDto;
+
+  factory ShopItemDto.fromJson(Map<String, dynamic> json) => _$ShopItemDtoFromJson(json);
+}
+
+@freezed
 abstract class ShopConfigDto with _$ShopConfigDto {
-  const factory ShopConfigDto({@Default({}) Map<String, int> accessoryPrices}) = _ShopConfigDto;
+  const factory ShopConfigDto({
+    @Default([]) List<ShopItemDto> items,
+  }) = _ShopConfigDto;
 
   factory ShopConfigDto.fromJson(Map<String, dynamic> json) => _$ShopConfigDtoFromJson(json);
 }

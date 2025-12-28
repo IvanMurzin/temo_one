@@ -146,8 +146,9 @@ class _PetHostState extends State<PetHost> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     return BlocBuilder<GameCubit, GameCubitState>(
       builder: (context, state) {
-        return state.maybeWhen(
-          ready: (gameState, _, __, ___, ____) {
+        return state.maybeMap(
+          ready: (state) {
+            final gameState = state.gameState;
             final pet = gameState.pet;
 
             // Position and scale based on room
@@ -190,8 +191,9 @@ class _PetHostState extends State<PetHost> with SingleTickerProviderStateMixin {
                 return IgnorePointer(
                   child: BlocSelector<GameCubit, GameCubitState, _BadgesVm?>(
                     selector: (state) {
-                      return state.maybeWhen(
-                        ready: (gameState, _, __, ___, ____) {
+                      return state.maybeMap(
+                        ready: (state) {
+                          final gameState = state.gameState;
                           final states = gameState.pet.states;
                           return _BadgesVm(
                             hunger: states.hunger,

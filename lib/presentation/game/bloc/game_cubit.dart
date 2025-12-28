@@ -25,11 +25,12 @@ import "package:temo_one/domain/pet/usecase/set_pet_states_usecase.dart";
 import "package:temo_one/domain/pet/value_object/pet_id.dart";
 import "package:temo_one/presentation/game/bloc/game_state.dart";
 import "package:temo_one/presentation/game/bloc/pet_feedback_event.dart";
+import "package:temo_one/domain/minigame/entity/mini_game_outcome.dart";
+import "package:temo_one/domain/minigame/service/minigame_reward_service.dart";
 import "package:temo_one/presentation/game/model/action_report.dart";
 import "package:temo_one/presentation/game/model/progression_report.dart";
 import "package:temo_one/presentation/game/model/reward_report.dart";
-import "package:temo_one/domain/minigame/entity/mini_game_outcome.dart";
-import "package:temo_one/domain/minigame/service/minigame_reward_service.dart";
+import "package:temo_one/presentation/game/model/store_report.dart";
 
 @injectable
 class GameCubit extends Cubit<GameCubitState> {
@@ -184,6 +185,7 @@ class GameCubit extends Cubit<GameCubitState> {
                   lastProgressionReport: report,
                   lastActionReport: null,
                   lastRewardReport: null,
+                  lastStoreReport: null,
                   lastPetFeedbackEvent: feedbackEvent,
                 ),
               );
@@ -227,6 +229,7 @@ class GameCubit extends Cubit<GameCubitState> {
                     lastProgressionReport: report,
                     lastActionReport: null,
                     lastRewardReport: null,
+                    lastStoreReport: null,
                     lastPetFeedbackEvent: null, // No stats change for new pet
                   ),
                 );
@@ -245,10 +248,7 @@ class GameCubit extends Cubit<GameCubitState> {
   /// Creates a new pet and updates GameState, persisting through GameRepository.
   /// This ensures single source of truth (no PetRepository writes).
   Future<void> regenerateForDebug() async {
-    final currentGameState = state.maybeWhen(
-      ready: (gameState, _, __, ___, ____) => gameState,
-      orElse: () => null,
-    );
+    final currentGameState = state.maybeMap(ready: (state) => state.gameState, orElse: () => null);
     if (currentGameState == null) return;
 
     emit(const GameCubitState.loading());
@@ -268,20 +268,20 @@ class GameCubit extends Cubit<GameCubitState> {
     saved.when(
       ok: (_) {
         // Preserve existing reports or create zero-delta report for regenerated pet
-        final existingProgressionReport = state.maybeWhen(
-          ready: (_, report, __, ___, ____) => report,
+        final existingProgressionReport = state.maybeMap(
+          ready: (state) => state.lastProgressionReport,
           orElse: () => null,
         );
-        final existingActionReport = state.maybeWhen(
-          ready: (_, __, actionReport, ___, ____) => actionReport,
+        final existingActionReport = state.maybeMap(
+          ready: (state) => state.lastActionReport,
           orElse: () => null,
         );
-        final existingRewardReport = state.maybeWhen(
-          ready: (_, __, ___, rewardReport, ____) => rewardReport,
+        final existingRewardReport = state.maybeMap(
+          ready: (state) => state.lastRewardReport,
           orElse: () => null,
         );
-        final existingFeedbackEvent = state.maybeWhen(
-          ready: (_, __, ___, ____, feedbackEvent) => feedbackEvent,
+        final existingFeedbackEvent = state.maybeMap(
+          ready: (state) => state.lastPetFeedbackEvent,
           orElse: () => null,
         );
         emit(
@@ -290,6 +290,54 @@ class GameCubit extends Cubit<GameCubitState> {
             lastProgressionReport: existingProgressionReport,
             lastActionReport: existingActionReport,
             lastRewardReport: existingRewardReport,
+            lastStoreReport: null,
+            lastPetFeedbackEvent: existingFeedbackEvent,
+          ),
+        );
+      },
+      err: (f) => emit(GameCubitState.error(message: f.debugLabel)),
+    );
+  }
+
+  /// Adds debug money (+10 soft currency) to wallet.
+  /// For debug purposes only.
+  Future<void> addDebugMoney() async {
+    final currentGameState = state.maybeMap(ready: (state) => state.gameState, orElse: () => null);
+    if (currentGameState == null) return;
+
+    final newWallet = Wallet(softCurrency: currentGameState.wallet.softCurrency + 10);
+    final updatedGameState = currentGameState.copyWith(wallet: newWallet);
+
+    final saved = await _repo.write(updatedGameState);
+    saved.when(
+      ok: (_) {
+        final existingProgressionReport = state.maybeMap(
+          ready: (state) => state.lastProgressionReport,
+          orElse: () => null,
+        );
+        final existingActionReport = state.maybeMap(
+          ready: (state) => state.lastActionReport,
+          orElse: () => null,
+        );
+        final existingRewardReport = state.maybeMap(
+          ready: (state) => state.lastRewardReport,
+          orElse: () => null,
+        );
+        final existingStoreReport = state.maybeMap(
+          ready: (state) => state.lastStoreReport,
+          orElse: () => null,
+        );
+        final existingFeedbackEvent = state.maybeMap(
+          ready: (state) => state.lastPetFeedbackEvent,
+          orElse: () => null,
+        );
+        emit(
+          GameCubitState.ready(
+            gameState: updatedGameState,
+            lastProgressionReport: existingProgressionReport,
+            lastActionReport: existingActionReport,
+            lastRewardReport: existingRewardReport,
+            lastStoreReport: existingStoreReport,
             lastPetFeedbackEvent: existingFeedbackEvent,
           ),
         );
@@ -299,10 +347,7 @@ class GameCubit extends Cubit<GameCubitState> {
   }
 
   Future<void> applyTimeProgression() async {
-    final currentGameState = state.maybeWhen(
-      ready: (gameState, _, __, ___, ____) => gameState,
-      orElse: () => null,
-    );
+    final currentGameState = state.maybeMap(ready: (state) => state.gameState, orElse: () => null);
     if (currentGameState == null) return;
 
     final nowUtc = _clock.now().toUtc();
@@ -357,12 +402,12 @@ class GameCubit extends Cubit<GameCubitState> {
         logger.d(
           "applyTimeProgression EMIT: emitting progressed GameState with hunger=${progressed.pet.states.hunger}, dirtiness=${progressed.pet.states.dirtiness}, boredom=${progressed.pet.states.boredom}",
         );
-        final existingActionReport = state.maybeWhen(
-          ready: (_, __, actionReport, ___, ____) => actionReport,
+        final existingActionReport = state.maybeMap(
+          ready: (state) => state.lastActionReport,
           orElse: () => null,
         );
-        final existingRewardReport = state.maybeWhen(
-          ready: (_, __, ___, rewardReport, ____) => rewardReport,
+        final existingRewardReport = state.maybeMap(
+          ready: (state) => state.lastRewardReport,
           orElse: () => null,
         );
         emit(
@@ -371,6 +416,7 @@ class GameCubit extends Cubit<GameCubitState> {
             lastProgressionReport: report,
             lastActionReport: existingActionReport,
             lastRewardReport: existingRewardReport,
+            lastStoreReport: null,
             lastPetFeedbackEvent: feedbackEvent,
           ),
         );
@@ -386,10 +432,7 @@ class GameCubit extends Cubit<GameCubitState> {
     // Guard: do not apply progression until initial load is complete
     if (!_hasLoadedOnce) return;
 
-    final currentGameState = state.maybeWhen(
-      ready: (gameState, _, __, ___, ____) => gameState,
-      orElse: () => null,
-    );
+    final currentGameState = state.maybeMap(ready: (state) => state.gameState, orElse: () => null);
     if (currentGameState == null) return;
 
     // Apply progression (same logic as applyTimeProgression)
@@ -403,10 +446,7 @@ class GameCubit extends Cubit<GameCubitState> {
   /// - Primary stat for the action is already at best (0)
   bool canPerformCareAction(CareActionType type) {
     // Check if state is ready
-    final currentGameState = state.maybeWhen(
-      ready: (gameState, _, __, ___, ____) => gameState,
-      orElse: () => null,
-    );
+    final currentGameState = state.maybeMap(ready: (state) => state.gameState, orElse: () => null);
     if (currentGameState == null) {
       return false;
     }
@@ -438,10 +478,7 @@ class GameCubit extends Cubit<GameCubitState> {
       return;
     }
 
-    final currentGameState = state.maybeWhen(
-      ready: (gameState, _, __, ___, ____) => gameState,
-      orElse: () => null,
-    );
+    final currentGameState = state.maybeMap(ready: (state) => state.gameState, orElse: () => null);
     if (currentGameState == null) return;
 
     _isMutating = true;
@@ -505,12 +542,12 @@ class GameCubit extends Cubit<GameCubitState> {
       final saved = await _repo.write(actionResult.next);
       saved.when(
         ok: (_) {
-          final existingProgressionReport = state.maybeWhen(
-            ready: (_, report, __, ___, ____) => report,
+          final existingProgressionReport = state.maybeMap(
+            ready: (state) => state.lastProgressionReport,
             orElse: () => null,
           );
-          final existingRewardReport = state.maybeWhen(
-            ready: (_, __, ___, rewardReport, ____) => rewardReport,
+          final existingRewardReport = state.maybeMap(
+            ready: (state) => state.lastRewardReport,
             orElse: () => null,
           );
           logger.d(
@@ -522,6 +559,7 @@ class GameCubit extends Cubit<GameCubitState> {
               lastProgressionReport: existingProgressionReport,
               lastActionReport: actionReport,
               lastRewardReport: existingRewardReport,
+              lastStoreReport: null,
               lastPetFeedbackEvent: feedbackEvent,
             ),
           );
@@ -638,10 +676,7 @@ class GameCubit extends Cubit<GameCubitState> {
       return;
     }
 
-    final currentGameState = state.maybeWhen(
-      ready: (gameState, _, __, ___, ____) => gameState,
-      orElse: () => null,
-    );
+    final currentGameState = state.maybeMap(ready: (state) => state.gameState, orElse: () => null);
     if (currentGameState == null) return;
 
     final nowUtc = _clock.now().toUtc();
@@ -688,12 +723,12 @@ class GameCubit extends Cubit<GameCubitState> {
     final saved = await _repo.write(candidate);
     saved.when(
       ok: (_) {
-        final existingActionReport = state.maybeWhen(
-          ready: (_, __, actionReport, ___, ____) => actionReport,
+        final existingActionReport = state.maybeMap(
+          ready: (state) => state.lastActionReport,
           orElse: () => null,
         );
-        final existingRewardReport = state.maybeWhen(
-          ready: (_, __, ___, rewardReport, ____) => rewardReport,
+        final existingRewardReport = state.maybeMap(
+          ready: (state) => state.lastRewardReport,
           orElse: () => null,
         );
         emit(
@@ -702,6 +737,7 @@ class GameCubit extends Cubit<GameCubitState> {
             lastProgressionReport: report,
             lastActionReport: existingActionReport,
             lastRewardReport: existingRewardReport,
+            lastStoreReport: null,
             lastPetFeedbackEvent: feedbackEvent,
           ),
         );
@@ -710,12 +746,408 @@ class GameCubit extends Cubit<GameCubitState> {
     );
   }
 
+  /// Buys a shop item and adds it to inventory, deducting soft currency.
+  /// Returns true if purchase was successful, false otherwise.
+  Future<bool> buyShopItem(String itemId) async {
+    if (_isMutating) {
+      logger.d("buyShopItem: skipped (mutation already in progress)");
+      return false;
+    }
+
+    final currentGameState = state.maybeMap(ready: (state) => state.gameState, orElse: () => null);
+    if (currentGameState == null) return false;
+
+    // Find item in shop config
+    final shopItem = currentGameState.configSnapshot.shop.items.firstWhere(
+      (item) => item.id == itemId,
+      orElse: () => throw StateError("Shop item not found: $itemId"),
+    );
+
+    // Check if player has enough coins
+    final walletBefore = currentGameState.wallet.softCurrency;
+    if (walletBefore < shopItem.priceSoft) {
+      // Create StoreReport for insufficient funds
+      final storeReport = StoreReport(
+        operation: "buy",
+        itemId: itemId,
+        walletBefore: walletBefore,
+        walletAfter: walletBefore,
+        success: false,
+        errorMessage: "Insufficient funds",
+      );
+
+      // Emit state with failed report
+      final existingProgressionReport = state.maybeMap(
+        ready: (state) => state.lastProgressionReport,
+        orElse: () => null,
+      );
+      final existingActionReport = state.maybeMap(
+        ready: (state) => state.lastActionReport,
+        orElse: () => null,
+      );
+      final existingRewardReport = state.maybeMap(
+        ready: (state) => state.lastRewardReport,
+        orElse: () => null,
+      );
+      final existingFeedbackEvent = state.maybeMap(
+        ready: (state) => state.lastPetFeedbackEvent,
+        orElse: () => null,
+      );
+      emit(
+        GameCubitState.ready(
+          gameState: currentGameState,
+          lastProgressionReport: existingProgressionReport,
+          lastActionReport: existingActionReport,
+          lastRewardReport: existingRewardReport,
+          lastStoreReport: storeReport,
+          lastPetFeedbackEvent: existingFeedbackEvent,
+        ),
+      );
+      logger.d("buyShopItem: insufficient funds - need ${shopItem.priceSoft}, have $walletBefore");
+      return false;
+    }
+
+    _isMutating = true;
+    try {
+      // Deduct price from wallet
+      final newWallet = Wallet(
+        softCurrency: currentGameState.wallet.softCurrency - shopItem.priceSoft,
+      );
+
+      // Add item to inventory (increment count if already owned)
+      final currentCount = currentGameState.inventory.items[itemId] ?? 0;
+      final newInventoryItems = Map<String, int>.from(currentGameState.inventory.items);
+      newInventoryItems[itemId] = currentCount + 1;
+      final newInventory = Inventory(items: newInventoryItems);
+
+      // Update GameState
+      final updatedGameState = currentGameState.copyWith(
+        wallet: newWallet,
+        inventory: newInventory,
+      );
+
+      // Save
+      final saved = await _repo.write(updatedGameState);
+      return saved.when(
+        ok: (_) {
+          // Create StoreReport
+          final storeReport = StoreReport(
+            operation: "buy",
+            itemId: itemId,
+            walletBefore: walletBefore,
+            walletAfter: newWallet.softCurrency,
+            success: true,
+          );
+
+          // Emit updated state
+          final existingProgressionReport = state.maybeMap(
+            ready: (state) => state.lastProgressionReport,
+            orElse: () => null,
+          );
+          final existingActionReport = state.maybeMap(
+            ready: (state) => state.lastActionReport,
+            orElse: () => null,
+          );
+          final existingRewardReport = state.maybeMap(
+            ready: (state) => state.lastRewardReport,
+            orElse: () => null,
+          );
+          final existingFeedbackEvent = state.maybeMap(
+            ready: (state) => state.lastPetFeedbackEvent,
+            orElse: () => null,
+          );
+          emit(
+            GameCubitState.ready(
+              gameState: updatedGameState,
+              lastProgressionReport: existingProgressionReport,
+              lastActionReport: existingActionReport,
+              lastRewardReport: existingRewardReport,
+              lastStoreReport: storeReport,
+              lastPetFeedbackEvent: existingFeedbackEvent,
+            ),
+          );
+          logger.d("buyShopItem: purchased $itemId successfully");
+          return true;
+        },
+        err: (f) {
+          // Create StoreReport for failed purchase
+          final storeReport = StoreReport(
+            operation: "buy",
+            itemId: itemId,
+            walletBefore: walletBefore,
+            walletAfter: walletBefore,
+            success: false,
+            errorMessage: f.debugLabel,
+          );
+
+          // Emit state with failed report
+          final existingProgressionReport = state.maybeMap(
+            ready: (state) => state.lastProgressionReport,
+            orElse: () => null,
+          );
+          final existingActionReport = state.maybeMap(
+            ready: (state) => state.lastActionReport,
+            orElse: () => null,
+          );
+          final existingRewardReport = state.maybeMap(
+            ready: (state) => state.lastRewardReport,
+            orElse: () => null,
+          );
+          final existingFeedbackEvent = state.maybeMap(
+            ready: (state) => state.lastPetFeedbackEvent,
+            orElse: () => null,
+          );
+          final currentState = state.maybeMap(
+            ready: (state) => state.gameState,
+            orElse: () => currentGameState,
+          );
+          emit(
+            GameCubitState.ready(
+              gameState: currentState,
+              lastProgressionReport: existingProgressionReport,
+              lastActionReport: existingActionReport,
+              lastRewardReport: existingRewardReport,
+              lastStoreReport: storeReport,
+              lastPetFeedbackEvent: existingFeedbackEvent,
+            ),
+          );
+          logger.e("buyShopItem: failed to save - ${f.debugLabel}");
+          return false;
+        },
+      );
+    } finally {
+      _isMutating = false;
+    }
+  }
+
+  /// Equips a cosmetic item to the pet.
+  /// The item must be owned (in inventory).
+  Future<bool> equipShopItem(String itemId) async {
+    if (_isMutating) {
+      logger.d("equipShopItem: skipped (mutation already in progress)");
+      return false;
+    }
+
+    final currentGameState = state.maybeMap(ready: (state) => state.gameState, orElse: () => null);
+    if (currentGameState == null) return false;
+
+    // Check if item is owned
+    final itemCount = currentGameState.inventory.items[itemId] ?? 0;
+    final walletBefore = currentGameState.wallet.softCurrency;
+    if (itemCount == 0) {
+      // Create StoreReport for item not owned
+      final storeReport = StoreReport(
+        operation: "equip",
+        itemId: itemId,
+        walletBefore: walletBefore,
+        walletAfter: walletBefore,
+        success: false,
+        errorMessage: "Item not owned",
+      );
+
+      // Emit state with failed report
+      final existingProgressionReport = state.maybeMap(
+        ready: (state) => state.lastProgressionReport,
+        orElse: () => null,
+      );
+      final existingActionReport = state.maybeMap(
+        ready: (state) => state.lastActionReport,
+        orElse: () => null,
+      );
+      final existingRewardReport = state.maybeMap(
+        ready: (state) => state.lastRewardReport,
+        orElse: () => null,
+      );
+      final existingFeedbackEvent = state.maybeMap(
+        ready: (state) => state.lastPetFeedbackEvent,
+        orElse: () => null,
+      );
+      emit(
+        GameCubitState.ready(
+          gameState: currentGameState,
+          lastProgressionReport: existingProgressionReport,
+          lastActionReport: existingActionReport,
+          lastRewardReport: existingRewardReport,
+          lastStoreReport: storeReport,
+          lastPetFeedbackEvent: existingFeedbackEvent,
+        ),
+      );
+      logger.d("equipShopItem: item not owned - $itemId");
+      return false;
+    }
+
+    // Find item in shop config to get slot
+    final shopItem = currentGameState.configSnapshot.shop.items.firstWhere(
+      (item) => item.id == itemId,
+      orElse: () => throw StateError("Shop item not found: $itemId"),
+    );
+
+    // Convert slot string to CosmeticSlot enum
+    final slot = switch (shopItem.slot) {
+      "head" => CosmeticSlot.head,
+      "face" => CosmeticSlot.face,
+      "back" => CosmeticSlot.back,
+      "paws" => CosmeticSlot.paws,
+      "hand" => CosmeticSlot.hand,
+      _ => throw StateError("Invalid slot: ${shopItem.slot}"),
+    };
+
+    // Create CosmeticItemId
+    final cosmeticItemId = CosmeticItemId(shopItem.accessoryKey);
+
+    _isMutating = true;
+    try {
+      var pet = currentGameState.pet;
+
+      // Apply cosmetic to pet
+      final res = await _applyCosmetic(
+        ApplyCosmeticParams(pet: pet, slot: slot, item: cosmeticItemId),
+      );
+      return res.when(
+        ok: (updatedPet) async {
+          // Update GameState with new pet cosmetics
+          final updatedGameState = currentGameState.copyWith(pet: updatedPet);
+
+          // Save
+          final saved = await _repo.write(updatedGameState);
+          return saved.when(
+            ok: (_) {
+              // Create StoreReport
+              final storeReport = StoreReport(
+                operation: "equip",
+                itemId: itemId,
+                walletBefore: walletBefore,
+                walletAfter: walletBefore, // Wallet unchanged for equip
+                success: true,
+              );
+
+              // Emit updated state
+              final existingProgressionReport = state.maybeMap(
+                ready: (state) => state.lastProgressionReport,
+                orElse: () => null,
+              );
+              final existingActionReport = state.maybeMap(
+                ready: (state) => state.lastActionReport,
+                orElse: () => null,
+              );
+              final existingRewardReport = state.maybeMap(
+                ready: (state) => state.lastRewardReport,
+                orElse: () => null,
+              );
+              final existingFeedbackEvent = state.maybeMap(
+                ready: (state) => state.lastPetFeedbackEvent,
+                orElse: () => null,
+              );
+              emit(
+                GameCubitState.ready(
+                  gameState: updatedGameState,
+                  lastProgressionReport: existingProgressionReport,
+                  lastActionReport: existingActionReport,
+                  lastRewardReport: existingRewardReport,
+                  lastStoreReport: storeReport,
+                  lastPetFeedbackEvent: existingFeedbackEvent,
+                ),
+              );
+              logger.d("equipShopItem: equipped $itemId successfully");
+              return true;
+            },
+            err: (f) {
+              // Create StoreReport for failed equip
+              final storeReport = StoreReport(
+                operation: "equip",
+                itemId: itemId,
+                walletBefore: walletBefore,
+                walletAfter: walletBefore,
+                success: false,
+                errorMessage: f.debugLabel,
+              );
+
+              // Emit state with failed report
+              final existingProgressionReport = state.maybeMap(
+                ready: (state) => state.lastProgressionReport,
+                orElse: () => null,
+              );
+              final existingActionReport = state.maybeMap(
+                ready: (state) => state.lastActionReport,
+                orElse: () => null,
+              );
+              final existingRewardReport = state.maybeMap(
+                ready: (state) => state.lastRewardReport,
+                orElse: () => null,
+              );
+              final existingFeedbackEvent = state.maybeMap(
+                ready: (state) => state.lastPetFeedbackEvent,
+                orElse: () => null,
+              );
+              final currentState = state.maybeMap(
+                ready: (state) => state.gameState,
+                orElse: () => currentGameState,
+              );
+              emit(
+                GameCubitState.ready(
+                  gameState: currentState,
+                  lastProgressionReport: existingProgressionReport,
+                  lastActionReport: existingActionReport,
+                  lastRewardReport: existingRewardReport,
+                  lastStoreReport: storeReport,
+                  lastPetFeedbackEvent: existingFeedbackEvent,
+                ),
+              );
+              logger.e("equipShopItem: failed to save - ${f.debugLabel}");
+              return false;
+            },
+          );
+        },
+        err: (e) {
+          // Create StoreReport for failed cosmetic application
+          final storeReport = StoreReport(
+            operation: "equip",
+            itemId: itemId,
+            walletBefore: walletBefore,
+            walletAfter: walletBefore,
+            success: false,
+            errorMessage: e.debugLabel,
+          );
+
+          // Emit state with failed report
+          final existingProgressionReport = state.maybeMap(
+            ready: (state) => state.lastProgressionReport,
+            orElse: () => null,
+          );
+          final existingActionReport = state.maybeMap(
+            ready: (state) => state.lastActionReport,
+            orElse: () => null,
+          );
+          final existingRewardReport = state.maybeMap(
+            ready: (state) => state.lastRewardReport,
+            orElse: () => null,
+          );
+          final existingFeedbackEvent = state.maybeMap(
+            ready: (state) => state.lastPetFeedbackEvent,
+            orElse: () => null,
+          );
+          emit(
+            GameCubitState.ready(
+              gameState: currentGameState,
+              lastProgressionReport: existingProgressionReport,
+              lastActionReport: existingActionReport,
+              lastRewardReport: existingRewardReport,
+              lastStoreReport: storeReport,
+              lastPetFeedbackEvent: existingFeedbackEvent,
+            ),
+          );
+          logger.e("equipShopItem: failed to apply cosmetic - ${e.debugLabel}");
+          return false;
+        },
+      );
+    } finally {
+      _isMutating = false;
+    }
+  }
+
   /// Applies cosmetics to pet and updates GameState.
   Future<void> applyCosmetics(EquippedCosmetics cosmetics) async {
-    final currentGameState = state.maybeWhen(
-      ready: (gameState, _, __, ___, ____) => gameState,
-      orElse: () => null,
-    );
+    final currentGameState = state.maybeMap(ready: (state) => state.gameState, orElse: () => null);
     if (currentGameState == null) return;
 
     var pet = currentGameState.pet;
@@ -754,20 +1186,20 @@ class GameCubit extends Cubit<GameCubitState> {
     saved.when(
       ok: (_) {
         // Emit updated state with cosmetics
-        final existingProgressionReport = state.maybeWhen(
-          ready: (_, report, __, ___, ____) => report,
+        final existingProgressionReport = state.maybeMap(
+          ready: (state) => state.lastProgressionReport,
           orElse: () => null,
         );
-        final existingActionReport = state.maybeWhen(
-          ready: (_, __, actionReport, ___, ____) => actionReport,
+        final existingActionReport = state.maybeMap(
+          ready: (state) => state.lastActionReport,
           orElse: () => null,
         );
-        final existingRewardReport = state.maybeWhen(
-          ready: (_, __, ___, rewardReport, ____) => rewardReport,
+        final existingRewardReport = state.maybeMap(
+          ready: (state) => state.lastRewardReport,
           orElse: () => null,
         );
-        final existingFeedbackEvent = state.maybeWhen(
-          ready: (_, __, ___, ____, feedbackEvent) => feedbackEvent,
+        final existingFeedbackEvent = state.maybeMap(
+          ready: (state) => state.lastPetFeedbackEvent,
           orElse: () => null,
         );
         emit(
@@ -776,6 +1208,7 @@ class GameCubit extends Cubit<GameCubitState> {
             lastProgressionReport: existingProgressionReport,
             lastActionReport: existingActionReport,
             lastRewardReport: existingRewardReport,
+            lastStoreReport: null,
             lastPetFeedbackEvent: existingFeedbackEvent,
           ),
         );
@@ -786,10 +1219,7 @@ class GameCubit extends Cubit<GameCubitState> {
 
   /// Applies states to pet and updates GameState.
   Future<void> applyStates(PetStates states) async {
-    final currentGameState = state.maybeWhen(
-      ready: (gameState, _, __, ___, ____) => gameState,
-      orElse: () => null,
-    );
+    final currentGameState = state.maybeMap(ready: (state) => state.gameState, orElse: () => null);
     if (currentGameState == null) return;
 
     var pet = currentGameState.pet;
@@ -805,20 +1235,20 @@ class GameCubit extends Cubit<GameCubitState> {
     saved.when(
       ok: (_) {
         // Emit updated state with new states
-        final existingProgressionReport = state.maybeWhen(
-          ready: (_, report, __, ___, ____) => report,
+        final existingProgressionReport = state.maybeMap(
+          ready: (state) => state.lastProgressionReport,
           orElse: () => null,
         );
-        final existingActionReport = state.maybeWhen(
-          ready: (_, __, actionReport, ___, ____) => actionReport,
+        final existingActionReport = state.maybeMap(
+          ready: (state) => state.lastActionReport,
           orElse: () => null,
         );
-        final existingRewardReport = state.maybeWhen(
-          ready: (_, __, ___, rewardReport, ____) => rewardReport,
+        final existingRewardReport = state.maybeMap(
+          ready: (state) => state.lastRewardReport,
           orElse: () => null,
         );
-        final existingFeedbackEvent = state.maybeWhen(
-          ready: (_, __, ___, ____, feedbackEvent) => feedbackEvent,
+        final existingFeedbackEvent = state.maybeMap(
+          ready: (state) => state.lastPetFeedbackEvent,
           orElse: () => null,
         );
         emit(
@@ -827,6 +1257,7 @@ class GameCubit extends Cubit<GameCubitState> {
             lastProgressionReport: existingProgressionReport,
             lastActionReport: existingActionReport,
             lastRewardReport: existingRewardReport,
+            lastStoreReport: null,
             lastPetFeedbackEvent: existingFeedbackEvent,
           ),
         );
@@ -839,10 +1270,7 @@ class GameCubit extends Cubit<GameCubitState> {
   /// Non-mutating: uses current config snapshot to compute reward.
   /// Returns 0 if state is not ready or outcome is invalid.
   int previewMinigameReward(MiniGameOutcome outcome) {
-    final currentGameState = state.maybeWhen(
-      ready: (gameState, _, __, ___, ____) => gameState,
-      orElse: () => null,
-    );
+    final currentGameState = state.maybeMap(ready: (state) => state.gameState, orElse: () => null);
     if (currentGameState == null) return 0;
 
     final config = currentGameState.configSnapshot;
@@ -859,10 +1287,7 @@ class GameCubit extends Cubit<GameCubitState> {
       return;
     }
 
-    final currentGameState = state.maybeWhen(
-      ready: (gameState, _, __, ___, ____) => gameState,
-      orElse: () => null,
-    );
+    final currentGameState = state.maybeMap(ready: (state) => state.gameState, orElse: () => null);
     if (currentGameState == null) return;
 
     _isMutating = true;
@@ -915,16 +1340,16 @@ class GameCubit extends Cubit<GameCubitState> {
       final saved = await _repo.write(nextState);
       saved.when(
         ok: (_) {
-          final existingProgressionReport = state.maybeWhen(
-            ready: (_, report, __, ___, ____) => report,
+          final existingProgressionReport = state.maybeMap(
+            ready: (state) => state.lastProgressionReport,
             orElse: () => null,
           );
-          final existingActionReport = state.maybeWhen(
-            ready: (_, __, actionReport, ___, ____) => actionReport,
+          final existingActionReport = state.maybeMap(
+            ready: (state) => state.lastActionReport,
             orElse: () => null,
           );
-          final existingFeedbackEvent = state.maybeWhen(
-            ready: (_, __, ___, ____, feedbackEvent) => feedbackEvent,
+          final existingFeedbackEvent = state.maybeMap(
+            ready: (state) => state.lastPetFeedbackEvent,
             orElse: () => null,
           );
           logger.d(
@@ -936,6 +1361,7 @@ class GameCubit extends Cubit<GameCubitState> {
               lastProgressionReport: existingProgressionReport,
               lastActionReport: existingActionReport,
               lastRewardReport: rewardReport,
+              lastStoreReport: null,
               lastPetFeedbackEvent: existingFeedbackEvent,
             ),
           );

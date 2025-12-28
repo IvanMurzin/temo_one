@@ -33,14 +33,14 @@ class _PetViewState extends State<_PetView> {
       builder: (context, state) {
         return Scaffold(
           backgroundColor: Colors.transparent,
-          body: state.when(
-            initial: () => const SizedBox.shrink(),
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (message) => Padding(
+          body: state.map(
+            initial: (_) => const SizedBox.shrink(),
+            loading: (_) => const Center(child: CircularProgressIndicator()),
+            error: (state) => Padding(
               padding: const EdgeInsets.all(16),
-              child: Text(message, textAlign: TextAlign.center),
+              child: Text(state.message, textAlign: TextAlign.center),
             ),
-            ready: (gameState, _, __, ___, ____) {
+            ready: (state) {
               return const SizedBox.shrink();
             },
           ),

@@ -128,12 +128,12 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( GameState gameState,  ProgressionReport? lastProgressionReport,  ActionReport? lastActionReport,  RewardReport? lastRewardReport,  PetFeedbackEvent? lastPetFeedbackEvent)?  ready,TResult Function( String message)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( GameState gameState,  ProgressionReport? lastProgressionReport,  ActionReport? lastActionReport,  RewardReport? lastRewardReport,  StoreReport? lastStoreReport,  PetFeedbackEvent? lastPetFeedbackEvent)?  ready,TResult Function( String message)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Initial() when initial != null:
 return initial();case _Loading() when loading != null:
 return loading();case _Ready() when ready != null:
-return ready(_that.gameState,_that.lastProgressionReport,_that.lastActionReport,_that.lastRewardReport,_that.lastPetFeedbackEvent);case _Error() when error != null:
+return ready(_that.gameState,_that.lastProgressionReport,_that.lastActionReport,_that.lastRewardReport,_that.lastStoreReport,_that.lastPetFeedbackEvent);case _Error() when error != null:
 return error(_that.message);case _:
   return orElse();
 
@@ -152,12 +152,12 @@ return error(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( GameState gameState,  ProgressionReport? lastProgressionReport,  ActionReport? lastActionReport,  RewardReport? lastRewardReport,  PetFeedbackEvent? lastPetFeedbackEvent)  ready,required TResult Function( String message)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( GameState gameState,  ProgressionReport? lastProgressionReport,  ActionReport? lastActionReport,  RewardReport? lastRewardReport,  StoreReport? lastStoreReport,  PetFeedbackEvent? lastPetFeedbackEvent)  ready,required TResult Function( String message)  error,}) {final _that = this;
 switch (_that) {
 case _Initial():
 return initial();case _Loading():
 return loading();case _Ready():
-return ready(_that.gameState,_that.lastProgressionReport,_that.lastActionReport,_that.lastRewardReport,_that.lastPetFeedbackEvent);case _Error():
+return ready(_that.gameState,_that.lastProgressionReport,_that.lastActionReport,_that.lastRewardReport,_that.lastStoreReport,_that.lastPetFeedbackEvent);case _Error():
 return error(_that.message);case _:
   throw StateError('Unexpected subclass');
 
@@ -175,12 +175,12 @@ return error(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( GameState gameState,  ProgressionReport? lastProgressionReport,  ActionReport? lastActionReport,  RewardReport? lastRewardReport,  PetFeedbackEvent? lastPetFeedbackEvent)?  ready,TResult? Function( String message)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( GameState gameState,  ProgressionReport? lastProgressionReport,  ActionReport? lastActionReport,  RewardReport? lastRewardReport,  StoreReport? lastStoreReport,  PetFeedbackEvent? lastPetFeedbackEvent)?  ready,TResult? Function( String message)?  error,}) {final _that = this;
 switch (_that) {
 case _Initial() when initial != null:
 return initial();case _Loading() when loading != null:
 return loading();case _Ready() when ready != null:
-return ready(_that.gameState,_that.lastProgressionReport,_that.lastActionReport,_that.lastRewardReport,_that.lastPetFeedbackEvent);case _Error() when error != null:
+return ready(_that.gameState,_that.lastProgressionReport,_that.lastActionReport,_that.lastRewardReport,_that.lastStoreReport,_that.lastPetFeedbackEvent);case _Error() when error != null:
 return error(_that.message);case _:
   return null;
 
@@ -257,13 +257,14 @@ String toString() {
 
 
 class _Ready implements GameCubitState {
-  const _Ready({required this.gameState, this.lastProgressionReport, this.lastActionReport, this.lastRewardReport, this.lastPetFeedbackEvent});
+  const _Ready({required this.gameState, this.lastProgressionReport, this.lastActionReport, this.lastRewardReport, this.lastStoreReport, this.lastPetFeedbackEvent});
   
 
  final  GameState gameState;
  final  ProgressionReport? lastProgressionReport;
  final  ActionReport? lastActionReport;
  final  RewardReport? lastRewardReport;
+ final  StoreReport? lastStoreReport;
  final  PetFeedbackEvent? lastPetFeedbackEvent;
 
 /// Create a copy of GameCubitState
@@ -276,16 +277,16 @@ _$ReadyCopyWith<_Ready> get copyWith => __$ReadyCopyWithImpl<_Ready>(this, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Ready&&(identical(other.gameState, gameState) || other.gameState == gameState)&&(identical(other.lastProgressionReport, lastProgressionReport) || other.lastProgressionReport == lastProgressionReport)&&(identical(other.lastActionReport, lastActionReport) || other.lastActionReport == lastActionReport)&&(identical(other.lastRewardReport, lastRewardReport) || other.lastRewardReport == lastRewardReport)&&(identical(other.lastPetFeedbackEvent, lastPetFeedbackEvent) || other.lastPetFeedbackEvent == lastPetFeedbackEvent));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Ready&&(identical(other.gameState, gameState) || other.gameState == gameState)&&(identical(other.lastProgressionReport, lastProgressionReport) || other.lastProgressionReport == lastProgressionReport)&&(identical(other.lastActionReport, lastActionReport) || other.lastActionReport == lastActionReport)&&(identical(other.lastRewardReport, lastRewardReport) || other.lastRewardReport == lastRewardReport)&&(identical(other.lastStoreReport, lastStoreReport) || other.lastStoreReport == lastStoreReport)&&(identical(other.lastPetFeedbackEvent, lastPetFeedbackEvent) || other.lastPetFeedbackEvent == lastPetFeedbackEvent));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,gameState,lastProgressionReport,lastActionReport,lastRewardReport,lastPetFeedbackEvent);
+int get hashCode => Object.hash(runtimeType,gameState,lastProgressionReport,lastActionReport,lastRewardReport,lastStoreReport,lastPetFeedbackEvent);
 
 @override
 String toString() {
-  return 'GameCubitState.ready(gameState: $gameState, lastProgressionReport: $lastProgressionReport, lastActionReport: $lastActionReport, lastRewardReport: $lastRewardReport, lastPetFeedbackEvent: $lastPetFeedbackEvent)';
+  return 'GameCubitState.ready(gameState: $gameState, lastProgressionReport: $lastProgressionReport, lastActionReport: $lastActionReport, lastRewardReport: $lastRewardReport, lastStoreReport: $lastStoreReport, lastPetFeedbackEvent: $lastPetFeedbackEvent)';
 }
 
 
@@ -296,11 +297,11 @@ abstract mixin class _$ReadyCopyWith<$Res> implements $GameCubitStateCopyWith<$R
   factory _$ReadyCopyWith(_Ready value, $Res Function(_Ready) _then) = __$ReadyCopyWithImpl;
 @useResult
 $Res call({
- GameState gameState, ProgressionReport? lastProgressionReport, ActionReport? lastActionReport, RewardReport? lastRewardReport, PetFeedbackEvent? lastPetFeedbackEvent
+ GameState gameState, ProgressionReport? lastProgressionReport, ActionReport? lastActionReport, RewardReport? lastRewardReport, StoreReport? lastStoreReport, PetFeedbackEvent? lastPetFeedbackEvent
 });
 
 
-$GameStateCopyWith<$Res> get gameState;$ProgressionReportCopyWith<$Res>? get lastProgressionReport;$ActionReportCopyWith<$Res>? get lastActionReport;$RewardReportCopyWith<$Res>? get lastRewardReport;$PetFeedbackEventCopyWith<$Res>? get lastPetFeedbackEvent;
+$GameStateCopyWith<$Res> get gameState;$ProgressionReportCopyWith<$Res>? get lastProgressionReport;$ActionReportCopyWith<$Res>? get lastActionReport;$RewardReportCopyWith<$Res>? get lastRewardReport;$StoreReportCopyWith<$Res>? get lastStoreReport;$PetFeedbackEventCopyWith<$Res>? get lastPetFeedbackEvent;
 
 }
 /// @nodoc
@@ -313,13 +314,14 @@ class __$ReadyCopyWithImpl<$Res>
 
 /// Create a copy of GameCubitState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? gameState = null,Object? lastProgressionReport = freezed,Object? lastActionReport = freezed,Object? lastRewardReport = freezed,Object? lastPetFeedbackEvent = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? gameState = null,Object? lastProgressionReport = freezed,Object? lastActionReport = freezed,Object? lastRewardReport = freezed,Object? lastStoreReport = freezed,Object? lastPetFeedbackEvent = freezed,}) {
   return _then(_Ready(
 gameState: null == gameState ? _self.gameState : gameState // ignore: cast_nullable_to_non_nullable
 as GameState,lastProgressionReport: freezed == lastProgressionReport ? _self.lastProgressionReport : lastProgressionReport // ignore: cast_nullable_to_non_nullable
 as ProgressionReport?,lastActionReport: freezed == lastActionReport ? _self.lastActionReport : lastActionReport // ignore: cast_nullable_to_non_nullable
 as ActionReport?,lastRewardReport: freezed == lastRewardReport ? _self.lastRewardReport : lastRewardReport // ignore: cast_nullable_to_non_nullable
-as RewardReport?,lastPetFeedbackEvent: freezed == lastPetFeedbackEvent ? _self.lastPetFeedbackEvent : lastPetFeedbackEvent // ignore: cast_nullable_to_non_nullable
+as RewardReport?,lastStoreReport: freezed == lastStoreReport ? _self.lastStoreReport : lastStoreReport // ignore: cast_nullable_to_non_nullable
+as StoreReport?,lastPetFeedbackEvent: freezed == lastPetFeedbackEvent ? _self.lastPetFeedbackEvent : lastPetFeedbackEvent // ignore: cast_nullable_to_non_nullable
 as PetFeedbackEvent?,
   ));
 }
@@ -368,6 +370,18 @@ $RewardReportCopyWith<$Res>? get lastRewardReport {
 
   return $RewardReportCopyWith<$Res>(_self.lastRewardReport!, (value) {
     return _then(_self.copyWith(lastRewardReport: value));
+  });
+}/// Create a copy of GameCubitState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StoreReportCopyWith<$Res>? get lastStoreReport {
+    if (_self.lastStoreReport == null) {
+    return null;
+  }
+
+  return $StoreReportCopyWith<$Res>(_self.lastStoreReport!, (value) {
+    return _then(_self.copyWith(lastStoreReport: value));
   });
 }/// Create a copy of GameCubitState
 /// with the given fields replaced by the non-null parameter values.

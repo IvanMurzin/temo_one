@@ -4,6 +4,7 @@ import "package:temo_one/presentation/game/bloc/pet_feedback_event.dart";
 import "package:temo_one/presentation/game/model/action_report.dart";
 import "package:temo_one/presentation/game/model/progression_report.dart";
 import "package:temo_one/presentation/game/model/reward_report.dart";
+import "package:temo_one/presentation/game/model/store_report.dart";
 
 part "game_state.freezed.dart";
 
@@ -16,6 +17,7 @@ abstract class GameCubitState with _$GameCubitState {
     ProgressionReport? lastProgressionReport,
     ActionReport? lastActionReport,
     RewardReport? lastRewardReport,
+    StoreReport? lastStoreReport,
     PetFeedbackEvent? lastPetFeedbackEvent,
   }) = _Ready;
   const factory GameCubitState.error({required String message}) = _Error;
