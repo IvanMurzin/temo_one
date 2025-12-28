@@ -13,7 +13,6 @@ class KitchenRoomPage extends StatelessWidget {
       roomId: RoomId.kitchen,
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: const Text("Kitchen")),
         body: const Stack(
           children: [
             // Action CTA at bottom (positioned by RoomActionCta itself)

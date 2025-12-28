@@ -835,6 +835,21 @@ class GameCubit extends Cubit<GameCubitState> {
     );
   }
 
+  /// Preview reward amount for a minigame outcome without applying it.
+  /// Non-mutating: uses current config snapshot to compute reward.
+  /// Returns 0 if state is not ready or outcome is invalid.
+  int previewMinigameReward(MiniGameOutcome outcome) {
+    final currentGameState = state.maybeWhen(
+      ready: (gameState, _, __, ___, ____) => gameState,
+      orElse: () => null,
+    );
+    if (currentGameState == null) return 0;
+
+    final config = currentGameState.configSnapshot;
+    final rewardResult = _rewardService.compute(outcome: outcome, config: config);
+    return rewardResult.softDelta;
+  }
+
   /// Applies minigame outcome and computes reward atomically.
   /// Protected by mutation guard to prevent race conditions.
   Future<void> applyMinigameOutcome(MiniGameOutcome outcome) async {

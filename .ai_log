@@ -936,3 +936,237 @@
   - Content layer above background (SafeArea + Center + SingleChildScrollView)
 - Files: minigame_result_page.dart
 
+## Task S4-1: Replace debug result with real MinigameResultScreen (reward preview + Collect/Collect more) and wire apply to wallet
+- Added previewMinigameReward() to GameCubit:
+  - Non-mutating method that uses _rewardService.compute() with current config
+  - Returns reward amount for preview without applying to wallet
+  - Returns 0 if state is not ready
+- Replaced MiniGameResultPage with MinigameResultScreen:
+  - lib/presentation/minigame/minigame_result_screen.dart (StatefulWidget)
+  - Shows "Result" title, score, duration, and reward preview
+  - Reward preview computed in initState via post-frame callback
+  - Two buttons: "Collect" and "Collect more" (both currently apply same reward)
+- Anti-duplication guards:
+  - _appliedOnce flag prevents double-tap/rapid clicks
+  - Buttons disabled when _appliedOnce || cubit.isMutating
+  - applyMinigameOutcome() protected by mutation guard in GameCubit
+- Reward application flow:
+  - On button press: set _appliedOnce = true, call applyMinigameOutcome(), pop to PlayRoom
+  - No auto-apply on screen open (reward only applied on button click)
+  - Navigation: pop result screen to return to PlayRoom (minigame already popped itself)
+- Updated PlayRoomPage:
+  - Changed import from minigame_result_page.dart to minigame_result_screen.dart
+  - Navigation now uses MinigameResultScreen instead of MiniGameResultPage
+- Deleted old debug result page:
+  - Removed lib/presentation/minigame/minigame_result_page.dart
+- Files: game_cubit.dart, minigame_result_screen.dart (new), play_room_page.dart, minigame_result_page.dart (deleted)
+
+## Task S4-2: Add Wallet display in main UI (soft now, hard placeholder) with minimal rebuilds
+- Created WalletChip widget:
+  - lib/presentation/ui/widgets/wallet_chip.dart
+  - Shows soft currency with coin icon and formatted number (K/M suffixes for large values)
+  - Placeholder for hard currency (hidden when 0, ready for future)
+  - Uses BlocSelector to select only wallet balances (int), not entire GameState
+  - Minimal rebuild scope: only rebuilds when soft/hard values change
+- Integrated into RoomShellPage:
+  - Positioned top-right corner (Positioned widget in Stack)
+  - Always visible across all rooms (unified wallet display)
+  - Styled with rounded container, shadow, and theme colors
+- Performance optimization:
+  - BlocSelector with _WalletData equality check prevents unnecessary rebuilds
+  - Does not trigger PetHost/PetCanvas rebuilds (separate selector scope)
+  - Wallet updates immediately after collect (via existing applyMinigameOutcome pipeline)
+- Persistence:
+  - Wallet values persist after restart (via existing GameRepository.save() in applyMinigameOutcome)
+- Files: wallet_chip.dart (new), room_shell_page.dart
+
+## Task S4-3: Redesign app chrome: replace plain AppBar/BottomBar with game-like overlay bars
+- Created GameTopBar widget:
+  - lib/presentation/ui/game_top_bar.dart
+  - Shows room name/icon on left (Main/Bathroom/Kitchen/Play)
+  - Shows WalletChip on right (moved from standalone position)
+  - Rounded container (18px), semi-transparent background, soft shadow
+  - Positioned in RoomShellPage Stack with SafeArea top
+- Created GameBottomBar widget:
+  - lib/presentation/ui/game_bottom_bar.dart
+  - Custom styled container replacing standard BottomNavigationBar
+  - 4 navigation buttons (Home/Bath/Kitchen/Play) with icons
+  - Current tab highlighted with primaryContainer background
+  - Rounded container (20px), semi-transparent background, soft shadow
+  - Positioned in RoomShellPage Stack with SafeArea bottom
+  - Navigation still uses navigationShell.goBranch(index)
+- Updated RoomShellPage:
+  - Removed standard BottomNavigationBar
+  - Added GameTopBar to Stack (top: 0)
+  - Added GameBottomBar to Stack (bottom: 0)
+  - Removed standalone WalletChip (now inside GameTopBar)
+  - Removed unused colorScheme variable
+- Removed AppBar from all room pages:
+  - play_room_page.dart: removed AppBar
+  - bathroom_room_page.dart: removed AppBar
+  - kitchen_room_page.dart: removed AppBar
+- Updated WalletChip:
+  - Removed SafeArea wrapper (now always used inside GameTopBar which has SafeArea)
+  - Removed outer padding (now handled by GameTopBar)
+- Z-order maintained:
+  - PetHost/HUD overlays above background, below top/bottom bars
+  - CTA buttons use SafeArea and padding, don't overlap with bottom bar
+- Files: game_top_bar.dart (new), game_bottom_bar.dart (new), room_shell_page.dart, wallet_chip.dart, play_room_page.dart, bathroom_room_page.dart, kitchen_room_page.dart
+
+## Task: Improve app chrome design + move debug controls to overlay
+- Updated GameTopBar and GameBottomBar with soft gradients:
+  - Removed solid backgrounds, replaced with LinearGradient
+  - Top bar: gradient from 0.4 alpha to 0.1 alpha (top to bottom)
+  - Bottom bar: gradient from 0.4 alpha to 0.1 alpha (bottom to top)
+  - Removed borders, kept soft shadows
+  - More elegant, less intrusive appearance
+- Created DebugControlsOverlay widget:
+  - lib/presentation/debug/debug_controls_overlay.dart
+  - Similar style to ProgressionDebugOverlay (collapsible, black background)
+  - Shows small settings icon when collapsed
+  - Expands to show 3 debug buttons: States, Accessories, Regenerate
+  - Positioned top-left (main room only)
+  - Only visible in kDebugMode
+- Updated PetPage:
+  - Removed AppBar with debug controls
+  - Removed unused preview cubit initialization code
+  - Cleaned up unused imports
+- Updated RoomShellPage:
+  - Added DebugControlsOverlay to Stack (only for main room, currentIndex == 0)
+  - Positioned top-left, similar to ProgressionDebugOverlay (bottom-right)
+- Files: game_top_bar.dart, game_bottom_bar.dart, debug_controls_overlay.dart (new), pet_page.dart, room_shell_page.dart
+
+## Task: Rebuild HUD with circular design and gradient backgrounds
+- Redesigned PetStatusHud and PetSingleStatHud with circular design:
+  - Removed container background (no background container)
+  - Each stat is now a circular widget (72x72px)
+  - Circular progress indicator with gradient overlay
+  - Soft radial gradient background for each circle
+  - Icon and value displayed in center of circle
+  - Smooth animations (400ms easeOutCubic)
+- Visual improvements:
+  - Gradient progress ring using CustomPaint with SweepGradient
+  - Subtle radial gradient background (0.15 to 0.05 alpha)
+  - Soft shadow for depth
+  - Warning state uses error color with gradient
+  - Normal state uses primary color with gradient
+- Layout:
+  - Main room: 3 circles horizontally spaced (16px gap)
+  - Single stat rooms: 1 centered circle
+  - No container padding/margin, just circles floating
+- Files: pet_status_hud.dart, pet_single_stat_hud.dart
+
+## Task: Fix circles - remove duplicate progress, use gradient only
+- Fixed duplicate progress indicators in circular HUD:
+  - Removed CircularProgressIndicator (was showing solid color)
+  - Kept only CustomPaint with SweepGradient for beautiful gradient progress
+  - Added _CircularBackgroundPainter for unfilled part (subtle background circle)
+- Gradient progress:
+  - Single gradient progress ring using SweepGradient
+  - Colors: primary/error with alpha (0.9 → 0.5) for smooth gradient
+  - Background circle shows unfilled portion (subtle, 0.2 alpha)
+  - Clean, single-layer progress visualization
+- Files: pet_status_hud.dart, pet_single_stat_hud.dart
+
+## Task: Remove gradient from circles, use solid color for filled, transparent for unfilled
+- Removed gradient from circular progress indicators:
+  - Replaced SweepGradient with solid color (primary/error)
+  - Removed background circle painter (unfilled part is now transparent)
+  - Simplified _CircularProgressPainter: draws only filled arc with solid color
+  - Unfilled portion is transparent (not drawn)
+- Visual result:
+  - Filled part: solid primary/error color
+  - Unfilled part: transparent (shows background gradient)
+  - Cleaner, simpler design
+- Files: pet_status_hud.dart, pet_single_stat_hud.dart
+
+## Task: Fix and beautify currency section (WalletChip)
+- Redesigned WalletChip with beautiful gradient design:
+  - Removed solid background, replaced with LinearGradient (primaryContainer colors)
+  - Icon in circular gradient container (RadialGradient)
+  - Larger, bolder text (titleMedium, fontWeight w700)
+  - Soft shadow with primary color tint
+  - Rounded corners (16px) for modern look
+  - Better spacing and padding
+- Visual improvements:
+  - Gradient background: primaryContainer 0.6 → 0.3 alpha
+  - Icon container: circular with radial gradient (primary 0.9 → 0.5)
+  - Text: larger, bolder, with letter spacing
+  - Shadow: primary color tint for depth
+  - Hard currency ready: same design with secondary colors
+- Files: wallet_chip.dart
+
+## Task: Fix wallet chip - make it visible, not small, with 2 text sections and 2 icons
+- Redesigned WalletChip as larger rectangular container:
+  - Increased padding (16px horizontal, 12px vertical)
+  - Larger border radius (20px)
+  - Stronger gradient (0.7 → 0.4 alpha) and shadow
+- Two sections with icons and text:
+  - Section 1: Coin icon + "Coins" label (titleSmall, w600)
+  - Section 2: Wallet icon + value (titleLarge, w800)
+  - Divider between sections (1px, subtle)
+  - Icons: 24px size (larger, more visible)
+- Layout:
+  - Horizontal layout with clear separation
+  - Both sections clearly visible
+  - Value displayed prominently with large, bold text
+- Files: wallet_chip.dart
+
+## Task: Redesign WalletChip to compact horizontal layout for topbar
+- Changed WalletChip from Column to Row layout:
+  - Compact horizontal design for topbar integration
+  - Two sections in one row: icon+value for soft, icon+value for hard
+  - Reduced sizes: padding 12/8px, icons 18px, text 16px
+  - Divider between sections (only if hard > 0)
+- Updated GameTopBar:
+  - Replaced Stack with Row (MainAxisAlignment.spaceBetween)
+  - Room name/icon on left, WalletChip on right
+  - Removed Positioned, uses standard Row layout
+- Visual improvements:
+  - Compact design fits in topbar
+  - Two sections (icon+text, icon+text) in single row
+  - Hard currency only shown if > 0 (conditional rendering)
+- Files: wallet_chip.dart, game_top_bar.dart
+
+## Task: Fix HUD progress calculation - use widget.value directly
+- Fixed progress calculation in circular stat HUD:
+  - Changed from `_progressAnimation.value` to `widget.value / 100.0` in build()
+  - Display always reflects actual widget.value, not animated value
+  - Animation used only for smooth transitions, not for display value
+- Fixed didUpdateWidget:
+  - Changed from `_progressAnimation.value * 100.0` to `oldWidget.value.toDouble()`
+  - Ensures correct starting point for animation from previous value
+- Result:
+  - Progress always matches widget.value (e.g., value=81 → progress=0.81)
+  - No more incorrect progress values from animation state
+  - Smooth animations preserved for visual transitions
+- Files: pet_single_stat_hud.dart, pet_status_hud.dart
+
+## Task: Adjust HUD and CTA positioning
+- Updated HUD positioning:
+  - Changed from top: 52 to top: 76 (+24px total, +12px twice)
+  - HUD positioned lower for better visibility
+- Updated CTA positioning:
+  - Changed from bottom: 16 to bottom: 128 (+112px total, +64px + 48px)
+  - CTA positioned higher to avoid overlap with bottom bar
+- Files: room_shell_page.dart, room_action_cta.dart
+
+## Task: Integrate minigame launch into RoomActionCta for Play room
+- Added minigame launch logic to RoomActionCta:
+  - For CareActionType.play: launches minigame instead of regular care action
+  - For other types: performs regular care action via GameCubit
+  - Added _launchMinigame() method: navigates to MiniGamePage → MinigameResultScreen
+- Updated PlayRoomPage:
+  - Replaced custom button with RoomActionCta (consistent with other rooms)
+  - Removed duplicate _launchMinigame() method
+  - Clean, consistent UI across all rooms
+- Navigation flow:
+  - PlayRoom → RoomActionCta → MiniGamePage (rootNavigator) → MinigameResultScreen
+  - Uses rootNavigator: true to appear above shell
+  - Outcome logged for debugging
+- Architecture:
+  - Single entry point for minigame (RoomActionCta in PlayRoom)
+  - Consistent CTA styling and positioning across all rooms
+  - Minigame logic encapsulated in RoomActionCta widget
+- Files: room_action_cta.dart, play_room_page.dart
+

@@ -94,43 +94,27 @@ class _StatusHudContent extends StatelessWidget {
 
     return SafeArea(
       child: Center(
-        child: Container(
-          margin: const EdgeInsets.only(top: 8),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.85),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: colorScheme.outline.withValues(alpha: 0.2), width: 1),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.2),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
+        child: Padding(
+          padding: const EdgeInsets.only(top: 8),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _MiniMeter(
+              _CircularStat(
                 icon: Icons.restaurant_rounded,
-                label: "SAT",
                 value: satiety,
                 isWarning: isHungryWarning,
                 colorScheme: colorScheme,
               ),
-              const SizedBox(width: 12),
-              _MiniMeter(
+              const SizedBox(width: 16),
+              _CircularStat(
                 icon: Icons.cleaning_services_rounded,
-                label: "CLEAN",
                 value: cleanliness,
                 isWarning: isDirtyWarning,
                 colorScheme: colorScheme,
               ),
-              const SizedBox(width: 12),
-              _MiniMeter(
+              const SizedBox(width: 16),
+              _CircularStat(
                 icon: Icons.toys_rounded,
-                label: "FUN",
                 value: fun,
                 isWarning: isBoredWarning,
                 colorScheme: colorScheme,
@@ -143,26 +127,24 @@ class _StatusHudContent extends StatelessWidget {
   }
 }
 
-class _MiniMeter extends StatefulWidget {
+class _CircularStat extends StatefulWidget {
   final IconData icon;
-  final String label;
   final int value;
   final bool isWarning;
   final ColorScheme colorScheme;
 
-  const _MiniMeter({
+  const _CircularStat({
     required this.icon,
-    required this.label,
     required this.value,
     required this.isWarning,
     required this.colorScheme,
   });
 
   @override
-  State<_MiniMeter> createState() => _MiniMeterState();
+  State<_CircularStat> createState() => _CircularStatState();
 }
 
-class _MiniMeterState extends State<_MiniMeter> with SingleTickerProviderStateMixin {
+class _CircularStatState extends State<_CircularStat> with SingleTickerProviderStateMixin {
   late final AnimationController _animationController;
   late Animation<double> _progressAnimation;
   double _previousValue = 0.0;
@@ -172,20 +154,22 @@ class _MiniMeterState extends State<_MiniMeter> with SingleTickerProviderStateMi
     super.initState();
     _previousValue = widget.value.toDouble();
     _animationController = AnimationController(
-      duration: const Duration(milliseconds: 250),
+      duration: const Duration(milliseconds: 400),
       vsync: this,
     );
+    // Start immediately at current value (no animation on first render)
     _progressAnimation = Tween<double>(
-      begin: _previousValue / 100.0,
+      begin: widget.value / 100.0,
       end: widget.value / 100.0,
     ).animate(CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic));
-    _animationController.forward();
+    _animationController.value = 1.0; // Set to end immediately
   }
 
   @override
-  void didUpdateWidget(_MiniMeter oldWidget) {
+  void didUpdateWidget(_CircularStat oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.value != widget.value) {
+      // Use oldWidget.value, not animated value, to ensure correct starting point
       _previousValue = oldWidget.value.toDouble();
       _progressAnimation = Tween<double>(
         begin: _previousValue / 100.0,
@@ -204,87 +188,123 @@ class _MiniMeterState extends State<_MiniMeter> with SingleTickerProviderStateMi
 
   @override
   Widget build(BuildContext context) {
-    final progressColor = widget.isWarning ? widget.colorScheme.error : widget.colorScheme.primary;
-    final borderColor = widget.isWarning
-        ? widget.colorScheme.error.withValues(alpha: 0.6)
-        : widget.colorScheme.outline.withValues(alpha: 0.3);
+    final size = 72.0;
+    final strokeWidth = 6.0;
+    // Always use widget.value directly for progress calculation, not animated value
+    // Animation is only for smooth transitions, but display should reflect actual value
+    final progress = widget.value / 100.0;
 
-    return Container(
-      width: 80,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      decoration: BoxDecoration(
-        color: widget.colorScheme.surface.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: borderColor, width: widget.isWarning ? 1.5 : 1),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Icon + Label
-          Row(
-            mainAxisSize: MainAxisSize.min,
+    // Solid color based on warning state
+    final progressColor = widget.isWarning ? widget.colorScheme.error : widget.colorScheme.primary;
+
+    // Background gradient (subtle)
+    final bgGradientColors = [
+      widget.colorScheme.surfaceContainerHighest.withValues(alpha: 0.15),
+      widget.colorScheme.surfaceContainerHighest.withValues(alpha: 0.05),
+    ];
+
+    return AnimatedBuilder(
+      animation: _progressAnimation,
+      builder: (context, _) {
+        return SizedBox(
+          width: size,
+          height: size,
+          child: Stack(
+            alignment: Alignment.center,
             children: [
-              Icon(
-                widget.icon,
-                size: 14,
-                color: widget.isWarning
-                    ? widget.colorScheme.error
-                    : widget.colorScheme.onSurface.withValues(alpha: 0.8),
-              ),
-              const SizedBox(width: 4),
-              Text(
-                widget.label,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  color: widget.isWarning
-                      ? widget.colorScheme.error
-                      : widget.colorScheme.onSurface.withValues(alpha: 0.7),
-                  letterSpacing: 0.5,
+              // Background circle with gradient
+              Container(
+                width: size,
+                height: size,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(colors: bgGradientColors),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.1),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
                 ),
+              ),
+              // Progress circle (solid color, transparent background)
+              SizedBox(
+                width: size,
+                height: size,
+                child: CustomPaint(
+                  painter: _CircularProgressPainter(
+                    progress: progress,
+                    color: progressColor,
+                    strokeWidth: strokeWidth,
+                  ),
+                ),
+              ),
+              // Icon and value
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    widget.icon,
+                    size: 24,
+                    color: widget.isWarning ? widget.colorScheme.error : widget.colorScheme.primary,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    "${widget.value}",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: widget.isWarning
+                          ? widget.colorScheme.error
+                          : widget.colorScheme.onSurface.withValues(alpha: 0.9),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          // Progress bar
-          AnimatedBuilder(
-            animation: _progressAnimation,
-            builder: (context, _) {
-              return ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: Container(
-                  height: 4,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: widget.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: FractionallySizedBox(
-                    alignment: Alignment.centerLeft,
-                    widthFactor: _progressAnimation.value,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: progressColor,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 4),
-          // Numeric value
-          Text(
-            "${widget.value}",
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: widget.isWarning ? widget.colorScheme.error : widget.colorScheme.onSurface,
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
+  }
+}
+
+class _CircularProgressPainter extends CustomPainter {
+  final double progress;
+  final Color color;
+  final double strokeWidth;
+
+  _CircularProgressPainter({
+    required this.progress,
+    required this.color,
+    required this.strokeWidth,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (size.width - strokeWidth) / 2;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+
+    if (progress <= 0) return;
+
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
+
+    final startAngle = -90 * (3.14159 / 180);
+    final sweepAngle = 360 * progress * (3.14159 / 180);
+
+    canvas.drawArc(rect, startAngle, sweepAngle, false, paint);
+  }
+
+  @override
+  bool shouldRepaint(_CircularProgressPainter oldDelegate) {
+    return oldDelegate.progress != progress ||
+        oldDelegate.color != color ||
+        oldDelegate.strokeWidth != strokeWidth;
   }
 }

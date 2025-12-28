@@ -1,12 +1,17 @@
 import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
+import "package:temo_one/core/utils/logger.dart";
 import "package:temo_one/domain/game/entity/care_action.dart";
+import "package:temo_one/domain/minigame/entity/mini_game_outcome.dart";
 import "package:temo_one/presentation/game/bloc/game_cubit.dart";
 import "package:temo_one/presentation/game/bloc/game_state.dart";
 import "package:temo_one/presentation/game/model/action_report.dart";
+import "package:temo_one/presentation/minigame/mini_game_page.dart";
+import "package:temo_one/presentation/minigame/minigame_result_screen.dart";
 
 /// Room-specific action CTA button (Feed/Clean/Play).
 /// Disabled while mutation is in progress.
+/// For Play action, launches minigame instead of regular care action.
 class RoomActionCta extends StatelessWidget {
   final CareActionType type;
   final String label;
@@ -41,11 +46,15 @@ class RoomActionCta extends StatelessWidget {
           child: Align(
             alignment: Alignment.bottomCenter,
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 16, left: 24, right: 24),
+              padding: const EdgeInsets.only(bottom: 128, left: 24, right: 24),
               child: ElevatedButton.icon(
                 onPressed: data.canPerform
                     ? () {
-                        context.read<GameCubit>().performCareAction(type);
+                        if (type == CareActionType.play) {
+                          _launchMinigame(context);
+                        } else {
+                          context.read<GameCubit>().performCareAction(type);
+                        }
                       }
                     : null,
                 icon: Icon(icon, size: 24),
@@ -78,6 +87,36 @@ class RoomActionCta extends StatelessWidget {
         );
       },
     );
+  }
+
+  Future<void> _launchMinigame(BuildContext context) async {
+    // Navigate to minigame using rootNavigator (above shell)
+    final outcome = await Navigator.of(
+      context,
+      rootNavigator: true,
+    ).push<MiniGameOutcome>(MaterialPageRoute(builder: (_) => const MiniGamePage()));
+
+    // Guard: return if outcome is null (should not happen, but safety first)
+    if (outcome == null) {
+      logger.d("RoomActionCta: minigame outcome is null, returning");
+      return;
+    }
+
+    // Log outcome for debugging
+    logger.d(
+      "RoomActionCta: minigame completed\n"
+      "  score: ${outcome.score}\n"
+      "  completed: ${outcome.completed}\n"
+      "  duration: ${outcome.duration.inSeconds}s\n"
+      "  collected: ${outcome.collected}",
+    );
+
+    // Navigate to result screen (check context is still mounted)
+    if (!context.mounted) return;
+    await Navigator.of(
+      context,
+      rootNavigator: true,
+    ).push(MaterialPageRoute(builder: (_) => MinigameResultScreen(outcome: outcome)));
   }
 }
 

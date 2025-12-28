@@ -10,7 +10,10 @@ import "package:temo_one/presentation/pet/widgets/pet_host.dart";
 import "package:temo_one/presentation/pet/widgets/pet_single_stat_hud.dart";
 import "package:temo_one/presentation/pet/widgets/pet_status_hud.dart";
 import "package:temo_one/presentation/rooms/room_background_contract.dart";
+import "package:temo_one/presentation/debug/debug_controls_overlay.dart";
 import "package:temo_one/presentation/rooms/widgets/action_feedback_overlay.dart";
+import "package:temo_one/presentation/ui/game_bottom_bar.dart";
+import "package:temo_one/presentation/ui/game_top_bar.dart";
 
 /// Wraps branch content with TickerMode to disable animations when branch is inactive.
 /// Uses StatefulNavigationShell.currentIndex to determine if this branch is active.
@@ -128,8 +131,6 @@ class _RoomShellPageState extends State<RoomShellPage> with WidgetsBindingObserv
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final currentIndex = widget.navigationShell.currentIndex;
 
     return BlocListener<GameCubit, GameCubitState>(
@@ -172,51 +173,37 @@ class _RoomShellPageState extends State<RoomShellPage> with WidgetsBindingObserv
                 ),
               ),
             ),
+            // Game top bar (room name + wallet)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: GameTopBar(currentRoomIndex: currentIndex),
+            ),
             // Status HUD overlay (floating card, centered near top)
             // Positioned outside PetHost so it doesn't interfere with touch events
             // Room-specific HUD: Main (3 stats), Bathroom (Clean), Kitchen (Sat), Play (Fun)
-            Positioned(top: 52, left: 0, right: 0, child: _buildRoomHud(currentIndex)),
+            Positioned(top: 76, left: 0, right: 0, child: _buildRoomHud(currentIndex)),
             // Action feedback overlay (appears near pet after action)
             const ActionFeedbackOverlay(),
-          ],
-        ),
-        bottomNavigationBar: Container(
-          decoration: BoxDecoration(
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
-                blurRadius: 10,
-                offset: const Offset(0, -2),
+            // Debug controls overlay (top-left, main room only, debug only)
+            if (currentIndex == 0) const DebugControlsOverlay(),
+            // Game bottom bar (navigation)
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: GameBottomBar(
+                currentIndex: currentIndex,
+                onTap: (index) {
+                  widget.navigationShell.goBranch(
+                    index,
+                    initialLocation: index == widget.navigationShell.currentIndex,
+                  );
+                },
               ),
-            ],
-          ),
-          child: BottomNavigationBar(
-            currentIndex: widget.navigationShell.currentIndex,
-            onTap: (index) {
-              widget.navigationShell.goBranch(
-                index,
-                initialLocation: index == widget.navigationShell.currentIndex,
-              );
-            },
-            type: BottomNavigationBarType.fixed,
-            showSelectedLabels: false,
-            showUnselectedLabels: false,
-            backgroundColor: colorScheme.surface,
-            selectedItemColor: colorScheme.primary,
-            unselectedItemColor: colorScheme.onSurface.withValues(alpha: 0.5),
-            elevation: 0,
-            selectedIconTheme: IconThemeData(color: colorScheme.primary, size: 28),
-            unselectedIconTheme: IconThemeData(
-              color: colorScheme.onSurface.withValues(alpha: 0.5),
-              size: 24,
             ),
-            items: const [
-              BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: ""),
-              BottomNavigationBarItem(icon: Icon(Icons.bathtub_rounded), label: ""),
-              BottomNavigationBarItem(icon: Icon(Icons.kitchen_rounded), label: ""),
-              BottomNavigationBarItem(icon: Icon(Icons.toys_rounded), label: ""),
-            ],
-          ),
+          ],
         ),
       ),
     );
