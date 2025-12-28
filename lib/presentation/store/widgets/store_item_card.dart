@@ -1,9 +1,11 @@
 import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
+import "package:temo_one/core/di/injection.dart";
 import "package:temo_one/domain/game/entity/game_config.dart";
 import "package:temo_one/domain/pet/entity/pet_cosmetics.dart";
 import "package:temo_one/presentation/game/bloc/game_cubit.dart";
 import "package:temo_one/presentation/game/bloc/game_state.dart";
+import "package:temo_one/presentation/pet/rendering/accessories/accessory_registry.dart";
 import "package:temo_one/presentation/store/widgets/accessory_preview.dart";
 
 /// Item card for store with preview image, price, status, and CTA button.
@@ -38,12 +40,16 @@ class StoreItemCard extends StatelessWidget {
           return const SizedBox.shrink();
         }
 
+        final registry = getIt<AccessoryRegistry>();
+        final registryFound = registry.byId(item.accessoryKey) != null;
+
         return _StoreItemCardContent(
           item: item,
           walletSoft: itemState.walletSoft,
           owned: itemState.owned,
           isEquipped: itemState.isEquipped,
           canAfford: itemState.canAfford,
+          registryFound: registryFound,
         );
       },
     );
@@ -97,6 +103,7 @@ class _StoreItemCardContent extends StatelessWidget {
     required this.owned,
     required this.isEquipped,
     required this.canAfford,
+    required this.registryFound,
   });
 
   final ShopItem item;
@@ -104,6 +111,7 @@ class _StoreItemCardContent extends StatelessWidget {
   final bool owned;
   final bool isEquipped;
   final bool canAfford;
+  final bool registryFound;
 
   static const double _previewSize = 64.0;
   static const double _spacingSmall = 12.0;
@@ -130,7 +138,9 @@ class _StoreItemCardContent extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          AccessoryPreview(accessoryId: item.accessoryKey, size: _previewSize),
+          Center(
+            child: AccessoryPreview(accessoryId: item.accessoryKey, size: _previewSize),
+          ),
           const SizedBox(width: _spacingSmall),
           Expanded(
             child: Column(
@@ -141,7 +151,8 @@ class _StoreItemCardContent extends StatelessWidget {
                 const SizedBox(height: _spacingSmall),
                 _buildPrice(theme, colorScheme),
                 const SizedBox(height: _spacingSmall),
-                if (owned || isEquipped) _buildStatusBadge(theme, colorScheme),
+                if (!registryFound) _buildSoonBadge(theme, colorScheme),
+                if (registryFound && (owned || isEquipped)) _buildStatusBadge(theme, colorScheme),
               ],
             ),
           ),
@@ -187,6 +198,23 @@ class _StoreItemCardContent extends StatelessWidget {
     );
   }
 
+  Widget _buildSoonBadge(ThemeData theme, ColorScheme colorScheme) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: _spacingSmall, vertical: 6.0),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(_badgeBorderRadius),
+      ),
+      child: Text(
+        "Soon",
+        style: theme.textTheme.labelMedium?.copyWith(
+          color: colorScheme.onSurface.withValues(alpha: 0.7),
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+
   Widget _buildStatusBadge(ThemeData theme, ColorScheme colorScheme) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: _spacingSmall, vertical: 6.0),
@@ -210,6 +238,10 @@ class _StoreItemCardContent extends StatelessWidget {
     ColorScheme colorScheme,
     ThemeData theme,
   ) {
+    if (!registryFound) {
+      return _buildDisabledButton(colorScheme, theme);
+    }
+
     final isMutating = cubit.isMutating;
 
     if (isEquipped) {
@@ -219,6 +251,19 @@ class _StoreItemCardContent extends StatelessWidget {
     } else {
       return _buildBuyButton(context, cubit, colorScheme, isMutating);
     }
+  }
+
+  Widget _buildDisabledButton(ColorScheme colorScheme, ThemeData theme) {
+    return ElevatedButton(
+      onPressed: null,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: colorScheme.surfaceContainerHighest,
+        foregroundColor: colorScheme.onSurface.withValues(alpha: 0.38),
+        padding: const EdgeInsets.symmetric(vertical: 14.0),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+      ),
+      child: const Text("Buy"),
+    );
   }
 
   Widget _buildUnequipButton(

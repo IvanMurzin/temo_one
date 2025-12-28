@@ -1,10 +1,7 @@
 import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
-import "package:temo_one/core/di/injection.dart";
-import "package:temo_one/domain/game/entity/game_config.dart";
 import "package:temo_one/presentation/game/bloc/game_cubit.dart";
 import "package:temo_one/presentation/game/bloc/game_state.dart";
-import "package:temo_one/presentation/pet/rendering/accessories/accessory_registry.dart";
 import "package:temo_one/presentation/store/store_catalog_vm.dart";
 import "package:temo_one/presentation/store/widgets/store_section.dart";
 import "package:temo_one/presentation/ui/widgets/wallet_chip.dart";
@@ -36,14 +33,6 @@ class _StoreScreenState extends State<StoreScreen> {
   Future<void> _precacheImages() async {
     if (!mounted) return;
     await precacheImage(const AssetImage(_backgroundAsset), context);
-  }
-
-  List<ShopItem> _filterAvailableItems(List<ShopItem> shopItems) {
-    final registry = getIt<AccessoryRegistry>();
-    return shopItems.where((item) {
-      final accessory = registry.byId(item.accessoryKey);
-      return accessory != null;
-    }).toList();
   }
 
   Widget _buildEmptyState(ThemeData theme, ColorScheme colorScheme) {
@@ -94,13 +83,12 @@ class _StoreScreenState extends State<StoreScreen> {
                       return state.maybeMap(
                         ready: (state) {
                           final shopItems = state.gameState.configSnapshot.shop.items;
-                          final availableItems = _filterAvailableItems(shopItems);
 
-                          if (availableItems.isEmpty) {
+                          if (shopItems.isEmpty) {
                             return _buildEmptyState(theme, colorScheme);
                           }
 
-                          final catalog = StoreCatalogVm.fromItems(availableItems);
+                          final catalog = StoreCatalogVm.fromItems(shopItems);
                           final slots = catalog.slotsWithItems;
 
                           return ListView.builder(

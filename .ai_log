@@ -1394,3 +1394,16 @@
   - Preview is properly scaled and centered using normalized coordinates
 - Files: accessory_preview.dart (new), store_item_card.dart
 
+- Show all items in store with "Soon" badge for non-implemented items (S5-5A):
+  - Removed filtering in StoreScreen: all items from config are now displayed (5-8 items)
+  - Updated StoreItemCard to check AccessoryRegistry for each item
+  - Non-implemented items (not in registry) show:
+    - "Soon" badge (gray, muted style)
+    - Disabled CTA button (onPressed=null, grayed out)
+    - Fallback preview icon (via AccessoryPreview existing fallback)
+  - AccessoryPreview already handles fallback correctly (shows help icon when accessory not found)
+  - Only one preview widget exists (AccessoryPreview), no duplicates to remove
+  - Removed "Coming soon" text per user request
+  - Centered accessory preview images in cards
+- Files: store_screen.dart, store_item_card.dart, accessory_preview.dart
+

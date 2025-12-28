@@ -27,10 +27,12 @@ class AccessoryPreview extends StatelessWidget {
       return SizedBox(
         width: size,
         height: size,
-        child: Icon(
-          Icons.help_outline,
-          size: size * 0.6,
-          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+        child: Center(
+          child: Icon(
+            Icons.help_outline,
+            size: size * 0.6,
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+          ),
         ),
       );
     }
