@@ -585,6 +585,7 @@ class _StoreContent extends StatelessWidget {
           ),
           _InfoRow("operation", data.storeReport!.operation),
           _InfoRow("itemId", data.storeReport!.itemId),
+          _InfoRow("slot", data.storeReport!.slot),
           _InfoRow("walletBefore", "${data.storeReport!.walletBefore}"),
           _InfoRow("walletAfter", "${data.storeReport!.walletAfter}"),
           _InfoRow(

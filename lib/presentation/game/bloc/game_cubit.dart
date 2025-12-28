@@ -770,6 +770,7 @@ class GameCubit extends Cubit<GameCubitState> {
       final storeReport = StoreReport(
         operation: "buy",
         itemId: itemId,
+        slot: shopItem.slot,
         walletBefore: walletBefore,
         walletAfter: walletBefore,
         success: false,
@@ -834,6 +835,7 @@ class GameCubit extends Cubit<GameCubitState> {
           final storeReport = StoreReport(
             operation: "buy",
             itemId: itemId,
+            slot: shopItem.slot,
             walletBefore: walletBefore,
             walletAfter: newWallet.softCurrency,
             success: true,
@@ -874,6 +876,7 @@ class GameCubit extends Cubit<GameCubitState> {
           final storeReport = StoreReport(
             operation: "buy",
             itemId: itemId,
+            slot: shopItem.slot,
             walletBefore: walletBefore,
             walletAfter: walletBefore,
             success: false,
@@ -920,6 +923,237 @@ class GameCubit extends Cubit<GameCubitState> {
     }
   }
 
+  /// Unequips a cosmetic item from the pet.
+  /// The item must be owned (or at least equipped).
+  Future<bool> unequipShopItem(String itemId) async {
+    if (_isMutating) {
+      logger.d("unequipShopItem: skipped (mutation already in progress)");
+      return false;
+    }
+
+    final currentGameState = state.maybeMap(ready: (state) => state.gameState, orElse: () => null);
+    if (currentGameState == null) return false;
+
+    // Find item in shop config to get slot
+    final shopItem = currentGameState.configSnapshot.shop.items.firstWhere(
+      (item) => item.id == itemId,
+      orElse: () => throw StateError("Shop item not found: $itemId"),
+    );
+
+    // Convert slot string to CosmeticSlot enum
+    final slot = switch (shopItem.slot) {
+      "head" => CosmeticSlot.head,
+      "face" => CosmeticSlot.face,
+      "back" => CosmeticSlot.back,
+      "paws" => CosmeticSlot.paws,
+      "hand" => CosmeticSlot.hand,
+      _ => throw StateError("Invalid slot: ${shopItem.slot}"),
+    };
+
+    // Check if item is equipped in this slot
+    final currentItem = switch (slot) {
+      CosmeticSlot.head => currentGameState.pet.cosmetics.head,
+      CosmeticSlot.face => currentGameState.pet.cosmetics.face,
+      CosmeticSlot.back => currentGameState.pet.cosmetics.back,
+      CosmeticSlot.paws => currentGameState.pet.cosmetics.paws,
+      CosmeticSlot.hand => currentGameState.pet.cosmetics.hand,
+    };
+
+    final walletBefore = currentGameState.wallet.softCurrency;
+    if (currentItem?.value != shopItem.accessoryKey) {
+      // Item is not equipped in this slot
+      final storeReport = StoreReport(
+        operation: "unequip",
+        itemId: itemId,
+        slot: shopItem.slot,
+        walletBefore: walletBefore,
+        walletAfter: walletBefore,
+        success: false,
+        errorMessage: "Item not equipped",
+      );
+
+      // Emit state with failed report
+      final existingProgressionReport = state.maybeMap(
+        ready: (state) => state.lastProgressionReport,
+        orElse: () => null,
+      );
+      final existingActionReport = state.maybeMap(
+        ready: (state) => state.lastActionReport,
+        orElse: () => null,
+      );
+      final existingRewardReport = state.maybeMap(
+        ready: (state) => state.lastRewardReport,
+        orElse: () => null,
+      );
+      final existingFeedbackEvent = state.maybeMap(
+        ready: (state) => state.lastPetFeedbackEvent,
+        orElse: () => null,
+      );
+      emit(
+        GameCubitState.ready(
+          gameState: currentGameState,
+          lastProgressionReport: existingProgressionReport,
+          lastActionReport: existingActionReport,
+          lastRewardReport: existingRewardReport,
+          lastStoreReport: storeReport,
+          lastPetFeedbackEvent: existingFeedbackEvent,
+        ),
+      );
+      logger.d("unequipShopItem: item not equipped - $itemId");
+      return false;
+    }
+
+    _isMutating = true;
+    try {
+      var pet = currentGameState.pet;
+
+      // Apply null cosmetic to clear the slot
+      final res = await _applyCosmetic(ApplyCosmeticParams(pet: pet, slot: slot, item: null));
+      return res.when(
+        ok: (updatedPet) async {
+          // Update GameState with new pet cosmetics
+          final updatedGameState = currentGameState.copyWith(pet: updatedPet);
+
+          // Save
+          final saved = await _repo.write(updatedGameState);
+          return saved.when(
+            ok: (_) {
+              // Create StoreReport
+              final storeReport = StoreReport(
+                operation: "unequip",
+                itemId: itemId,
+                slot: shopItem.slot,
+                walletBefore: walletBefore,
+                walletAfter: walletBefore, // Wallet unchanged for unequip
+                success: true,
+              );
+
+              // Emit updated state
+              final existingProgressionReport = state.maybeMap(
+                ready: (state) => state.lastProgressionReport,
+                orElse: () => null,
+              );
+              final existingActionReport = state.maybeMap(
+                ready: (state) => state.lastActionReport,
+                orElse: () => null,
+              );
+              final existingRewardReport = state.maybeMap(
+                ready: (state) => state.lastRewardReport,
+                orElse: () => null,
+              );
+              final existingFeedbackEvent = state.maybeMap(
+                ready: (state) => state.lastPetFeedbackEvent,
+                orElse: () => null,
+              );
+              emit(
+                GameCubitState.ready(
+                  gameState: updatedGameState,
+                  lastProgressionReport: existingProgressionReport,
+                  lastActionReport: existingActionReport,
+                  lastRewardReport: existingRewardReport,
+                  lastStoreReport: storeReport,
+                  lastPetFeedbackEvent: existingFeedbackEvent,
+                ),
+              );
+              logger.d("unequipShopItem: unequipped $itemId successfully");
+              return true;
+            },
+            err: (f) {
+              // Create StoreReport for failed unequip
+              final storeReport = StoreReport(
+                operation: "unequip",
+                itemId: itemId,
+                slot: shopItem.slot,
+                walletBefore: walletBefore,
+                walletAfter: walletBefore,
+                success: false,
+                errorMessage: f.debugLabel,
+              );
+
+              // Emit state with failed report
+              final existingProgressionReport = state.maybeMap(
+                ready: (state) => state.lastProgressionReport,
+                orElse: () => null,
+              );
+              final existingActionReport = state.maybeMap(
+                ready: (state) => state.lastActionReport,
+                orElse: () => null,
+              );
+              final existingRewardReport = state.maybeMap(
+                ready: (state) => state.lastRewardReport,
+                orElse: () => null,
+              );
+              final existingFeedbackEvent = state.maybeMap(
+                ready: (state) => state.lastPetFeedbackEvent,
+                orElse: () => null,
+              );
+              final currentState = state.maybeMap(
+                ready: (state) => state.gameState,
+                orElse: () => currentGameState,
+              );
+              emit(
+                GameCubitState.ready(
+                  gameState: currentState,
+                  lastProgressionReport: existingProgressionReport,
+                  lastActionReport: existingActionReport,
+                  lastRewardReport: existingRewardReport,
+                  lastStoreReport: storeReport,
+                  lastPetFeedbackEvent: existingFeedbackEvent,
+                ),
+              );
+              logger.e("unequipShopItem: failed to save - ${f.debugLabel}");
+              return false;
+            },
+          );
+        },
+        err: (e) {
+          // Create StoreReport for failed cosmetic removal
+          final storeReport = StoreReport(
+            operation: "unequip",
+            itemId: itemId,
+            slot: shopItem.slot,
+            walletBefore: walletBefore,
+            walletAfter: walletBefore,
+            success: false,
+            errorMessage: e.debugLabel,
+          );
+
+          // Emit state with failed report
+          final existingProgressionReport = state.maybeMap(
+            ready: (state) => state.lastProgressionReport,
+            orElse: () => null,
+          );
+          final existingActionReport = state.maybeMap(
+            ready: (state) => state.lastActionReport,
+            orElse: () => null,
+          );
+          final existingRewardReport = state.maybeMap(
+            ready: (state) => state.lastRewardReport,
+            orElse: () => null,
+          );
+          final existingFeedbackEvent = state.maybeMap(
+            ready: (state) => state.lastPetFeedbackEvent,
+            orElse: () => null,
+          );
+          emit(
+            GameCubitState.ready(
+              gameState: currentGameState,
+              lastProgressionReport: existingProgressionReport,
+              lastActionReport: existingActionReport,
+              lastRewardReport: existingRewardReport,
+              lastStoreReport: storeReport,
+              lastPetFeedbackEvent: existingFeedbackEvent,
+            ),
+          );
+          logger.e("unequipShopItem: failed to remove cosmetic - ${e.debugLabel}");
+          return false;
+        },
+      );
+    } finally {
+      _isMutating = false;
+    }
+  }
+
   /// Equips a cosmetic item to the pet.
   /// The item must be owned (in inventory).
   Future<bool> equipShopItem(String itemId) async {
@@ -935,10 +1169,17 @@ class GameCubit extends Cubit<GameCubitState> {
     final itemCount = currentGameState.inventory.items[itemId] ?? 0;
     final walletBefore = currentGameState.wallet.softCurrency;
     if (itemCount == 0) {
+      // Find item in shop config to get slot for report
+      final shopItem = currentGameState.configSnapshot.shop.items.firstWhere(
+        (item) => item.id == itemId,
+        orElse: () => throw StateError("Shop item not found: $itemId"),
+      );
+
       // Create StoreReport for item not owned
       final storeReport = StoreReport(
         operation: "equip",
         itemId: itemId,
+        slot: shopItem.slot,
         walletBefore: walletBefore,
         walletAfter: walletBefore,
         success: false,
@@ -1016,6 +1257,7 @@ class GameCubit extends Cubit<GameCubitState> {
               final storeReport = StoreReport(
                 operation: "equip",
                 itemId: itemId,
+                slot: shopItem.slot,
                 walletBefore: walletBefore,
                 walletAfter: walletBefore, // Wallet unchanged for equip
                 success: true,
@@ -1056,6 +1298,7 @@ class GameCubit extends Cubit<GameCubitState> {
               final storeReport = StoreReport(
                 operation: "equip",
                 itemId: itemId,
+                slot: shopItem.slot,
                 walletBefore: walletBefore,
                 walletAfter: walletBefore,
                 success: false,
@@ -1103,6 +1346,7 @@ class GameCubit extends Cubit<GameCubitState> {
           final storeReport = StoreReport(
             operation: "equip",
             itemId: itemId,
+            slot: shopItem.slot,
             walletBefore: walletBefore,
             walletAfter: walletBefore,
             success: false,

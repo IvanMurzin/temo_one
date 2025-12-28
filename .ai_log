@@ -1284,3 +1284,113 @@
   - Positioned at end of debug button list
 - Files: game_cubit.dart, debug_controls_overlay.dart
 
+- Added unequip flow for shop items (S5-4A):
+  - Added unequipShopItem() method to GameCubit:
+    - Checks if item is equipped in the slot
+    - Uses ApplyCosmeticUseCase with null to clear slot
+    - Creates StoreReport with operation="unequip" and slot field
+    - Protected by mutation guard
+  - Updated StoreReport to include required slot field
+  - Updated StoreScreen UI button logic:
+    - Not owned → Buy (disabled if insufficient funds)
+    - Owned & not equipped → Equip
+    - Owned & equipped → Unequip (secondary color button)
+  - Updated debug overlay to display slot field in StoreReport
+- Files: game_cubit.dart, store_report.dart, store_screen.dart, debug_controls_overlay.dart
+
+- Added store catalog view model and preview asset mapping (S5-4B1):
+  - Created StoreCatalogVm (store_catalog_vm.dart):
+    - Groups items by AccessorySlot (head, face, back, paws, hand, other)
+    - Stable slot order for display
+    - Sorts items within each slot: by priceSoft then by title
+    - Slot title mapping (face -> "Glasses", head -> "Head", etc.)
+    - Safe slot parsing (unknown slots go to "Other")
+  - Created StoreItemPreview helper (store_item_preview.dart):
+    - previewAssetForItemId() sanitizes itemId (replaces '.' and '/' with '_')
+    - Returns path: assets/store/items/[sanitizedId].png
+  - Created placeholder preview images (64x64 gray):
+    - All 8 items: bow_cute, glasses_round, paws_wristbands, bow_elegant,
+      glasses_sunglasses, paws_anklets, back_cape, hand_ring
+  - Updated pubspec.yaml to include assets/store/items/
+- Files: store_catalog_vm.dart, store_item_preview.dart, pubspec.yaml, assets/store/items/*.png
+
+- Redesigned StoreScreen to immersive sectioned layout (S5-4B2):
+  - Background: main room background image with 25% darkening overlay
+    - Uses RoomBackground widget with RoomId.main
+    - Wrapped in RepaintBoundary for performance
+  - Glass panel top bar:
+    - Semi-transparent gradient container (matches GameTopBar style)
+    - Back button + "Shop" title + WalletChip
+    - Rounded corners (18px), soft shadow
+  - Sectioned layout:
+    - Created StoreSection widget for slot categories
+    - Each section shows slot title + item count
+    - Horizontal ListView of item cards per section
+  - Item cards (StoreItemCard):
+    - Fixed width 180px, height 260px
+    - Preview image (PNG from assets/store/items/)
+    - Title, price with coin icon
+    - Status badge (Owned/Equipped)
+    - CTA button: Buy/Equip/Unequip based on state
+    - Semi-transparent surface with rounded corners (20px)
+  - Efficient state management:
+    - BlocSelector in StoreItemCard selects only: walletSoft, owned, isEquipped, canAfford
+    - Minimal rebuilds: only card rebuilds when its state changes
+    - isMutating checked via cubit.isMutating getter
+  - Interactions:
+    - Buy/Equip/Unequip operations with SnackBar feedback
+    - Consistent styling with game UI
+- Files: store_screen.dart, store_item_card.dart (new), store_section.dart (new)
+
+- Added precaching for store preview images (S5-4B3):
+  - Converted StoreScreen to StatefulWidget
+  - Added initState with addPostFrameCallback for precaching
+  - Precache logic:
+    - Collects all preview asset paths from shop items (via StoreItemPreview)
+    - Precaches main room background image
+    - Precaches all item preview images sequentially
+    - Guard flag _didPrecache prevents repeated precaching
+  - Prevents micro-freezes on first store open and first scroll
+- Files: store_screen.dart
+
+- Rendered accessory previews via Accessory.paint() instead of PNG (S5-4B2-R):
+  - Created preview layout helpers (pet_preview_layout.dart):
+    - buildPreviewLayout(): simplified layout with headRect, bodyRect, anchors
+    - buildPreviewPaints(): default neutral colors for preview
+    - buildPreviewAnim(): static anim (breath=0) for stable thumbnails
+  - Created AccessoryThumbnail widget:
+    - CustomPaint that resolves accessory via AccessoryRegistry
+    - Draws "?" placeholder if accessory not found
+    - Calls accessory.paint() with preview layout/paints/anim
+    - Size configurable (default 96px)
+  - Updated StoreScreen:
+    - Filters items by AccessoryRegistry (hides items not in registry)
+    - Groups by slot using StoreCatalogVm
+    - Passes pet DNA to sections and cards
+  - Updated StoreItemCard:
+    - Replaced Image.asset with AccessoryThumbnail
+    - Uses item.accessoryKey and parsed slot
+    - Renders accessory preview using actual paint method
+  - Items missing in registry are hidden (not shown in store)
+- Files: pet_preview_layout.dart (new), accessory_thumbnail.dart (new), store_screen.dart, store_section.dart, store_item_card.dart
+
+- Replaced store background and removed PNG previews (user request):
+  - Removed all PNG preview images from assets/store/items/
+  - Added store_background.png as dedicated store background
+  - Updated StoreScreen to use store_background.png instead of main room background
+  - Removed StoreItemPreview helper and precaching of PNG previews
+  - Updated pubspec.yaml: removed assets/store/items/, added assets/store/store_background.png
+  - All previews now rendered via AccessoryThumbnail (no PNG dependencies)
+- Files: store_screen.dart, pubspec.yaml, store_item_preview.dart (deleted)
+
+- Implemented AccessoryPreview widget for store item cards:
+  - Created AccessoryPreview widget that renders only the accessory (without pet body)
+  - Uses CustomPaint with minimal PetLayoutData containing necessary anchors
+  - Creates default PetPaints with neutral beige/brown palette
+  - Creates default PetDna with all default values
+  - Uses static PetAnimParams (no animation in preview)
+  - Shows fallback icon (Icons.help_outline) if accessory not found
+  - Integrated into StoreItemCard: displays 64px preview on left side with 12px spacing
+  - Preview is properly scaled and centered using normalized coordinates
+- Files: accessory_preview.dart (new), store_item_card.dart
+
