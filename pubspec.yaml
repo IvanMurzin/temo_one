@@ -32,6 +32,7 @@ dev_dependencies:
   freezed: ^3.2.3
   json_serializable: ^6.11.2
   injectable_generator: ^2.9.1
+  image: ^4.7.2
 
 flutter:
   uses-material-design: true
@@ -44,3 +45,9 @@ flutter:
     - assets/rooms/play/
     - assets/images/minigame/catch_treates/
     - assets/store/
+    - assets/pet/
+    - assets/pet/body/
+    - assets/pet/ears/
+    - assets/pet/eyes/
+    - assets/pet/mouth/
+    - assets/pet/tail/

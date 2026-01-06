@@ -88,67 +88,39 @@ Map<String, dynamic> _$EquippedCosmeticsDtoToJson(
 
 _PetDnaDto _$PetDnaDtoFromJson(Map<String, dynamic> json) => _PetDnaDto(
   dnaVersion: (json['dnaVersion'] as num).toInt(),
-  palette: PetColorPaletteDto.fromJson(json['palette'] as Map<String, dynamic>),
   morphology: PetMorphologyDto.fromJson(
     json['morphology'] as Map<String, dynamic>,
   ),
   face: PetFaceDnaDto.fromJson(json['face'] as Map<String, dynamic>),
-  pattern: PetPatternDnaDto.fromJson(json['pattern'] as Map<String, dynamic>),
-  style: PetRenderStyleDto.fromJson(json['style'] as Map<String, dynamic>),
+  appearance: PetAppearanceDto.fromJson(
+    json['appearance'] as Map<String, dynamic>,
+  ),
 );
 
 Map<String, dynamic> _$PetDnaDtoToJson(_PetDnaDto instance) =>
     <String, dynamic>{
       'dnaVersion': instance.dnaVersion,
-      'palette': instance.palette,
       'morphology': instance.morphology,
       'face': instance.face,
-      'pattern': instance.pattern,
-      'style': instance.style,
+      'appearance': instance.appearance,
     };
 
-_PetColorPaletteDto _$PetColorPaletteDtoFromJson(Map<String, dynamic> json) =>
-    _PetColorPaletteDto(
-      base: (json['base'] as num).toInt(),
-      secondary: (json['secondary'] as num).toInt(),
-      accent: (json['accent'] as num).toInt(),
-      belly: (json['belly'] as num).toInt(),
-      muzzle: (json['muzzle'] as num).toInt(),
-      blush: (json['blush'] as num).toInt(),
-      eyeSclera: (json['eyeSclera'] as num).toInt(),
-      pupil: (json['pupil'] as num).toInt(),
-      pattern: (json['pattern'] as num).toInt(),
+_PetAppearanceDto _$PetAppearanceDtoFromJson(Map<String, dynamic> json) =>
+    _PetAppearanceDto(
+      paletteId: (json['paletteId'] as num).toInt(),
+      patternId: (json['patternId'] as num?)?.toInt() ?? 0,
+      appearanceSeed: (json['appearanceSeed'] as num).toInt(),
+      blushId: (json['blushId'] as num?)?.toInt() ?? 0,
+      styleVersion: (json['styleVersion'] as num?)?.toInt() ?? 1,
     );
 
-Map<String, dynamic> _$PetColorPaletteDtoToJson(_PetColorPaletteDto instance) =>
+Map<String, dynamic> _$PetAppearanceDtoToJson(_PetAppearanceDto instance) =>
     <String, dynamic>{
-      'base': instance.base,
-      'secondary': instance.secondary,
-      'accent': instance.accent,
-      'belly': instance.belly,
-      'muzzle': instance.muzzle,
-      'blush': instance.blush,
-      'eyeSclera': instance.eyeSclera,
-      'pupil': instance.pupil,
-      'pattern': instance.pattern,
-    };
-
-_PetRenderStyleDto _$PetRenderStyleDtoFromJson(Map<String, dynamic> json) =>
-    _PetRenderStyleDto(
-      outlineStrength: (json['outlineStrength'] as num).toDouble(),
-      shadowStrength: (json['shadowStrength'] as num).toDouble(),
-      highlightStrength: (json['highlightStrength'] as num).toDouble(),
-      blushStrength: (json['blushStrength'] as num).toDouble(),
-      detailLevel: (json['detailLevel'] as num).toInt(),
-    );
-
-Map<String, dynamic> _$PetRenderStyleDtoToJson(_PetRenderStyleDto instance) =>
-    <String, dynamic>{
-      'outlineStrength': instance.outlineStrength,
-      'shadowStrength': instance.shadowStrength,
-      'highlightStrength': instance.highlightStrength,
-      'blushStrength': instance.blushStrength,
-      'detailLevel': instance.detailLevel,
+      'paletteId': instance.paletteId,
+      'patternId': instance.patternId,
+      'appearanceSeed': instance.appearanceSeed,
+      'blushId': instance.blushId,
+      'styleVersion': instance.styleVersion,
     };
 
 _PetMorphologyDto _$PetMorphologyDtoFromJson(Map<String, dynamic> json) =>
@@ -207,20 +179,4 @@ Map<String, dynamic> _$PetFaceDnaDtoToJson(_PetFaceDnaDto instance) =>
       'cheekType': instance.cheekType,
       'muzzleType': instance.muzzleType,
       'muzzleSize': instance.muzzleSize,
-    };
-
-_PetPatternDnaDto _$PetPatternDnaDtoFromJson(Map<String, dynamic> json) =>
-    _PetPatternDnaDto(
-      patternType: json['patternType'] as String,
-      density: (json['density'] as num).toDouble(),
-      scale: (json['scale'] as num).toDouble(),
-      seedOffset: (json['seedOffset'] as num).toInt(),
-    );
-
-Map<String, dynamic> _$PetPatternDnaDtoToJson(_PetPatternDnaDto instance) =>
-    <String, dynamic>{
-      'patternType': instance.patternType,
-      'density': instance.density,
-      'scale': instance.scale,
-      'seedOffset': instance.seedOffset,
     };

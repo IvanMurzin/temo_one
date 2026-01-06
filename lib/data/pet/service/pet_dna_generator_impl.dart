@@ -1,57 +1,15 @@
 import 'package:injectable/injectable.dart';
 import 'package:temo_one/core/random/seeded_rng.dart';
+import 'package:temo_one/domain/pet/entity/pet_appearance.dart';
 import 'package:temo_one/domain/pet/entity/pet_dna.dart';
 import 'package:temo_one/domain/pet/service/pet_dna_generator.dart';
-import 'package:temo_one/domain/pet/value_object/argb_color.dart';
 import 'package:temo_one/domain/pet/value_object/pet_seed.dart';
-
-import 'color_math.dart';
 
 @LazySingleton(as: PetDnaGenerator)
 class PetDnaGeneratorImpl implements PetDnaGenerator {
   @override
   PetDna generate({required PetSeed seed, required int dnaVersion}) {
     final rng = SeededRng(seed.value);
-
-    // --- Palette: pleasant pastel/bright options (without "dirt")
-    final base = hslToArgb(
-      rng.doubleInRange(0, 360),
-      rng.doubleInRange(0.45, 0.75),
-      rng.doubleInRange(0.45, 0.62),
-    );
-    final secondary = hslToArgb(
-      rng.doubleInRange(0, 360),
-      rng.doubleInRange(0.30, 0.60),
-      rng.doubleInRange(0.35, 0.55),
-    );
-    final accent = hslToArgb(
-      rng.doubleInRange(0, 360),
-      rng.doubleInRange(0.55, 0.90),
-      rng.doubleInRange(0.55, 0.75),
-    );
-
-    final white = 0xFFFFFFFF;
-    final nearWhite = 0xFFF8F8F8;
-    final black = 0xFF000000;
-
-    final belly = lerpColor(base, white, 0.35);
-    final muzzle = lerpColor(belly, white, 0.15);
-    final blush = lerpColor(accent, 0xFFFFB3C7, 0.55); // soft pink
-    final sclera = nearWhite;
-    final pupil = lerpColor(black, base, 0.10);
-    final pattern = lerpColor(secondary, base, 0.30);
-
-    final palette = PetColorPalette(
-      base: ArgbColor(base),
-      secondary: ArgbColor(secondary),
-      accent: ArgbColor(accent),
-      belly: ArgbColor(belly),
-      muzzle: ArgbColor(muzzle),
-      blush: ArgbColor(blush),
-      eyeSclera: ArgbColor(sclera),
-      pupil: ArgbColor(pupil),
-      pattern: ArgbColor(pattern),
-    );
 
     // --- Morphology: make the "creature" cuter
     final bodyShape = rng.pick(BodyShape.values);
@@ -97,7 +55,11 @@ class PetDnaGeneratorImpl implements PetDnaGenerator {
       muzzleSize: rng.doubleInRange(0.48, 0.78),
     );
 
-    // --- Pattern: to make the creature more detailed
+    // --- Appearance: palette ID, pattern ID, blush, style version
+    final appearanceSeed = rng.intInRange(0, 1 << 31);
+    final paletteId = (seed.value ^ appearanceSeed).abs() % 256;
+    
+    // Pattern ID: pick pattern type and convert to ID
     final patternType = rng.pick([
       PatternType.none,
       PatternType.spots,
@@ -106,30 +68,23 @@ class PetDnaGeneratorImpl implements PetDnaGenerator {
       PatternType.speckles,
       PatternType.gradient,
     ]);
+    final patternId = patternType == PatternType.none ? 0 : patternType.index;
+    
+    final blushId = face.cheekType == CheekType.none ? 0 : face.cheekType.index;
 
-    final patternDna = PetPatternDna(
-      patternType: patternType,
-      density: rng.doubleInRange(0.22, 0.62),
-      scale: rng.doubleInRange(0.80, 1.60),
-      seedOffset: rng.intInRange(0, 1 << 31),
-    );
-
-    // --- Style: will affect the "fluffiness" in the painter
-    final style = PetRenderStyle(
-      outlineStrength: rng.doubleInRange(0.25, 0.50),
-      shadowStrength: rng.doubleInRange(0.30, 0.60),
-      highlightStrength: rng.doubleInRange(0.35, 0.70),
-      blushStrength: rng.doubleInRange(0.20, 0.55),
-      detailLevel: 1,
+    final appearance = PetAppearance(
+      paletteId: paletteId,
+      patternId: patternId,
+      appearanceSeed: appearanceSeed,
+      blushId: blushId,
+      styleVersion: 1,
     );
 
     return PetDna(
       dnaVersion: dnaVersion,
-      palette: palette,
       morphology: morphology,
       face: face,
-      pattern: patternDna,
-      style: style,
+      appearance: appearance,
     );
   }
 }

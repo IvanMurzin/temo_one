@@ -11,7 +11,7 @@ class PetReactionFxOverlay extends StatelessWidget {
   final ValueListenable<PetReaction?> reaction;
   final Offset anchorOffset;
 
-  /// Default offset from center of PetCanvas (280x280) to pet head.
+  /// Default offset from center of SpritePetView (280x280) to pet head.
   static const Offset defaultAnchorOffset = Offset(60, -60);
 
   const PetReactionFxOverlay({
@@ -29,7 +29,7 @@ class PetReactionFxOverlay extends StatelessWidget {
           return const SizedBox.shrink();
         }
 
-        // Transform.translate positions FX relative to center of Stack (which aligns with PetCanvas center).
+        // Transform.translate positions FX relative to center of Stack (which aligns with SpritePetView center).
         // Key(token) ensures animation restart even for identical reactions.
         return Transform.translate(
           offset: anchorOffset,

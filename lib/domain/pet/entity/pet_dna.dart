@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../value_object/argb_color.dart';
+import 'pet_appearance.dart';
 
 part 'pet_dna.freezed.dart';
 
@@ -26,50 +26,7 @@ enum TailType { none, short, long, fluffy, curl }
 
 enum PatternType { none, spots, stripes, speckles, gradient }
 
-/// --- Palette / style ---
-
-@freezed
-abstract class PetColorPalette with _$PetColorPalette {
-  const PetColorPalette._();
-
-  const factory PetColorPalette({
-    required ArgbColor base,
-    required ArgbColor secondary,
-    required ArgbColor accent,
-
-    /// Detailed colors for "mukha"
-    required ArgbColor belly,
-    required ArgbColor muzzle,
-    required ArgbColor blush,
-    required ArgbColor eyeSclera,
-    required ArgbColor pupil,
-    required ArgbColor pattern,
-  }) = _PetColorPalette;
-}
-
-@freezed
-abstract class PetRenderStyle with _$PetRenderStyle {
-  const PetRenderStyle._();
-
-  const factory PetRenderStyle({
-    /// 0..1 — how fat the outline is
-    @Default(0.35) double outlineStrength,
-
-    /// 0..1 — how strong the shadow under the pet is
-    @Default(0.45) double shadowStrength,
-
-    /// 0..1 — intensity of highlights/lighting
-    @Default(0.55) double highlightStrength,
-
-    /// 0..1 — intensity of blush
-    @Default(0.35) double blushStrength,
-
-    /// 0..2 — conditional detail level (for performance/low-end)
-    @Default(1) int detailLevel,
-  }) = _PetRenderStyle;
-}
-
-/// --- Morphology / face / pattern ---
+/// --- Morphology / face ---
 
 @freezed
 abstract class PetMorphology with _$PetMorphology {
@@ -128,24 +85,6 @@ abstract class PetFaceDna with _$PetFaceDna {
   }) = _PetFaceDna;
 }
 
-@freezed
-abstract class PetPatternDna with _$PetPatternDna {
-  const PetPatternDna._();
-
-  const factory PetPatternDna({
-    @Default(PatternType.none) PatternType patternType,
-
-    /// 0..1 pattern density
-    @Default(0.35) double density,
-
-    /// 0..2 scale of spots/stripes
-    @Default(1.0) double scale,
-
-    /// Additional seed only for pattern distribution (to not break when extending DNA)
-    @Default(0) int seedOffset,
-  }) = _PetPatternDna;
-}
-
 /// --- Root DNA ---
 
 @freezed
@@ -156,10 +95,8 @@ abstract class PetDna with _$PetDna {
     /// Important for migrations: change generator — increase version.
     @Default(1) int dnaVersion,
 
-    required PetColorPalette palette,
     required PetMorphology morphology,
     required PetFaceDna face,
-    required PetPatternDna pattern,
-    required PetRenderStyle style,
+    required PetAppearance appearance,
   }) = _PetDna;
 }

@@ -2,7 +2,7 @@ import "package:injectable/injectable.dart";
 import "package:temo_one/core/utils/result.dart";
 import "package:temo_one/data/game/datasource/game_local_datasource.dart";
 import "package:temo_one/data/game/mapper/game_mapper.dart";
-import "package:temo_one/data/game/migration/save_migrator.dart";
+import "package:temo_one/data/game/persistence/save_schema_version.dart";
 import "package:temo_one/domain/game/entity/game_state.dart";
 import "package:temo_one/domain/game/repository/game_repository.dart";
 
@@ -10,9 +10,8 @@ import "package:temo_one/domain/game/repository/game_repository.dart";
 class GameRepositoryImpl implements GameRepository {
   final GameLocalDataSource _ds;
   final GameMapper _mapper;
-  final SaveMigrator _migrator;
 
-  GameRepositoryImpl(this._ds, this._mapper, this._migrator);
+  GameRepositoryImpl(this._ds, this._mapper);
 
   @override
   AsyncResult<GameState?> read() async {
@@ -25,24 +24,22 @@ class GameRepositoryImpl implements GameRepository {
           return const Result.ok(null);
         }
 
-        // Migrate to latest version
-        final migrated = _migrator.migrate(rawJson);
-        if (migrated == null) {
-          // Corrupt/unreadable save: fallback strategy is to return null
-          // and let the caller recreate via EnsurePetExistsUseCase.
-          // This is safe because:
-          // 1. We don't overwrite the corrupt save silently
-          // 2. Caller (GameCubit) will create a fresh save
-          // 3. User loses progress but app doesn't crash
+        // Check schema version: if mismatch, clear save and return null
+        final version = rawJson["schemaVersion"] as int?;
+        if (version == null || version != kSaveSchemaVersion) {
+          // Schema mismatch: clear save and let caller recreate
+          await _ds.clear();
           return const Result.ok(null);
         }
 
-        // Map migrated DTO to domain
+        // Map DTO to domain
         try {
-          final gameState = _mapper.toDomain(migrated);
+          final saveDto = _ds.parseSaveDto(rawJson);
+          final gameState = _mapper.toDomain(saveDto);
           return Result.ok(gameState);
         } catch (_) {
-          // Mapping failed: treat as corrupt
+          // Parse/mapping failed: clear save and return null
+          await _ds.clear();
           return const Result.ok(null);
         }
       },

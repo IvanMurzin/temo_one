@@ -10,13 +10,23 @@ class GameLocalDataSource {
 
   GameLocalDataSource(this._store);
 
-  /// Reads raw JSON from storage (before migration).
+  /// Reads raw JSON from storage.
   AsyncResult<Map<String, dynamic>?> readRaw() async {
     return _store.readJson(StorageKeys.gameState);
+  }
+
+  /// Parses raw JSON to SaveGameDto.
+  SaveGameDto parseSaveDto(Map<String, dynamic> json) {
+    return SaveGameDto.fromJson(json);
   }
 
   /// Writes SaveGameDto to storage.
   AsyncResult<void> write(SaveGameDto dto) {
     return _store.writeJson(StorageKeys.gameState, dto.toJson());
+  }
+
+  /// Clears save from storage.
+  AsyncResult<void> clear() {
+    return _store.delete(StorageKeys.gameState);
   }
 }

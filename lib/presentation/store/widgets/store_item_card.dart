@@ -1,11 +1,9 @@
 import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
-import "package:temo_one/core/di/injection.dart";
 import "package:temo_one/domain/game/entity/game_config.dart";
 import "package:temo_one/domain/pet/entity/pet_cosmetics.dart";
 import "package:temo_one/presentation/game/bloc/game_cubit.dart";
 import "package:temo_one/presentation/game/bloc/game_state.dart";
-import "package:temo_one/presentation/pet/rendering/accessories/accessory_registry.dart";
 import "package:temo_one/presentation/store/widgets/accessory_preview.dart";
 
 /// Item card for store with preview image, price, status, and CTA button.
@@ -40,8 +38,8 @@ class StoreItemCard extends StatelessWidget {
           return const SizedBox.shrink();
         }
 
-        final registry = getIt<AccessoryRegistry>();
-        final registryFound = registry.byId(item.accessoryKey) != null;
+        // Item is available if it has an assetPath (sprite exists)
+        final hasAsset = item.assetPath != null && item.assetPath!.isNotEmpty;
 
         return _StoreItemCardContent(
           item: item,
@@ -49,7 +47,7 @@ class StoreItemCard extends StatelessWidget {
           owned: itemState.owned,
           isEquipped: itemState.isEquipped,
           canAfford: itemState.canAfford,
-          registryFound: registryFound,
+          hasAsset: hasAsset,
         );
       },
     );
@@ -103,7 +101,7 @@ class _StoreItemCardContent extends StatelessWidget {
     required this.owned,
     required this.isEquipped,
     required this.canAfford,
-    required this.registryFound,
+    required this.hasAsset,
   });
 
   final ShopItem item;
@@ -111,7 +109,7 @@ class _StoreItemCardContent extends StatelessWidget {
   final bool owned;
   final bool isEquipped;
   final bool canAfford;
-  final bool registryFound;
+  final bool hasAsset;
 
   static const double _previewSize = 64.0;
   static const double _spacingSmall = 12.0;
@@ -139,7 +137,11 @@ class _StoreItemCardContent extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Center(
-            child: AccessoryPreview(accessoryId: item.accessoryKey, size: _previewSize),
+            child: AccessoryPreview(
+              accessoryId: item.accessoryKey,
+              size: _previewSize,
+              assetPath: item.assetPath,
+            ),
           ),
           const SizedBox(width: _spacingSmall),
           Expanded(
@@ -151,8 +153,8 @@ class _StoreItemCardContent extends StatelessWidget {
                 const SizedBox(height: _spacingSmall),
                 _buildPrice(theme, colorScheme),
                 const SizedBox(height: _spacingSmall),
-                if (!registryFound) _buildSoonBadge(theme, colorScheme),
-                if (registryFound && (owned || isEquipped)) _buildStatusBadge(theme, colorScheme),
+                if (!hasAsset) _buildSoonBadge(theme, colorScheme),
+                if (hasAsset && (owned || isEquipped)) _buildStatusBadge(theme, colorScheme),
               ],
             ),
           ),
@@ -238,7 +240,7 @@ class _StoreItemCardContent extends StatelessWidget {
     ColorScheme colorScheme,
     ThemeData theme,
   ) {
-    if (!registryFound) {
+    if (!hasAsset) {
       return _buildDisabledButton(colorScheme, theme);
     }
 

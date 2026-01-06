@@ -1407,3 +1407,307 @@
   - Centered accessory preview images in cards
 - Files: store_screen.dart, store_item_card.dart, accessory_preview.dart
 
+## Task: Add Sprite Pet Renderer (PNG stack-based)
+- Added pet asset paths to pubspec.yaml:
+  - assets/pet/, assets/pet/body/, assets/pet/ears/, assets/pet/eyes/, assets/pet/mouth/, assets/pet/tail/
+- Created SpritePetAssets (sprite_pet_assets.dart):
+  - Maps PetDna to asset paths using enum.index % count (deterministic)
+  - Methods: body(), ears(), eyes(), mouth(), tail() (returns null for TailType.none)
+  - Handles all DNA enums: BodyShape, EarType, EyeType, MouthType, TailType
+- Created SpritePetStackConfig (sprite_pet_stack_config.dart):
+  - SpritePartXform class: alignment, offset, scale, rotation for each part
+  - SpritePetStackConfig: default positions/scales for tail, body, ears, eyes, mouth
+  - Configurable for manual tuning of part positions
+- Created SpritePetView widget (sprite_pet_view.dart):
+  - Stack-based rendering using Image.asset for each part
+  - Layering: tail (back) → body → ears → eyes → mouth
+  - Transform chain: Align → Translate → Rotate → Scale for each part
+  - Error handling: shows red placeholder with asset path on load failure
+  - Fixed size container (280x280 default)
+- Updated PetHost:
+  - Added useSpriteRenderer parameter (defaults to false)
+  - Conditional rendering: SpritePetView if useSpriteRenderer=true, PetCanvas otherwise
+  - Both wrapped in RepaintBoundary for performance
+  - FX overlay and micro-move animations work with both renderers
+- Enabled sprite renderer in RoomShellPage:
+  - Set useSpriteRenderer: true in PetHost (temporarily for testing)
+- All code follows project architecture:
+  - No Flutter imports in domain layer
+  - Deterministic DNA → asset mapping
+  - No breaking changes to existing PetCanvas renderer
+- Files: pubspec.yaml, sprite_pet_assets.dart (new), sprite_pet_stack_config.dart (new), sprite_pet_view.dart (new), pet_host.dart, room_shell_page.dart
+
+## Task: Remove Legacy PetCanvas Renderer (R0-1)
+- Removed PetCanvas widget file (lib/presentation/pet/widget/pet_canvas.dart)
+- Removed entire rendering/ directory (pet paint-based rendering system)
+  - All layers, painters, layout, style, patterns, accessories paint code
+  - PetRenderer and all CustomPainter-based rendering
+- Updated PetHost:
+  - Removed useSpriteRenderer parameter
+  - Always uses SpritePetView (no conditional rendering)
+  - Removed PetCanvas import and usage
+  - Updated comments to reference SpritePetView instead of PetCanvas
+- Updated room_shell_page.dart:
+  - Removed useSpriteRenderer parameter from PetHost
+- Created minimal AccessoryRegistry stub:
+  - New location: lib/presentation/pet/accessories/accessory_registry.dart
+  - Tracks accessory IDs and slots (no paint functionality)
+  - Used by store and debug panels for existence checks
+- Fixed broken imports:
+  - store_item_card.dart: uses new AccessoryRegistry
+  - pet_cosmetics_debug_panel.dart: uses new AccessoryRegistry
+  - accessory_preview.dart: simplified to show placeholder icon (paint preview removed)
+- Updated comments in pet_reaction_fx_overlay.dart to reference SpritePetView
+- Verified: flutter analyze passes (no errors, only info-level warnings)
+- No remaining references to PetCanvas or pet_renderer in codebase
+- FX overlay and micro-move animations continue to work with SpritePetView
+- Files changed: pet_host.dart, room_shell_page.dart, pet_reaction_fx_overlay.dart, store_item_card.dart, pet_cosmetics_debug_panel.dart, accessory_preview.dart
+- Files deleted: pet_canvas.dart, entire rendering/ directory
+- Files created: accessories/accessory_registry.dart (minimal stub)
+
+## Task: Replace Accessory.paint Previews with Sprite/Placeholder (R0-2)
+- Updated AccessoryPreview widget to sprite-first approach:
+  - Added optional assetPath parameter
+  - If assetPath provided: loads Image.asset with error fallback to placeholder
+  - If no assetPath: shows "Soon" style placeholder (neutral container with subtle border)
+  - Placeholder uses muted colors and icon (check_circle_outline if exists, help_outline otherwise)
+- Verified no references to Accessory.paint() remain in codebase:
+  - No paint() calls related to accessories
+  - Only paint() calls are in minigame components (unrelated)
+- Store UI unchanged:
+  - Layout sections by slots unchanged
+  - Buy/Equip/Unequip buttons unchanged
+  - StoreItemCard uses AccessoryPreview with placeholder (no assetPath in ShopItem yet)
+- No old preview helper files found (no accessory_thumbnail, pet_preview_layout for accessories)
+- Verified: flutter analyze passes for store code
+- Files changed: accessory_preview.dart
+- Files unchanged: store_item_card.dart, store_screen.dart, store_section.dart (already using AccessoryPreview)
+
+## Task: Remove Accessory Painter Implementation (R0-3)
+- Cleaned up AccessoryRegistry:
+  - Removed unused `byId()` method (no references found)
+  - Removed unused logger import (was only used in removed byId method)
+  - Registry now only contains: exists(), slotById(), idsBySlot()
+- Verified no accessory painter files remain:
+  - All painter classes were removed with rendering/ directory in R0-1
+  - No references to BowAccessory, GlassesAccessory, WristbandsAccessory classes
+  - No references to Accessory.paint() method
+  - No dangling imports related to accessory painters
+- Verified: flutter analyze passes (no errors, only unrelated info-level warnings)
+- Files changed: accessory_registry.dart (removed unused code)
+- No files deleted (all painter code already removed in R0-1)
+
+## Task: PetDna v2 + Save Migration (DNA1-1)
+- Created PetAppearance class in domain:
+  - Fields: paletteId, patternId (0=none), appearanceSeed, blushId (0=none), styleVersion (default 1)
+  - Pure domain class (no Flutter imports)
+  - Freezed with json_serializable
+- Added appearance field to PetDna:
+  - Required field in PetDna factory
+  - Updated freezed part file
+- Updated PetDnaDto:
+  - Added nullable PetAppearanceDto? appearance (for migration from v1)
+  - Created PetAppearanceDto with same fields as domain
+- Updated pet_mapper with migration logic:
+  - _dnaToDomain now accepts seed parameter
+  - If appearance is null in DTO (old save): calls _migrateAppearance()
+  - Migration is deterministic: uses seed ^ patternSeedOffset for appearanceSeed
+  - Computes paletteId, patternId, blushId via modulo operations
+  - Sets styleVersion=1 for migrated appearances
+- Updated PetDnaGenerator:
+  - Generates appearance for new pets
+  - paletteId from seed ^ appearanceSeed
+  - patternId from patternType (0 if none)
+  - blushId from cheekType (0 if none)
+  - appearanceSeed from RNG
+- Verified: flutter analyze passes (only unrelated info-level warnings)
+- Files changed: pet_appearance.dart (new), pet_dna.dart, pet_dto.dart, pet_mapper.dart, pet_dna_generator_impl.dart
+- Files generated: pet_appearance.freezed.dart, pet_dto.freezed.dart (updated)
+
+## Task: Lock vNext PetDna Contract (RESET0-1)
+- Removed old fields from PetDna domain:
+  - Removed PetColorPalette palette
+  - Removed PetPatternDna pattern
+  - Removed PetRenderStyle style
+  - Removed PetColorPalette, PetPatternDna, PetRenderStyle classes from domain
+- New PetDna structure (render-first, minimal):
+  - dnaVersion (int, default 1)
+  - PetMorphology morphology (body/ears/tail)
+  - PetFaceDna face (eyes/mouth)
+  - PetAppearance appearance (paletteId, patternId, blushId, appearanceSeed, styleVersion)
+- Updated PetDnaDto:
+  - Removed palette, pattern, style fields
+  - Removed PetColorPaletteDto, PetPatternDnaDto, PetRenderStyleDto classes
+  - Now only contains: dnaVersion, morphology, face, appearance
+- Updated pet_mapper:
+  - Removed all palette/pattern/style mapping code
+  - Simplified _dnaToDomain and _dnaToDto to only map new structure
+  - Removed migration logic (no dual-write, clean break)
+- Updated PetDnaGenerator:
+  - Removed palette generation (color math)
+  - Removed pattern generation (PetPatternDna)
+  - Removed style generation (PetRenderStyle)
+  - Only generates: morphology, face, appearance
+  - Appearance patternId derived from PatternType enum selection
+- Verified: flutter analyze passes (no errors, only unrelated info-level warnings)
+- No remaining references to removed types (PetColorPalette, PetPatternDna, PetRenderStyle)
+- Domain remains pure (no Flutter imports)
+- Files changed: pet_dna.dart, pet_dto.dart, pet_mapper.dart, pet_dna_generator_impl.dart
+- Files deleted: PetColorPalette, PetPatternDna, PetRenderStyle classes (removed from pet_dna.dart)
+- Files deleted: PetColorPaletteDto, PetPatternDnaDto, PetRenderStyleDto classes (removed from pet_dto.dart)
+
+## Task: Delete Dead Domain Types (RESET1-2)
+- Verified no references to removed types:
+  - PetColorPalette: no references found
+  - PetPatternDna: no references found
+  - PetRenderStyle: no references found
+- Removed dead code from old palette system:
+  - Deleted lib/domain/pet/value_object/argb_color.dart (ArgbColor class - unused)
+  - Deleted lib/data/pet/service/color_math.dart (color utility functions - unused)
+- PatternType enum kept (still used in pet_dna_generator_impl.dart for patternId generation)
+- Verified: flutter analyze passes (no errors)
+- No dangling imports or broken references
+- Domain and data layers clean
+- Files deleted: argb_color.dart, color_math.dart
+- Files unchanged: pet_dna.dart, pet_dto.dart, pet_mapper.dart (already cleaned in RESET0-1)
+
+## Task: Rebuild SpritePetAssets from New PetDna Only (RESET2-1)
+- Updated SpritePetView layer order:
+  - Fixed Stack children order: tail → body → ears → eyes → mouth (was: tail → ears → body → eyes → mouth)
+  - All transforms come from SpritePetStackConfig (no hardcoded values)
+- Updated SpritePetAssets:
+  - Already using only new PetDna structure (morphology/face/appearance)
+  - body() uses dna.morphology.bodyShape
+  - ears() uses dna.morphology.earType
+  - eyes() uses dna.face.eyeType
+  - mouth() uses dna.face.mouthType
+  - tail() uses dna.morphology.tailType (returns null for TailType.none)
+- Updated comments:
+  - SpritePetAssets: clarified it uses morphology/face/appearance
+  - SpritePetView: documented layer order and transform source
+- Verified: no old enum references (PetColorPalette, PetPatternDna, PetRenderStyle)
+- Verified: no migration/adapter code
+- Verified: flutter analyze passes (no errors)
+- Files changed: sprite_pet_assets.dart, sprite_pet_view.dart
+- Files unchanged: sprite_pet_stack_config.dart (already correct)
+
+## Task: Implement Palette Tint + Blush/Pattern Overlays (RESET2-2)
+- Created pet_palettes.dart:
+  - Constant list of 16 color palettes (kPetPalettes)
+  - getPaletteColor() function: paletteId % kPetPalettes.length (deterministic)
+  - Palettes: warm beige, soft pink, pastel blue, mint green, lavender, peach, sky blue, soft yellow, rose, aqua, cream, lilac, coral, turquoise, apricot, periwinkle
+- Updated SpritePetView:
+  - Added palette tinting via ColorFiltered with BlendMode.color
+  - Tint applied to: body, ears, tail (not eyes/mouth)
+  - Uses appearance.paletteId to select palette color
+- Added overlay system:
+  - Pattern overlays: after body, if patternId > 0
+  - Blush overlays: after pattern, if blushId > 0
+  - Overlay asset paths: overlay_pattern_{patternId}.png, overlay_blush_{blushId}.png
+  - Blush IDs offset by 10 to distinguish from patterns
+- Updated layer order:
+  - tail (tinted) → body (tinted) → pattern overlay → ears (tinted) → blush overlay → eyes → mouth
+- Updated pubspec.yaml:
+  - Added assets/pet/overlays/ directory
+- Created assets/pet/overlays/ directory (empty, ready for overlay PNGs)
+- Verified: flutter analyze passes (no errors)
+- No CPU pixel transformations - all GPU-based (ColorFiltered)
+- Deterministic: paletteId/patternId/blushId → visual appearance
+- Files changed: sprite_pet_view.dart, pubspec.yaml
+- Files created: pet_palettes.dart, assets/pet/overlays/ directory
+
+## Task: Replace AccessoryRegistry with Config-Driven Assets (RESET3-1)
+- Added assetPath field to ShopItem:
+  - Domain: ShopItem now has optional String? assetPath
+  - DTO: ShopItemDto now has optional String? assetPath
+  - Updated mappers to include assetPath
+- Updated game_config.json:
+  - Added assetPath to all shop items (e.g., "assets/pet/accessories/bow_cute.png")
+  - All 8 items now have assetPath defined
+- Updated AccessoryPreview:
+  - Removed AccessoryRegistry dependency
+  - Uses assetPath parameter directly (no registry lookup)
+  - Placeholder shows help_outline icon (no existence check)
+- Updated StoreItemCard:
+  - Removed AccessoryRegistry dependency
+  - Uses item.assetPath to determine if item has sprite (hasAsset)
+  - Passes assetPath to AccessoryPreview
+  - Replaced registryFound with hasAsset
+- Updated PetCosmeticsDebugPanel:
+  - Removed AccessoryRegistry dependency
+  - Gets shop items from GameState.configSnapshot.shop.items
+  - Filters items by slot ("head", "face", "paws") for dropdowns
+- Updated SpritePetView:
+  - Added shopItems parameter (List<ShopItem>)
+  - Renders equipped accessories as overlays
+  - Looks up shop item by accessoryKey from equipped cosmetics
+  - Renders accessories in slot order: back → paws → head → face → hand
+  - Uses same transforms as corresponding pet parts
+- Updated PetHost:
+  - Passes shopItems from GameState.configSnapshot.shop.items to SpritePetView
+- Deleted AccessoryRegistry:
+  - Removed lib/presentation/pet/accessories/accessory_registry.dart
+  - No hardcoded lists of accessories - all driven by config
+- Verified: flutter analyze passes (only unrelated info-level warnings)
+- No references to AccessoryRegistry remain
+- Accessories are now fully config-driven
+- Files changed: game_config.dart, game_config_dto.dart, game_mapper.dart, game_config.json, accessory_preview.dart, store_item_card.dart, pet_cosmetics_debug_panel.dart, sprite_pet_view.dart, pet_host.dart
+- Files deleted: accessory_registry.dart
+
+## Task: Replace PNG Overlays with Procedural Overlays (FIX-OVERLAY-1)
+- Created SpritePetOverlays widget:
+  - Procedurally renders pattern and blush overlays (no PNG assets)
+  - API: SpritePetOverlays({required PetAppearance appearance, required SpritePartXform xform, required Color furColor})
+  - Uses CustomPaint with _OverlayPainter
+- Pattern rendering (patternId 1-4):
+  - patternId 1 (spots): 6-10 ellipses with random positions/sizes, deterministic from appearanceSeed
+  - patternId 2 (stripes): 4-6 rotated stripes, deterministic angle and positions
+  - patternId 3 (speckles): 20-35 small dots scattered across body
+  - patternId 4 (gradient): radial gradient overlay with random center
+  - All patterns use furColor.withOpacity(0.15-0.25) for subtle effect
+- Blush rendering (blushId > 0):
+  - Two positioned ellipses on cheeks (left and right of face center)
+  - Uses RadialGradient for soft fade
+  - Color: lerp between furColor and soft pink (30% pink), opacity 0.2
+  - Position: 25% from center horizontally, slightly below center vertically
+- Updated SpritePetView:
+  - Removed _buildOverlay() method (PNG asset loading)
+  - Replaced overlay Image.asset calls with SpritePetOverlays widget
+  - Overlays positioned after body, before ears (as specified)
+  - Uses paletteColor (furColor) from appearance.paletteId
+- Removed overlay assets:
+  - Deleted assets/pet/overlays/ directory
+  - Removed assets/pet/overlays/ from pubspec.yaml
+- Verified: flutter analyze passes (no errors)
+- No references to overlay_pattern_ or overlay_blush_ PNG paths
+- Deterministic: different patternId/blushId/appearanceSeed produce different visual patterns
+- Files changed: sprite_pet_view.dart, pubspec.yaml
+- Files created: sprite_pet_overlays.dart
+- Files deleted: assets/pet/overlays/ directory
+
+## Task: Implement SaveSchemaVersion + Hard Reset Loader (RESET1-1)
+- Created save schema version constant:
+  - lib/data/game/persistence/save_schema_version.dart
+  - const int kSaveSchemaVersion = 2
+- Updated GameRepositoryImpl.read():
+  - Checks schemaVersion from raw JSON
+  - If version is null or != kSaveSchemaVersion: calls _ds.clear() and returns null
+  - If parse/mapping fails: clears save and returns null
+  - No migration logic - hard reset on mismatch
+- Updated GameMapper.toSaveDto():
+  - Always writes kSaveSchemaVersion (replaced SaveMigrator.latestVersion)
+  - Removed SaveMigrator import
+- Updated GameLocalDataSource:
+  - Added parseSaveDto() method for parsing JSON to DTO
+  - Added clear() method for deleting save
+  - Updated comment (removed "before migration")
+- Removed SaveMigrator completely:
+  - Deleted lib/data/game/migration/save_migrator.dart
+  - Removed all migration logic from repository
+- PetAppearanceDto already required (not nullable) - no changes needed
+- Verified: flutter analyze passes (no errors, only unrelated info-level warnings)
+- No remaining migration code in save/load path
+- Files changed: game_repository_impl.dart, game_local_datasource.dart, game_mapper.dart
+- Files created: save_schema_version.dart
+- Files deleted: save_migrator.dart
+

@@ -18,7 +18,6 @@ abstract class GameConfigDto with _$GameConfigDto {
   factory GameConfigDto.fromJson(Map<String, dynamic> json) => _$GameConfigDtoFromJson(json);
 
   /// Default configuration DTO (matches GameConfig.defaults()).
-  /// Used in migration when configSnapshot is missing from old saves.
   factory GameConfigDto.defaults() => const GameConfigDto(
     decay: DecayConfigDto(hungerPerHour: 5.0, dirtinessPerHour: 3.0, boredomPerHour: 4.0),
     thresholds: ThresholdsConfigDto(
@@ -123,6 +122,7 @@ abstract class ShopItemDto with _$ShopItemDto {
     required int priceSoft,
     required String slot,
     required String accessoryKey,
+    String? assetPath,
   }) = _ShopItemDto;
 
   factory ShopItemDto.fromJson(Map<String, dynamic> json) => _$ShopItemDtoFromJson(json);

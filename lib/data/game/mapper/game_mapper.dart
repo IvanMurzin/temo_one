@@ -3,7 +3,7 @@ import "package:temo_one/data/game/dto/game_config_dto.dart";
 import "package:temo_one/data/game/dto/inventory_dto.dart";
 import "package:temo_one/data/game/dto/save_game_dto.dart";
 import "package:temo_one/data/game/dto/wallet_dto.dart";
-import "package:temo_one/data/game/migration/save_migrator.dart";
+import "package:temo_one/data/game/persistence/save_schema_version.dart";
 import "package:temo_one/data/pet/mapper/pet_mapper.dart";
 import "package:temo_one/domain/game/entity/game_config.dart";
 import "package:temo_one/domain/game/entity/game_state.dart";
@@ -17,7 +17,7 @@ class GameMapper {
   GameMapper(this._petMapper);
 
   /// Converts SaveGameDto (persisted format) to domain GameState.
-  /// configSnapshot is always present (required in SaveGameDto, injected by migrator if missing).
+  /// configSnapshot is always present (required in SaveGameDto).
   GameState toDomain(SaveGameDto dto) {
     return GameState(
       pet: _petMapper.toDomain(dto.pet),
@@ -33,7 +33,7 @@ class GameMapper {
   /// configSnapshot is always present (required in GameState).
   SaveGameDto toSaveDto(GameState state) {
     return SaveGameDto(
-      schemaVersion: SaveMigrator.latestVersion,
+      schemaVersion: kSaveSchemaVersion,
       pet: _petMapper.toDto(state.pet),
       wallet: WalletDto(softCurrency: state.wallet.softCurrency),
       inventory: InventoryDto(items: state.inventory.items),
@@ -80,6 +80,7 @@ class GameMapper {
                 priceSoft: item.priceSoft,
                 slot: item.slot,
                 accessoryKey: item.accessoryKey,
+                assetPath: item.assetPath,
               ),
             )
             .toList(),
@@ -142,6 +143,7 @@ class GameMapper {
                 priceSoft: item.priceSoft,
                 slot: item.slot,
                 accessoryKey: item.accessoryKey,
+                assetPath: item.assetPath,
               ),
             )
             .toList(),

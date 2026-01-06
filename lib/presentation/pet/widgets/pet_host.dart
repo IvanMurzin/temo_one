@@ -8,9 +8,9 @@ import "package:temo_one/presentation/game/bloc/game_cubit.dart";
 import "package:temo_one/presentation/game/bloc/game_state.dart";
 import "package:temo_one/presentation/pet/reactions/pet_reaction.dart";
 import "package:temo_one/presentation/pet/reactions/pet_reaction_controller.dart";
-import "package:temo_one/presentation/pet/widget/pet_canvas.dart";
 import "package:temo_one/presentation/pet/widget/pet_state_badges.dart";
 import "package:temo_one/presentation/pet/widgets/pet_reaction_fx_overlay.dart";
+import "package:temo_one/presentation/pet/widgets/sprite_pet_view.dart";
 
 /// Compact view model for badges rendering.
 /// Contains only the data needed for PetStateBadges to avoid unnecessary rebuilds.
@@ -41,7 +41,7 @@ class _BadgesVm {
   int get hashCode => Object.hash(hunger, dirtiness, boredom, thresholds);
 }
 
-/// Hosts a single PetCanvas instance and animates its position/scale between rooms.
+/// Hosts a single SpritePetView instance and animates its position/scale between rooms.
 /// Applies micro-move animations based on pet reactions.
 class PetHost extends StatefulWidget {
   final int currentRoomIndex;
@@ -155,21 +155,21 @@ class _PetHostState extends State<PetHost> with SingleTickerProviderStateMixin {
             final alignment = _getAlignmentForRoom(widget.currentRoomIndex);
             final scale = _getScaleForRoom(widget.currentRoomIndex);
 
-            // PetCanvas is stable child - doesn't rebuild when badges data changes
-            final petCanvas = RepaintBoundary(
-              child: PetCanvas(
+            // SpritePetView - stable child - doesn't rebuild when badges data changes
+            final petRenderWidget = RepaintBoundary(
+              child: SpritePetView(
                 pet: pet,
-                config: gameState.configSnapshot,
-                animationsEnabled: true, // Always enabled - pause only on app background
+                size: 280,
+                shopItems: gameState.configSnapshot.shop.items,
               ),
             );
 
-            // Content: PetCanvas + FX overlay (FX moves together with micro-move animations).
+            // Content: SpritePetView + FX overlay (FX moves together with micro-move animations).
             final content = Stack(
               alignment: Alignment.center,
               children: [
-                petCanvas,
-                // FX overlay positioned relative to center of Stack (aligns with PetCanvas center).
+                petRenderWidget,
+                // FX overlay positioned relative to center of Stack (aligns with SpritePetView center).
                 Center(child: PetReactionFxOverlay(reaction: widget.reactionController)),
               ],
             );
@@ -248,7 +248,6 @@ class _PetHostState extends State<PetHost> with SingleTickerProviderStateMixin {
                               ),
                             ),
                           ),
-                          // Accessories are rendered in PetRenderer (inside PetCanvas)
                           // Status overlays (below) - rebuilds only when badgesVm changes
                           // Cover entire screen, use Transform to position badges relative to pet
                           if (badgesVm != null)

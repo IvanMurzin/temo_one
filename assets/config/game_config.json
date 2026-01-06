@@ -33,56 +33,64 @@
         "title": "Cute Bow",
         "priceSoft": 50,
         "slot": "head",
-        "accessoryKey": "bow.cute"
+        "accessoryKey": "bow.cute",
+        "assetPath": "assets/pet/accessories/bow_cute.png"
       },
       {
         "id": "glasses.round",
         "title": "Round Glasses",
         "priceSoft": 75,
         "slot": "face",
-        "accessoryKey": "glasses.round"
+        "accessoryKey": "glasses.round",
+        "assetPath": "assets/pet/accessories/glasses_round.png"
       },
       {
         "id": "paws.wristbands",
         "title": "Wristbands",
         "priceSoft": 30,
         "slot": "paws",
-        "accessoryKey": "paws.wristbands"
+        "accessoryKey": "paws.wristbands",
+        "assetPath": "assets/pet/accessories/wristbands.png"
       },
       {
         "id": "bow.elegant",
         "title": "Elegant Bow",
         "priceSoft": 80,
         "slot": "head",
-        "accessoryKey": "bow.elegant"
+        "accessoryKey": "bow.elegant",
+        "assetPath": "assets/pet/accessories/bow_elegant.png"
       },
       {
         "id": "glasses.sunglasses",
         "title": "Sunglasses",
         "priceSoft": 100,
         "slot": "face",
-        "accessoryKey": "glasses.sunglasses"
+        "accessoryKey": "glasses.sunglasses",
+        "assetPath": "assets/pet/accessories/glasses_sunglasses.png"
       },
       {
         "id": "paws.anklets",
         "title": "Anklets",
         "priceSoft": 40,
         "slot": "paws",
-        "accessoryKey": "paws.anklets"
+        "accessoryKey": "paws.anklets",
+        "assetPath": "assets/pet/accessories/anklets.png"
       },
       {
         "id": "back.cape",
         "title": "Cape",
         "priceSoft": 120,
         "slot": "back",
-        "accessoryKey": "back.cape"
+        "accessoryKey": "back.cape",
+        "assetPath": "assets/pet/accessories/cape.png"
       },
       {
         "id": "hand.ring",
         "title": "Ring",
         "priceSoft": 60,
         "slot": "hand",
-        "accessoryKey": "hand.ring"
+        "accessoryKey": "hand.ring",
+        "assetPath": "assets/pet/accessories/ring.png"
       }
     ]
   },

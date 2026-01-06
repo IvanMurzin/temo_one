@@ -1773,7 +1773,7 @@ $MinigameRewardsConfigDtoCopyWith<$Res> get minigame {
 /// @nodoc
 mixin _$ShopItemDto {
 
- String get id; String get title; int get priceSoft; String get slot; String get accessoryKey;
+ String get id; String get title; int get priceSoft; String get slot; String get accessoryKey; String? get assetPath;
 /// Create a copy of ShopItemDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1786,16 +1786,16 @@ $ShopItemDtoCopyWith<ShopItemDto> get copyWith => _$ShopItemDtoCopyWithImpl<Shop
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ShopItemDto&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.priceSoft, priceSoft) || other.priceSoft == priceSoft)&&(identical(other.slot, slot) || other.slot == slot)&&(identical(other.accessoryKey, accessoryKey) || other.accessoryKey == accessoryKey));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ShopItemDto&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.priceSoft, priceSoft) || other.priceSoft == priceSoft)&&(identical(other.slot, slot) || other.slot == slot)&&(identical(other.accessoryKey, accessoryKey) || other.accessoryKey == accessoryKey)&&(identical(other.assetPath, assetPath) || other.assetPath == assetPath));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,priceSoft,slot,accessoryKey);
+int get hashCode => Object.hash(runtimeType,id,title,priceSoft,slot,accessoryKey,assetPath);
 
 @override
 String toString() {
-  return 'ShopItemDto(id: $id, title: $title, priceSoft: $priceSoft, slot: $slot, accessoryKey: $accessoryKey)';
+  return 'ShopItemDto(id: $id, title: $title, priceSoft: $priceSoft, slot: $slot, accessoryKey: $accessoryKey, assetPath: $assetPath)';
 }
 
 
@@ -1806,7 +1806,7 @@ abstract mixin class $ShopItemDtoCopyWith<$Res>  {
   factory $ShopItemDtoCopyWith(ShopItemDto value, $Res Function(ShopItemDto) _then) = _$ShopItemDtoCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, int priceSoft, String slot, String accessoryKey
+ String id, String title, int priceSoft, String slot, String accessoryKey, String? assetPath
 });
 
 
@@ -1823,14 +1823,15 @@ class _$ShopItemDtoCopyWithImpl<$Res>
 
 /// Create a copy of ShopItemDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? priceSoft = null,Object? slot = null,Object? accessoryKey = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? priceSoft = null,Object? slot = null,Object? accessoryKey = null,Object? assetPath = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,priceSoft: null == priceSoft ? _self.priceSoft : priceSoft // ignore: cast_nullable_to_non_nullable
 as int,slot: null == slot ? _self.slot : slot // ignore: cast_nullable_to_non_nullable
 as String,accessoryKey: null == accessoryKey ? _self.accessoryKey : accessoryKey // ignore: cast_nullable_to_non_nullable
-as String,
+as String,assetPath: freezed == assetPath ? _self.assetPath : assetPath // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -1915,10 +1916,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  int priceSoft,  String slot,  String accessoryKey)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  int priceSoft,  String slot,  String accessoryKey,  String? assetPath)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ShopItemDto() when $default != null:
-return $default(_that.id,_that.title,_that.priceSoft,_that.slot,_that.accessoryKey);case _:
+return $default(_that.id,_that.title,_that.priceSoft,_that.slot,_that.accessoryKey,_that.assetPath);case _:
   return orElse();
 
 }
@@ -1936,10 +1937,10 @@ return $default(_that.id,_that.title,_that.priceSoft,_that.slot,_that.accessoryK
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  int priceSoft,  String slot,  String accessoryKey)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  int priceSoft,  String slot,  String accessoryKey,  String? assetPath)  $default,) {final _that = this;
 switch (_that) {
 case _ShopItemDto():
-return $default(_that.id,_that.title,_that.priceSoft,_that.slot,_that.accessoryKey);case _:
+return $default(_that.id,_that.title,_that.priceSoft,_that.slot,_that.accessoryKey,_that.assetPath);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1956,10 +1957,10 @@ return $default(_that.id,_that.title,_that.priceSoft,_that.slot,_that.accessoryK
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  int priceSoft,  String slot,  String accessoryKey)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  int priceSoft,  String slot,  String accessoryKey,  String? assetPath)?  $default,) {final _that = this;
 switch (_that) {
 case _ShopItemDto() when $default != null:
-return $default(_that.id,_that.title,_that.priceSoft,_that.slot,_that.accessoryKey);case _:
+return $default(_that.id,_that.title,_that.priceSoft,_that.slot,_that.accessoryKey,_that.assetPath);case _:
   return null;
 
 }
@@ -1971,7 +1972,7 @@ return $default(_that.id,_that.title,_that.priceSoft,_that.slot,_that.accessoryK
 @JsonSerializable()
 
 class _ShopItemDto implements ShopItemDto {
-  const _ShopItemDto({required this.id, required this.title, required this.priceSoft, required this.slot, required this.accessoryKey});
+  const _ShopItemDto({required this.id, required this.title, required this.priceSoft, required this.slot, required this.accessoryKey, this.assetPath});
   factory _ShopItemDto.fromJson(Map<String, dynamic> json) => _$ShopItemDtoFromJson(json);
 
 @override final  String id;
@@ -1979,6 +1980,7 @@ class _ShopItemDto implements ShopItemDto {
 @override final  int priceSoft;
 @override final  String slot;
 @override final  String accessoryKey;
+@override final  String? assetPath;
 
 /// Create a copy of ShopItemDto
 /// with the given fields replaced by the non-null parameter values.
@@ -1993,16 +1995,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShopItemDto&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.priceSoft, priceSoft) || other.priceSoft == priceSoft)&&(identical(other.slot, slot) || other.slot == slot)&&(identical(other.accessoryKey, accessoryKey) || other.accessoryKey == accessoryKey));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShopItemDto&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.priceSoft, priceSoft) || other.priceSoft == priceSoft)&&(identical(other.slot, slot) || other.slot == slot)&&(identical(other.accessoryKey, accessoryKey) || other.accessoryKey == accessoryKey)&&(identical(other.assetPath, assetPath) || other.assetPath == assetPath));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,priceSoft,slot,accessoryKey);
+int get hashCode => Object.hash(runtimeType,id,title,priceSoft,slot,accessoryKey,assetPath);
 
 @override
 String toString() {
-  return 'ShopItemDto(id: $id, title: $title, priceSoft: $priceSoft, slot: $slot, accessoryKey: $accessoryKey)';
+  return 'ShopItemDto(id: $id, title: $title, priceSoft: $priceSoft, slot: $slot, accessoryKey: $accessoryKey, assetPath: $assetPath)';
 }
 
 
@@ -2013,7 +2015,7 @@ abstract mixin class _$ShopItemDtoCopyWith<$Res> implements $ShopItemDtoCopyWith
   factory _$ShopItemDtoCopyWith(_ShopItemDto value, $Res Function(_ShopItemDto) _then) = __$ShopItemDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title, int priceSoft, String slot, String accessoryKey
+ String id, String title, int priceSoft, String slot, String accessoryKey, String? assetPath
 });
 
 
@@ -2030,14 +2032,15 @@ class __$ShopItemDtoCopyWithImpl<$Res>
 
 /// Create a copy of ShopItemDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? priceSoft = null,Object? slot = null,Object? accessoryKey = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? priceSoft = null,Object? slot = null,Object? accessoryKey = null,Object? assetPath = freezed,}) {
   return _then(_ShopItemDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,priceSoft: null == priceSoft ? _self.priceSoft : priceSoft // ignore: cast_nullable_to_non_nullable
 as int,slot: null == slot ? _self.slot : slot // ignore: cast_nullable_to_non_nullable
 as String,accessoryKey: null == accessoryKey ? _self.accessoryKey : accessoryKey // ignore: cast_nullable_to_non_nullable
-as String,
+as String,assetPath: freezed == assetPath ? _self.assetPath : assetPath // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

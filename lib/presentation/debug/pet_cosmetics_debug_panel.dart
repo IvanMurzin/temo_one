@@ -1,43 +1,46 @@
 import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
 
-import "package:temo_one/core/di/injection.dart";
-import "package:temo_one/domain/pet/entity/pet_cosmetics.dart";
 import "package:temo_one/presentation/game/bloc/game_cubit.dart";
+import "package:temo_one/presentation/game/bloc/game_state.dart";
 import "package:temo_one/presentation/pet/preview/pet_cosmetics_preview_cubit.dart";
-import "package:temo_one/presentation/pet/rendering/accessories/accessory_registry.dart";
 
 class PetCosmeticsDebugPanel extends StatelessWidget {
   const PetCosmeticsDebugPanel({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final registry = getIt<AccessoryRegistry>();
+    return BlocBuilder<GameCubit, GameCubitState>(
+      builder: (context, gameState) {
+        return gameState.maybeMap(
+          ready: (state) {
+            final config = state.gameState.configSnapshot;
+            final shopItems = config.shop.items;
 
-    return BlocBuilder<PetCosmeticsPreviewCubit, PetCosmeticsPreviewState>(
-      builder: (context, st) {
-        final c = context.read<PetCosmeticsPreviewCubit>();
+            return BlocBuilder<PetCosmeticsPreviewCubit, PetCosmeticsPreviewState>(
+              builder: (context, st) {
+                final c = context.read<PetCosmeticsPreviewCubit>();
 
-        final headOptions = [
-          const DropdownMenuItem<String?>(value: null, child: Text("None")),
-          ...registry
-              .idsBySlot(CosmeticSlot.head)
-              .map((id) => DropdownMenuItem<String?>(value: id, child: Text(id))),
-        ];
+                final headOptions = [
+                  const DropdownMenuItem<String?>(value: null, child: Text("None")),
+                  ...shopItems
+                      .where((item) => item.slot == "head")
+                      .map((item) => DropdownMenuItem<String?>(value: item.accessoryKey, child: Text(item.accessoryKey))),
+                ];
 
-        final faceOptions = [
-          const DropdownMenuItem<String?>(value: null, child: Text("None")),
-          ...registry
-              .idsBySlot(CosmeticSlot.face)
-              .map((id) => DropdownMenuItem<String?>(value: id, child: Text(id))),
-        ];
+                final faceOptions = [
+                  const DropdownMenuItem<String?>(value: null, child: Text("None")),
+                  ...shopItems
+                      .where((item) => item.slot == "face")
+                      .map((item) => DropdownMenuItem<String?>(value: item.accessoryKey, child: Text(item.accessoryKey))),
+                ];
 
-        final pawsOptions = [
-          const DropdownMenuItem<String?>(value: null, child: Text("None")),
-          ...registry
-              .idsBySlot(CosmeticSlot.paws)
-              .map((id) => DropdownMenuItem<String?>(value: id, child: Text(id))),
-        ];
+                final pawsOptions = [
+                  const DropdownMenuItem<String?>(value: null, child: Text("None")),
+                  ...shopItems
+                      .where((item) => item.slot == "paws")
+                      .map((item) => DropdownMenuItem<String?>(value: item.accessoryKey, child: Text(item.accessoryKey))),
+                ];
 
         return Material(
           elevation: 10,
@@ -115,6 +118,11 @@ class PetCosmeticsDebugPanel extends StatelessWidget {
               ],
             ),
           ),
+        );
+              },
+            );
+          },
+          orElse: () => const SizedBox.shrink(),
         );
       },
     );

@@ -172,6 +172,7 @@ abstract class ShopItem with _$ShopItem {
     required int priceSoft,
     required String slot,
     required String accessoryKey,
+    String? assetPath,
   }) = _ShopItem;
 
   factory ShopItem.fromJson(Map<String, dynamic> json) => _$ShopItemFromJson(json);

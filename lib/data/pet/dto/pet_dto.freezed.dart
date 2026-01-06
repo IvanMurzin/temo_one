@@ -1192,7 +1192,7 @@ as String?,
 /// @nodoc
 mixin _$PetDnaDto {
 
- int get dnaVersion; PetColorPaletteDto get palette; PetMorphologyDto get morphology; PetFaceDnaDto get face; PetPatternDnaDto get pattern; PetRenderStyleDto get style;
+ int get dnaVersion; PetMorphologyDto get morphology; PetFaceDnaDto get face; PetAppearanceDto get appearance;
 /// Create a copy of PetDnaDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1205,16 +1205,16 @@ $PetDnaDtoCopyWith<PetDnaDto> get copyWith => _$PetDnaDtoCopyWithImpl<PetDnaDto>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PetDnaDto&&(identical(other.dnaVersion, dnaVersion) || other.dnaVersion == dnaVersion)&&(identical(other.palette, palette) || other.palette == palette)&&(identical(other.morphology, morphology) || other.morphology == morphology)&&(identical(other.face, face) || other.face == face)&&(identical(other.pattern, pattern) || other.pattern == pattern)&&(identical(other.style, style) || other.style == style));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PetDnaDto&&(identical(other.dnaVersion, dnaVersion) || other.dnaVersion == dnaVersion)&&(identical(other.morphology, morphology) || other.morphology == morphology)&&(identical(other.face, face) || other.face == face)&&(identical(other.appearance, appearance) || other.appearance == appearance));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,dnaVersion,palette,morphology,face,pattern,style);
+int get hashCode => Object.hash(runtimeType,dnaVersion,morphology,face,appearance);
 
 @override
 String toString() {
-  return 'PetDnaDto(dnaVersion: $dnaVersion, palette: $palette, morphology: $morphology, face: $face, pattern: $pattern, style: $style)';
+  return 'PetDnaDto(dnaVersion: $dnaVersion, morphology: $morphology, face: $face, appearance: $appearance)';
 }
 
 
@@ -1225,11 +1225,11 @@ abstract mixin class $PetDnaDtoCopyWith<$Res>  {
   factory $PetDnaDtoCopyWith(PetDnaDto value, $Res Function(PetDnaDto) _then) = _$PetDnaDtoCopyWithImpl;
 @useResult
 $Res call({
- int dnaVersion, PetColorPaletteDto palette, PetMorphologyDto morphology, PetFaceDnaDto face, PetPatternDnaDto pattern, PetRenderStyleDto style
+ int dnaVersion, PetMorphologyDto morphology, PetFaceDnaDto face, PetAppearanceDto appearance
 });
 
 
-$PetColorPaletteDtoCopyWith<$Res> get palette;$PetMorphologyDtoCopyWith<$Res> get morphology;$PetFaceDnaDtoCopyWith<$Res> get face;$PetPatternDnaDtoCopyWith<$Res> get pattern;$PetRenderStyleDtoCopyWith<$Res> get style;
+$PetMorphologyDtoCopyWith<$Res> get morphology;$PetFaceDnaDtoCopyWith<$Res> get face;$PetAppearanceDtoCopyWith<$Res> get appearance;
 
 }
 /// @nodoc
@@ -1242,27 +1242,16 @@ class _$PetDnaDtoCopyWithImpl<$Res>
 
 /// Create a copy of PetDnaDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? dnaVersion = null,Object? palette = null,Object? morphology = null,Object? face = null,Object? pattern = null,Object? style = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? dnaVersion = null,Object? morphology = null,Object? face = null,Object? appearance = null,}) {
   return _then(_self.copyWith(
 dnaVersion: null == dnaVersion ? _self.dnaVersion : dnaVersion // ignore: cast_nullable_to_non_nullable
-as int,palette: null == palette ? _self.palette : palette // ignore: cast_nullable_to_non_nullable
-as PetColorPaletteDto,morphology: null == morphology ? _self.morphology : morphology // ignore: cast_nullable_to_non_nullable
+as int,morphology: null == morphology ? _self.morphology : morphology // ignore: cast_nullable_to_non_nullable
 as PetMorphologyDto,face: null == face ? _self.face : face // ignore: cast_nullable_to_non_nullable
-as PetFaceDnaDto,pattern: null == pattern ? _self.pattern : pattern // ignore: cast_nullable_to_non_nullable
-as PetPatternDnaDto,style: null == style ? _self.style : style // ignore: cast_nullable_to_non_nullable
-as PetRenderStyleDto,
+as PetFaceDnaDto,appearance: null == appearance ? _self.appearance : appearance // ignore: cast_nullable_to_non_nullable
+as PetAppearanceDto,
   ));
 }
 /// Create a copy of PetDnaDto
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$PetColorPaletteDtoCopyWith<$Res> get palette {
-  
-  return $PetColorPaletteDtoCopyWith<$Res>(_self.palette, (value) {
-    return _then(_self.copyWith(palette: value));
-  });
-}/// Create a copy of PetDnaDto
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
@@ -1284,19 +1273,10 @@ $PetFaceDnaDtoCopyWith<$Res> get face {
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$PetPatternDnaDtoCopyWith<$Res> get pattern {
+$PetAppearanceDtoCopyWith<$Res> get appearance {
   
-  return $PetPatternDnaDtoCopyWith<$Res>(_self.pattern, (value) {
-    return _then(_self.copyWith(pattern: value));
-  });
-}/// Create a copy of PetDnaDto
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$PetRenderStyleDtoCopyWith<$Res> get style {
-  
-  return $PetRenderStyleDtoCopyWith<$Res>(_self.style, (value) {
-    return _then(_self.copyWith(style: value));
+  return $PetAppearanceDtoCopyWith<$Res>(_self.appearance, (value) {
+    return _then(_self.copyWith(appearance: value));
   });
 }
 }
@@ -1380,10 +1360,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int dnaVersion,  PetColorPaletteDto palette,  PetMorphologyDto morphology,  PetFaceDnaDto face,  PetPatternDnaDto pattern,  PetRenderStyleDto style)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int dnaVersion,  PetMorphologyDto morphology,  PetFaceDnaDto face,  PetAppearanceDto appearance)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PetDnaDto() when $default != null:
-return $default(_that.dnaVersion,_that.palette,_that.morphology,_that.face,_that.pattern,_that.style);case _:
+return $default(_that.dnaVersion,_that.morphology,_that.face,_that.appearance);case _:
   return orElse();
 
 }
@@ -1401,10 +1381,10 @@ return $default(_that.dnaVersion,_that.palette,_that.morphology,_that.face,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int dnaVersion,  PetColorPaletteDto palette,  PetMorphologyDto morphology,  PetFaceDnaDto face,  PetPatternDnaDto pattern,  PetRenderStyleDto style)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int dnaVersion,  PetMorphologyDto morphology,  PetFaceDnaDto face,  PetAppearanceDto appearance)  $default,) {final _that = this;
 switch (_that) {
 case _PetDnaDto():
-return $default(_that.dnaVersion,_that.palette,_that.morphology,_that.face,_that.pattern,_that.style);case _:
+return $default(_that.dnaVersion,_that.morphology,_that.face,_that.appearance);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1421,10 +1401,10 @@ return $default(_that.dnaVersion,_that.palette,_that.morphology,_that.face,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int dnaVersion,  PetColorPaletteDto palette,  PetMorphologyDto morphology,  PetFaceDnaDto face,  PetPatternDnaDto pattern,  PetRenderStyleDto style)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int dnaVersion,  PetMorphologyDto morphology,  PetFaceDnaDto face,  PetAppearanceDto appearance)?  $default,) {final _that = this;
 switch (_that) {
 case _PetDnaDto() when $default != null:
-return $default(_that.dnaVersion,_that.palette,_that.morphology,_that.face,_that.pattern,_that.style);case _:
+return $default(_that.dnaVersion,_that.morphology,_that.face,_that.appearance);case _:
   return null;
 
 }
@@ -1436,15 +1416,13 @@ return $default(_that.dnaVersion,_that.palette,_that.morphology,_that.face,_that
 @JsonSerializable()
 
 class _PetDnaDto implements PetDnaDto {
-  const _PetDnaDto({required this.dnaVersion, required this.palette, required this.morphology, required this.face, required this.pattern, required this.style});
+  const _PetDnaDto({required this.dnaVersion, required this.morphology, required this.face, required this.appearance});
   factory _PetDnaDto.fromJson(Map<String, dynamic> json) => _$PetDnaDtoFromJson(json);
 
 @override final  int dnaVersion;
-@override final  PetColorPaletteDto palette;
 @override final  PetMorphologyDto morphology;
 @override final  PetFaceDnaDto face;
-@override final  PetPatternDnaDto pattern;
-@override final  PetRenderStyleDto style;
+@override final  PetAppearanceDto appearance;
 
 /// Create a copy of PetDnaDto
 /// with the given fields replaced by the non-null parameter values.
@@ -1459,16 +1437,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PetDnaDto&&(identical(other.dnaVersion, dnaVersion) || other.dnaVersion == dnaVersion)&&(identical(other.palette, palette) || other.palette == palette)&&(identical(other.morphology, morphology) || other.morphology == morphology)&&(identical(other.face, face) || other.face == face)&&(identical(other.pattern, pattern) || other.pattern == pattern)&&(identical(other.style, style) || other.style == style));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PetDnaDto&&(identical(other.dnaVersion, dnaVersion) || other.dnaVersion == dnaVersion)&&(identical(other.morphology, morphology) || other.morphology == morphology)&&(identical(other.face, face) || other.face == face)&&(identical(other.appearance, appearance) || other.appearance == appearance));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,dnaVersion,palette,morphology,face,pattern,style);
+int get hashCode => Object.hash(runtimeType,dnaVersion,morphology,face,appearance);
 
 @override
 String toString() {
-  return 'PetDnaDto(dnaVersion: $dnaVersion, palette: $palette, morphology: $morphology, face: $face, pattern: $pattern, style: $style)';
+  return 'PetDnaDto(dnaVersion: $dnaVersion, morphology: $morphology, face: $face, appearance: $appearance)';
 }
 
 
@@ -1479,11 +1457,11 @@ abstract mixin class _$PetDnaDtoCopyWith<$Res> implements $PetDnaDtoCopyWith<$Re
   factory _$PetDnaDtoCopyWith(_PetDnaDto value, $Res Function(_PetDnaDto) _then) = __$PetDnaDtoCopyWithImpl;
 @override @useResult
 $Res call({
- int dnaVersion, PetColorPaletteDto palette, PetMorphologyDto morphology, PetFaceDnaDto face, PetPatternDnaDto pattern, PetRenderStyleDto style
+ int dnaVersion, PetMorphologyDto morphology, PetFaceDnaDto face, PetAppearanceDto appearance
 });
 
 
-@override $PetColorPaletteDtoCopyWith<$Res> get palette;@override $PetMorphologyDtoCopyWith<$Res> get morphology;@override $PetFaceDnaDtoCopyWith<$Res> get face;@override $PetPatternDnaDtoCopyWith<$Res> get pattern;@override $PetRenderStyleDtoCopyWith<$Res> get style;
+@override $PetMorphologyDtoCopyWith<$Res> get morphology;@override $PetFaceDnaDtoCopyWith<$Res> get face;@override $PetAppearanceDtoCopyWith<$Res> get appearance;
 
 }
 /// @nodoc
@@ -1496,28 +1474,17 @@ class __$PetDnaDtoCopyWithImpl<$Res>
 
 /// Create a copy of PetDnaDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? dnaVersion = null,Object? palette = null,Object? morphology = null,Object? face = null,Object? pattern = null,Object? style = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? dnaVersion = null,Object? morphology = null,Object? face = null,Object? appearance = null,}) {
   return _then(_PetDnaDto(
 dnaVersion: null == dnaVersion ? _self.dnaVersion : dnaVersion // ignore: cast_nullable_to_non_nullable
-as int,palette: null == palette ? _self.palette : palette // ignore: cast_nullable_to_non_nullable
-as PetColorPaletteDto,morphology: null == morphology ? _self.morphology : morphology // ignore: cast_nullable_to_non_nullable
+as int,morphology: null == morphology ? _self.morphology : morphology // ignore: cast_nullable_to_non_nullable
 as PetMorphologyDto,face: null == face ? _self.face : face // ignore: cast_nullable_to_non_nullable
-as PetFaceDnaDto,pattern: null == pattern ? _self.pattern : pattern // ignore: cast_nullable_to_non_nullable
-as PetPatternDnaDto,style: null == style ? _self.style : style // ignore: cast_nullable_to_non_nullable
-as PetRenderStyleDto,
+as PetFaceDnaDto,appearance: null == appearance ? _self.appearance : appearance // ignore: cast_nullable_to_non_nullable
+as PetAppearanceDto,
   ));
 }
 
 /// Create a copy of PetDnaDto
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$PetColorPaletteDtoCopyWith<$Res> get palette {
-  
-  return $PetColorPaletteDtoCopyWith<$Res>(_self.palette, (value) {
-    return _then(_self.copyWith(palette: value));
-  });
-}/// Create a copy of PetDnaDto
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
@@ -1539,61 +1506,52 @@ $PetFaceDnaDtoCopyWith<$Res> get face {
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$PetPatternDnaDtoCopyWith<$Res> get pattern {
+$PetAppearanceDtoCopyWith<$Res> get appearance {
   
-  return $PetPatternDnaDtoCopyWith<$Res>(_self.pattern, (value) {
-    return _then(_self.copyWith(pattern: value));
-  });
-}/// Create a copy of PetDnaDto
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$PetRenderStyleDtoCopyWith<$Res> get style {
-  
-  return $PetRenderStyleDtoCopyWith<$Res>(_self.style, (value) {
-    return _then(_self.copyWith(style: value));
+  return $PetAppearanceDtoCopyWith<$Res>(_self.appearance, (value) {
+    return _then(_self.copyWith(appearance: value));
   });
 }
 }
 
 
 /// @nodoc
-mixin _$PetColorPaletteDto {
+mixin _$PetAppearanceDto {
 
- int get base; int get secondary; int get accent; int get belly; int get muzzle; int get blush; int get eyeSclera; int get pupil; int get pattern;
-/// Create a copy of PetColorPaletteDto
+ int get paletteId; int get patternId; int get appearanceSeed; int get blushId; int get styleVersion;
+/// Create a copy of PetAppearanceDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$PetColorPaletteDtoCopyWith<PetColorPaletteDto> get copyWith => _$PetColorPaletteDtoCopyWithImpl<PetColorPaletteDto>(this as PetColorPaletteDto, _$identity);
+$PetAppearanceDtoCopyWith<PetAppearanceDto> get copyWith => _$PetAppearanceDtoCopyWithImpl<PetAppearanceDto>(this as PetAppearanceDto, _$identity);
 
-  /// Serializes this PetColorPaletteDto to a JSON map.
+  /// Serializes this PetAppearanceDto to a JSON map.
   Map<String, dynamic> toJson();
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PetColorPaletteDto&&(identical(other.base, base) || other.base == base)&&(identical(other.secondary, secondary) || other.secondary == secondary)&&(identical(other.accent, accent) || other.accent == accent)&&(identical(other.belly, belly) || other.belly == belly)&&(identical(other.muzzle, muzzle) || other.muzzle == muzzle)&&(identical(other.blush, blush) || other.blush == blush)&&(identical(other.eyeSclera, eyeSclera) || other.eyeSclera == eyeSclera)&&(identical(other.pupil, pupil) || other.pupil == pupil)&&(identical(other.pattern, pattern) || other.pattern == pattern));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PetAppearanceDto&&(identical(other.paletteId, paletteId) || other.paletteId == paletteId)&&(identical(other.patternId, patternId) || other.patternId == patternId)&&(identical(other.appearanceSeed, appearanceSeed) || other.appearanceSeed == appearanceSeed)&&(identical(other.blushId, blushId) || other.blushId == blushId)&&(identical(other.styleVersion, styleVersion) || other.styleVersion == styleVersion));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,base,secondary,accent,belly,muzzle,blush,eyeSclera,pupil,pattern);
+int get hashCode => Object.hash(runtimeType,paletteId,patternId,appearanceSeed,blushId,styleVersion);
 
 @override
 String toString() {
-  return 'PetColorPaletteDto(base: $base, secondary: $secondary, accent: $accent, belly: $belly, muzzle: $muzzle, blush: $blush, eyeSclera: $eyeSclera, pupil: $pupil, pattern: $pattern)';
+  return 'PetAppearanceDto(paletteId: $paletteId, patternId: $patternId, appearanceSeed: $appearanceSeed, blushId: $blushId, styleVersion: $styleVersion)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $PetColorPaletteDtoCopyWith<$Res>  {
-  factory $PetColorPaletteDtoCopyWith(PetColorPaletteDto value, $Res Function(PetColorPaletteDto) _then) = _$PetColorPaletteDtoCopyWithImpl;
+abstract mixin class $PetAppearanceDtoCopyWith<$Res>  {
+  factory $PetAppearanceDtoCopyWith(PetAppearanceDto value, $Res Function(PetAppearanceDto) _then) = _$PetAppearanceDtoCopyWithImpl;
 @useResult
 $Res call({
- int base, int secondary, int accent, int belly, int muzzle, int blush, int eyeSclera, int pupil, int pattern
+ int paletteId, int patternId, int appearanceSeed, int blushId, int styleVersion
 });
 
 
@@ -1601,26 +1559,22 @@ $Res call({
 
 }
 /// @nodoc
-class _$PetColorPaletteDtoCopyWithImpl<$Res>
-    implements $PetColorPaletteDtoCopyWith<$Res> {
-  _$PetColorPaletteDtoCopyWithImpl(this._self, this._then);
+class _$PetAppearanceDtoCopyWithImpl<$Res>
+    implements $PetAppearanceDtoCopyWith<$Res> {
+  _$PetAppearanceDtoCopyWithImpl(this._self, this._then);
 
-  final PetColorPaletteDto _self;
-  final $Res Function(PetColorPaletteDto) _then;
+  final PetAppearanceDto _self;
+  final $Res Function(PetAppearanceDto) _then;
 
-/// Create a copy of PetColorPaletteDto
+/// Create a copy of PetAppearanceDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? base = null,Object? secondary = null,Object? accent = null,Object? belly = null,Object? muzzle = null,Object? blush = null,Object? eyeSclera = null,Object? pupil = null,Object? pattern = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? paletteId = null,Object? patternId = null,Object? appearanceSeed = null,Object? blushId = null,Object? styleVersion = null,}) {
   return _then(_self.copyWith(
-base: null == base ? _self.base : base // ignore: cast_nullable_to_non_nullable
-as int,secondary: null == secondary ? _self.secondary : secondary // ignore: cast_nullable_to_non_nullable
-as int,accent: null == accent ? _self.accent : accent // ignore: cast_nullable_to_non_nullable
-as int,belly: null == belly ? _self.belly : belly // ignore: cast_nullable_to_non_nullable
-as int,muzzle: null == muzzle ? _self.muzzle : muzzle // ignore: cast_nullable_to_non_nullable
-as int,blush: null == blush ? _self.blush : blush // ignore: cast_nullable_to_non_nullable
-as int,eyeSclera: null == eyeSclera ? _self.eyeSclera : eyeSclera // ignore: cast_nullable_to_non_nullable
-as int,pupil: null == pupil ? _self.pupil : pupil // ignore: cast_nullable_to_non_nullable
-as int,pattern: null == pattern ? _self.pattern : pattern // ignore: cast_nullable_to_non_nullable
+paletteId: null == paletteId ? _self.paletteId : paletteId // ignore: cast_nullable_to_non_nullable
+as int,patternId: null == patternId ? _self.patternId : patternId // ignore: cast_nullable_to_non_nullable
+as int,appearanceSeed: null == appearanceSeed ? _self.appearanceSeed : appearanceSeed // ignore: cast_nullable_to_non_nullable
+as int,blushId: null == blushId ? _self.blushId : blushId // ignore: cast_nullable_to_non_nullable
+as int,styleVersion: null == styleVersion ? _self.styleVersion : styleVersion // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -1628,8 +1582,8 @@ as int,
 }
 
 
-/// Adds pattern-matching-related methods to [PetColorPaletteDto].
-extension PetColorPaletteDtoPatterns on PetColorPaletteDto {
+/// Adds pattern-matching-related methods to [PetAppearanceDto].
+extension PetAppearanceDtoPatterns on PetAppearanceDto {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -1642,10 +1596,10 @@ extension PetColorPaletteDtoPatterns on PetColorPaletteDto {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PetColorPaletteDto value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PetAppearanceDto value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _PetColorPaletteDto() when $default != null:
+case _PetAppearanceDto() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -1664,10 +1618,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PetColorPaletteDto value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PetAppearanceDto value)  $default,){
 final _that = this;
 switch (_that) {
-case _PetColorPaletteDto():
+case _PetAppearanceDto():
 return $default(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -1685,10 +1639,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PetColorPaletteDto value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PetAppearanceDto value)?  $default,){
 final _that = this;
 switch (_that) {
-case _PetColorPaletteDto() when $default != null:
+case _PetAppearanceDto() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -1706,10 +1660,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int base,  int secondary,  int accent,  int belly,  int muzzle,  int blush,  int eyeSclera,  int pupil,  int pattern)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int paletteId,  int patternId,  int appearanceSeed,  int blushId,  int styleVersion)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _PetColorPaletteDto() when $default != null:
-return $default(_that.base,_that.secondary,_that.accent,_that.belly,_that.muzzle,_that.blush,_that.eyeSclera,_that.pupil,_that.pattern);case _:
+case _PetAppearanceDto() when $default != null:
+return $default(_that.paletteId,_that.patternId,_that.appearanceSeed,_that.blushId,_that.styleVersion);case _:
   return orElse();
 
 }
@@ -1727,10 +1681,10 @@ return $default(_that.base,_that.secondary,_that.accent,_that.belly,_that.muzzle
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int base,  int secondary,  int accent,  int belly,  int muzzle,  int blush,  int eyeSclera,  int pupil,  int pattern)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int paletteId,  int patternId,  int appearanceSeed,  int blushId,  int styleVersion)  $default,) {final _that = this;
 switch (_that) {
-case _PetColorPaletteDto():
-return $default(_that.base,_that.secondary,_that.accent,_that.belly,_that.muzzle,_that.blush,_that.eyeSclera,_that.pupil,_that.pattern);case _:
+case _PetAppearanceDto():
+return $default(_that.paletteId,_that.patternId,_that.appearanceSeed,_that.blushId,_that.styleVersion);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1747,10 +1701,10 @@ return $default(_that.base,_that.secondary,_that.accent,_that.belly,_that.muzzle
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int base,  int secondary,  int accent,  int belly,  int muzzle,  int blush,  int eyeSclera,  int pupil,  int pattern)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int paletteId,  int patternId,  int appearanceSeed,  int blushId,  int styleVersion)?  $default,) {final _that = this;
 switch (_that) {
-case _PetColorPaletteDto() when $default != null:
-return $default(_that.base,_that.secondary,_that.accent,_that.belly,_that.muzzle,_that.blush,_that.eyeSclera,_that.pupil,_that.pattern);case _:
+case _PetAppearanceDto() when $default != null:
+return $default(_that.paletteId,_that.patternId,_that.appearanceSeed,_that.blushId,_that.styleVersion);case _:
   return null;
 
 }
@@ -1761,54 +1715,50 @@ return $default(_that.base,_that.secondary,_that.accent,_that.belly,_that.muzzle
 /// @nodoc
 @JsonSerializable()
 
-class _PetColorPaletteDto implements PetColorPaletteDto {
-  const _PetColorPaletteDto({required this.base, required this.secondary, required this.accent, required this.belly, required this.muzzle, required this.blush, required this.eyeSclera, required this.pupil, required this.pattern});
-  factory _PetColorPaletteDto.fromJson(Map<String, dynamic> json) => _$PetColorPaletteDtoFromJson(json);
+class _PetAppearanceDto implements PetAppearanceDto {
+  const _PetAppearanceDto({required this.paletteId, this.patternId = 0, required this.appearanceSeed, this.blushId = 0, this.styleVersion = 1});
+  factory _PetAppearanceDto.fromJson(Map<String, dynamic> json) => _$PetAppearanceDtoFromJson(json);
 
-@override final  int base;
-@override final  int secondary;
-@override final  int accent;
-@override final  int belly;
-@override final  int muzzle;
-@override final  int blush;
-@override final  int eyeSclera;
-@override final  int pupil;
-@override final  int pattern;
+@override final  int paletteId;
+@override@JsonKey() final  int patternId;
+@override final  int appearanceSeed;
+@override@JsonKey() final  int blushId;
+@override@JsonKey() final  int styleVersion;
 
-/// Create a copy of PetColorPaletteDto
+/// Create a copy of PetAppearanceDto
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$PetColorPaletteDtoCopyWith<_PetColorPaletteDto> get copyWith => __$PetColorPaletteDtoCopyWithImpl<_PetColorPaletteDto>(this, _$identity);
+_$PetAppearanceDtoCopyWith<_PetAppearanceDto> get copyWith => __$PetAppearanceDtoCopyWithImpl<_PetAppearanceDto>(this, _$identity);
 
 @override
 Map<String, dynamic> toJson() {
-  return _$PetColorPaletteDtoToJson(this, );
+  return _$PetAppearanceDtoToJson(this, );
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PetColorPaletteDto&&(identical(other.base, base) || other.base == base)&&(identical(other.secondary, secondary) || other.secondary == secondary)&&(identical(other.accent, accent) || other.accent == accent)&&(identical(other.belly, belly) || other.belly == belly)&&(identical(other.muzzle, muzzle) || other.muzzle == muzzle)&&(identical(other.blush, blush) || other.blush == blush)&&(identical(other.eyeSclera, eyeSclera) || other.eyeSclera == eyeSclera)&&(identical(other.pupil, pupil) || other.pupil == pupil)&&(identical(other.pattern, pattern) || other.pattern == pattern));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PetAppearanceDto&&(identical(other.paletteId, paletteId) || other.paletteId == paletteId)&&(identical(other.patternId, patternId) || other.patternId == patternId)&&(identical(other.appearanceSeed, appearanceSeed) || other.appearanceSeed == appearanceSeed)&&(identical(other.blushId, blushId) || other.blushId == blushId)&&(identical(other.styleVersion, styleVersion) || other.styleVersion == styleVersion));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,base,secondary,accent,belly,muzzle,blush,eyeSclera,pupil,pattern);
+int get hashCode => Object.hash(runtimeType,paletteId,patternId,appearanceSeed,blushId,styleVersion);
 
 @override
 String toString() {
-  return 'PetColorPaletteDto(base: $base, secondary: $secondary, accent: $accent, belly: $belly, muzzle: $muzzle, blush: $blush, eyeSclera: $eyeSclera, pupil: $pupil, pattern: $pattern)';
+  return 'PetAppearanceDto(paletteId: $paletteId, patternId: $patternId, appearanceSeed: $appearanceSeed, blushId: $blushId, styleVersion: $styleVersion)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$PetColorPaletteDtoCopyWith<$Res> implements $PetColorPaletteDtoCopyWith<$Res> {
-  factory _$PetColorPaletteDtoCopyWith(_PetColorPaletteDto value, $Res Function(_PetColorPaletteDto) _then) = __$PetColorPaletteDtoCopyWithImpl;
+abstract mixin class _$PetAppearanceDtoCopyWith<$Res> implements $PetAppearanceDtoCopyWith<$Res> {
+  factory _$PetAppearanceDtoCopyWith(_PetAppearanceDto value, $Res Function(_PetAppearanceDto) _then) = __$PetAppearanceDtoCopyWithImpl;
 @override @useResult
 $Res call({
- int base, int secondary, int accent, int belly, int muzzle, int blush, int eyeSclera, int pupil, int pattern
+ int paletteId, int patternId, int appearanceSeed, int blushId, int styleVersion
 });
 
 
@@ -1816,301 +1766,22 @@ $Res call({
 
 }
 /// @nodoc
-class __$PetColorPaletteDtoCopyWithImpl<$Res>
-    implements _$PetColorPaletteDtoCopyWith<$Res> {
-  __$PetColorPaletteDtoCopyWithImpl(this._self, this._then);
+class __$PetAppearanceDtoCopyWithImpl<$Res>
+    implements _$PetAppearanceDtoCopyWith<$Res> {
+  __$PetAppearanceDtoCopyWithImpl(this._self, this._then);
 
-  final _PetColorPaletteDto _self;
-  final $Res Function(_PetColorPaletteDto) _then;
+  final _PetAppearanceDto _self;
+  final $Res Function(_PetAppearanceDto) _then;
 
-/// Create a copy of PetColorPaletteDto
+/// Create a copy of PetAppearanceDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? base = null,Object? secondary = null,Object? accent = null,Object? belly = null,Object? muzzle = null,Object? blush = null,Object? eyeSclera = null,Object? pupil = null,Object? pattern = null,}) {
-  return _then(_PetColorPaletteDto(
-base: null == base ? _self.base : base // ignore: cast_nullable_to_non_nullable
-as int,secondary: null == secondary ? _self.secondary : secondary // ignore: cast_nullable_to_non_nullable
-as int,accent: null == accent ? _self.accent : accent // ignore: cast_nullable_to_non_nullable
-as int,belly: null == belly ? _self.belly : belly // ignore: cast_nullable_to_non_nullable
-as int,muzzle: null == muzzle ? _self.muzzle : muzzle // ignore: cast_nullable_to_non_nullable
-as int,blush: null == blush ? _self.blush : blush // ignore: cast_nullable_to_non_nullable
-as int,eyeSclera: null == eyeSclera ? _self.eyeSclera : eyeSclera // ignore: cast_nullable_to_non_nullable
-as int,pupil: null == pupil ? _self.pupil : pupil // ignore: cast_nullable_to_non_nullable
-as int,pattern: null == pattern ? _self.pattern : pattern // ignore: cast_nullable_to_non_nullable
-as int,
-  ));
-}
-
-
-}
-
-
-/// @nodoc
-mixin _$PetRenderStyleDto {
-
- double get outlineStrength; double get shadowStrength; double get highlightStrength; double get blushStrength; int get detailLevel;
-/// Create a copy of PetRenderStyleDto
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$PetRenderStyleDtoCopyWith<PetRenderStyleDto> get copyWith => _$PetRenderStyleDtoCopyWithImpl<PetRenderStyleDto>(this as PetRenderStyleDto, _$identity);
-
-  /// Serializes this PetRenderStyleDto to a JSON map.
-  Map<String, dynamic> toJson();
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PetRenderStyleDto&&(identical(other.outlineStrength, outlineStrength) || other.outlineStrength == outlineStrength)&&(identical(other.shadowStrength, shadowStrength) || other.shadowStrength == shadowStrength)&&(identical(other.highlightStrength, highlightStrength) || other.highlightStrength == highlightStrength)&&(identical(other.blushStrength, blushStrength) || other.blushStrength == blushStrength)&&(identical(other.detailLevel, detailLevel) || other.detailLevel == detailLevel));
-}
-
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode => Object.hash(runtimeType,outlineStrength,shadowStrength,highlightStrength,blushStrength,detailLevel);
-
-@override
-String toString() {
-  return 'PetRenderStyleDto(outlineStrength: $outlineStrength, shadowStrength: $shadowStrength, highlightStrength: $highlightStrength, blushStrength: $blushStrength, detailLevel: $detailLevel)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $PetRenderStyleDtoCopyWith<$Res>  {
-  factory $PetRenderStyleDtoCopyWith(PetRenderStyleDto value, $Res Function(PetRenderStyleDto) _then) = _$PetRenderStyleDtoCopyWithImpl;
-@useResult
-$Res call({
- double outlineStrength, double shadowStrength, double highlightStrength, double blushStrength, int detailLevel
-});
-
-
-
-
-}
-/// @nodoc
-class _$PetRenderStyleDtoCopyWithImpl<$Res>
-    implements $PetRenderStyleDtoCopyWith<$Res> {
-  _$PetRenderStyleDtoCopyWithImpl(this._self, this._then);
-
-  final PetRenderStyleDto _self;
-  final $Res Function(PetRenderStyleDto) _then;
-
-/// Create a copy of PetRenderStyleDto
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? outlineStrength = null,Object? shadowStrength = null,Object? highlightStrength = null,Object? blushStrength = null,Object? detailLevel = null,}) {
-  return _then(_self.copyWith(
-outlineStrength: null == outlineStrength ? _self.outlineStrength : outlineStrength // ignore: cast_nullable_to_non_nullable
-as double,shadowStrength: null == shadowStrength ? _self.shadowStrength : shadowStrength // ignore: cast_nullable_to_non_nullable
-as double,highlightStrength: null == highlightStrength ? _self.highlightStrength : highlightStrength // ignore: cast_nullable_to_non_nullable
-as double,blushStrength: null == blushStrength ? _self.blushStrength : blushStrength // ignore: cast_nullable_to_non_nullable
-as double,detailLevel: null == detailLevel ? _self.detailLevel : detailLevel // ignore: cast_nullable_to_non_nullable
-as int,
-  ));
-}
-
-}
-
-
-/// Adds pattern-matching-related methods to [PetRenderStyleDto].
-extension PetRenderStyleDtoPatterns on PetRenderStyleDto {
-/// A variant of `map` that fallback to returning `orElse`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PetRenderStyleDto value)?  $default,{required TResult orElse(),}){
-final _that = this;
-switch (_that) {
-case _PetRenderStyleDto() when $default != null:
-return $default(_that);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// Callbacks receives the raw object, upcasted.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case final Subclass2 value:
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PetRenderStyleDto value)  $default,){
-final _that = this;
-switch (_that) {
-case _PetRenderStyleDto():
-return $default(_that);case _:
-  throw StateError('Unexpected subclass');
-
-}
-}
-/// A variant of `map` that fallback to returning `null`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PetRenderStyleDto value)?  $default,){
-final _that = this;
-switch (_that) {
-case _PetRenderStyleDto() when $default != null:
-return $default(_that);case _:
-  return null;
-
-}
-}
-/// A variant of `when` that fallback to an `orElse` callback.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( double outlineStrength,  double shadowStrength,  double highlightStrength,  double blushStrength,  int detailLevel)?  $default,{required TResult orElse(),}) {final _that = this;
-switch (_that) {
-case _PetRenderStyleDto() when $default != null:
-return $default(_that.outlineStrength,_that.shadowStrength,_that.highlightStrength,_that.blushStrength,_that.detailLevel);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// As opposed to `map`, this offers destructuring.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case Subclass2(:final field2):
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( double outlineStrength,  double shadowStrength,  double highlightStrength,  double blushStrength,  int detailLevel)  $default,) {final _that = this;
-switch (_that) {
-case _PetRenderStyleDto():
-return $default(_that.outlineStrength,_that.shadowStrength,_that.highlightStrength,_that.blushStrength,_that.detailLevel);case _:
-  throw StateError('Unexpected subclass');
-
-}
-}
-/// A variant of `when` that fallback to returning `null`
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( double outlineStrength,  double shadowStrength,  double highlightStrength,  double blushStrength,  int detailLevel)?  $default,) {final _that = this;
-switch (_that) {
-case _PetRenderStyleDto() when $default != null:
-return $default(_that.outlineStrength,_that.shadowStrength,_that.highlightStrength,_that.blushStrength,_that.detailLevel);case _:
-  return null;
-
-}
-}
-
-}
-
-/// @nodoc
-@JsonSerializable()
-
-class _PetRenderStyleDto implements PetRenderStyleDto {
-  const _PetRenderStyleDto({required this.outlineStrength, required this.shadowStrength, required this.highlightStrength, required this.blushStrength, required this.detailLevel});
-  factory _PetRenderStyleDto.fromJson(Map<String, dynamic> json) => _$PetRenderStyleDtoFromJson(json);
-
-@override final  double outlineStrength;
-@override final  double shadowStrength;
-@override final  double highlightStrength;
-@override final  double blushStrength;
-@override final  int detailLevel;
-
-/// Create a copy of PetRenderStyleDto
-/// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$PetRenderStyleDtoCopyWith<_PetRenderStyleDto> get copyWith => __$PetRenderStyleDtoCopyWithImpl<_PetRenderStyleDto>(this, _$identity);
-
-@override
-Map<String, dynamic> toJson() {
-  return _$PetRenderStyleDtoToJson(this, );
-}
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PetRenderStyleDto&&(identical(other.outlineStrength, outlineStrength) || other.outlineStrength == outlineStrength)&&(identical(other.shadowStrength, shadowStrength) || other.shadowStrength == shadowStrength)&&(identical(other.highlightStrength, highlightStrength) || other.highlightStrength == highlightStrength)&&(identical(other.blushStrength, blushStrength) || other.blushStrength == blushStrength)&&(identical(other.detailLevel, detailLevel) || other.detailLevel == detailLevel));
-}
-
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode => Object.hash(runtimeType,outlineStrength,shadowStrength,highlightStrength,blushStrength,detailLevel);
-
-@override
-String toString() {
-  return 'PetRenderStyleDto(outlineStrength: $outlineStrength, shadowStrength: $shadowStrength, highlightStrength: $highlightStrength, blushStrength: $blushStrength, detailLevel: $detailLevel)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$PetRenderStyleDtoCopyWith<$Res> implements $PetRenderStyleDtoCopyWith<$Res> {
-  factory _$PetRenderStyleDtoCopyWith(_PetRenderStyleDto value, $Res Function(_PetRenderStyleDto) _then) = __$PetRenderStyleDtoCopyWithImpl;
-@override @useResult
-$Res call({
- double outlineStrength, double shadowStrength, double highlightStrength, double blushStrength, int detailLevel
-});
-
-
-
-
-}
-/// @nodoc
-class __$PetRenderStyleDtoCopyWithImpl<$Res>
-    implements _$PetRenderStyleDtoCopyWith<$Res> {
-  __$PetRenderStyleDtoCopyWithImpl(this._self, this._then);
-
-  final _PetRenderStyleDto _self;
-  final $Res Function(_PetRenderStyleDto) _then;
-
-/// Create a copy of PetRenderStyleDto
-/// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? outlineStrength = null,Object? shadowStrength = null,Object? highlightStrength = null,Object? blushStrength = null,Object? detailLevel = null,}) {
-  return _then(_PetRenderStyleDto(
-outlineStrength: null == outlineStrength ? _self.outlineStrength : outlineStrength // ignore: cast_nullable_to_non_nullable
-as double,shadowStrength: null == shadowStrength ? _self.shadowStrength : shadowStrength // ignore: cast_nullable_to_non_nullable
-as double,highlightStrength: null == highlightStrength ? _self.highlightStrength : highlightStrength // ignore: cast_nullable_to_non_nullable
-as double,blushStrength: null == blushStrength ? _self.blushStrength : blushStrength // ignore: cast_nullable_to_non_nullable
-as double,detailLevel: null == detailLevel ? _self.detailLevel : detailLevel // ignore: cast_nullable_to_non_nullable
+@override @pragma('vm:prefer-inline') $Res call({Object? paletteId = null,Object? patternId = null,Object? appearanceSeed = null,Object? blushId = null,Object? styleVersion = null,}) {
+  return _then(_PetAppearanceDto(
+paletteId: null == paletteId ? _self.paletteId : paletteId // ignore: cast_nullable_to_non_nullable
+as int,patternId: null == patternId ? _self.patternId : patternId // ignore: cast_nullable_to_non_nullable
+as int,appearanceSeed: null == appearanceSeed ? _self.appearanceSeed : appearanceSeed // ignore: cast_nullable_to_non_nullable
+as int,blushId: null == blushId ? _self.blushId : blushId // ignore: cast_nullable_to_non_nullable
+as int,styleVersion: null == styleVersion ? _self.styleVersion : styleVersion // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -2695,278 +2366,6 @@ as String,cheekType: null == cheekType ? _self.cheekType : cheekType // ignore: 
 as String,muzzleType: null == muzzleType ? _self.muzzleType : muzzleType // ignore: cast_nullable_to_non_nullable
 as String,muzzleSize: null == muzzleSize ? _self.muzzleSize : muzzleSize // ignore: cast_nullable_to_non_nullable
 as double,
-  ));
-}
-
-
-}
-
-
-/// @nodoc
-mixin _$PetPatternDnaDto {
-
- String get patternType; double get density; double get scale; int get seedOffset;
-/// Create a copy of PetPatternDnaDto
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$PetPatternDnaDtoCopyWith<PetPatternDnaDto> get copyWith => _$PetPatternDnaDtoCopyWithImpl<PetPatternDnaDto>(this as PetPatternDnaDto, _$identity);
-
-  /// Serializes this PetPatternDnaDto to a JSON map.
-  Map<String, dynamic> toJson();
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PetPatternDnaDto&&(identical(other.patternType, patternType) || other.patternType == patternType)&&(identical(other.density, density) || other.density == density)&&(identical(other.scale, scale) || other.scale == scale)&&(identical(other.seedOffset, seedOffset) || other.seedOffset == seedOffset));
-}
-
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode => Object.hash(runtimeType,patternType,density,scale,seedOffset);
-
-@override
-String toString() {
-  return 'PetPatternDnaDto(patternType: $patternType, density: $density, scale: $scale, seedOffset: $seedOffset)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $PetPatternDnaDtoCopyWith<$Res>  {
-  factory $PetPatternDnaDtoCopyWith(PetPatternDnaDto value, $Res Function(PetPatternDnaDto) _then) = _$PetPatternDnaDtoCopyWithImpl;
-@useResult
-$Res call({
- String patternType, double density, double scale, int seedOffset
-});
-
-
-
-
-}
-/// @nodoc
-class _$PetPatternDnaDtoCopyWithImpl<$Res>
-    implements $PetPatternDnaDtoCopyWith<$Res> {
-  _$PetPatternDnaDtoCopyWithImpl(this._self, this._then);
-
-  final PetPatternDnaDto _self;
-  final $Res Function(PetPatternDnaDto) _then;
-
-/// Create a copy of PetPatternDnaDto
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? patternType = null,Object? density = null,Object? scale = null,Object? seedOffset = null,}) {
-  return _then(_self.copyWith(
-patternType: null == patternType ? _self.patternType : patternType // ignore: cast_nullable_to_non_nullable
-as String,density: null == density ? _self.density : density // ignore: cast_nullable_to_non_nullable
-as double,scale: null == scale ? _self.scale : scale // ignore: cast_nullable_to_non_nullable
-as double,seedOffset: null == seedOffset ? _self.seedOffset : seedOffset // ignore: cast_nullable_to_non_nullable
-as int,
-  ));
-}
-
-}
-
-
-/// Adds pattern-matching-related methods to [PetPatternDnaDto].
-extension PetPatternDnaDtoPatterns on PetPatternDnaDto {
-/// A variant of `map` that fallback to returning `orElse`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PetPatternDnaDto value)?  $default,{required TResult orElse(),}){
-final _that = this;
-switch (_that) {
-case _PetPatternDnaDto() when $default != null:
-return $default(_that);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// Callbacks receives the raw object, upcasted.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case final Subclass2 value:
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PetPatternDnaDto value)  $default,){
-final _that = this;
-switch (_that) {
-case _PetPatternDnaDto():
-return $default(_that);case _:
-  throw StateError('Unexpected subclass');
-
-}
-}
-/// A variant of `map` that fallback to returning `null`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PetPatternDnaDto value)?  $default,){
-final _that = this;
-switch (_that) {
-case _PetPatternDnaDto() when $default != null:
-return $default(_that);case _:
-  return null;
-
-}
-}
-/// A variant of `when` that fallback to an `orElse` callback.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String patternType,  double density,  double scale,  int seedOffset)?  $default,{required TResult orElse(),}) {final _that = this;
-switch (_that) {
-case _PetPatternDnaDto() when $default != null:
-return $default(_that.patternType,_that.density,_that.scale,_that.seedOffset);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// As opposed to `map`, this offers destructuring.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case Subclass2(:final field2):
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String patternType,  double density,  double scale,  int seedOffset)  $default,) {final _that = this;
-switch (_that) {
-case _PetPatternDnaDto():
-return $default(_that.patternType,_that.density,_that.scale,_that.seedOffset);case _:
-  throw StateError('Unexpected subclass');
-
-}
-}
-/// A variant of `when` that fallback to returning `null`
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String patternType,  double density,  double scale,  int seedOffset)?  $default,) {final _that = this;
-switch (_that) {
-case _PetPatternDnaDto() when $default != null:
-return $default(_that.patternType,_that.density,_that.scale,_that.seedOffset);case _:
-  return null;
-
-}
-}
-
-}
-
-/// @nodoc
-@JsonSerializable()
-
-class _PetPatternDnaDto implements PetPatternDnaDto {
-  const _PetPatternDnaDto({required this.patternType, required this.density, required this.scale, required this.seedOffset});
-  factory _PetPatternDnaDto.fromJson(Map<String, dynamic> json) => _$PetPatternDnaDtoFromJson(json);
-
-@override final  String patternType;
-@override final  double density;
-@override final  double scale;
-@override final  int seedOffset;
-
-/// Create a copy of PetPatternDnaDto
-/// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$PetPatternDnaDtoCopyWith<_PetPatternDnaDto> get copyWith => __$PetPatternDnaDtoCopyWithImpl<_PetPatternDnaDto>(this, _$identity);
-
-@override
-Map<String, dynamic> toJson() {
-  return _$PetPatternDnaDtoToJson(this, );
-}
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PetPatternDnaDto&&(identical(other.patternType, patternType) || other.patternType == patternType)&&(identical(other.density, density) || other.density == density)&&(identical(other.scale, scale) || other.scale == scale)&&(identical(other.seedOffset, seedOffset) || other.seedOffset == seedOffset));
-}
-
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode => Object.hash(runtimeType,patternType,density,scale,seedOffset);
-
-@override
-String toString() {
-  return 'PetPatternDnaDto(patternType: $patternType, density: $density, scale: $scale, seedOffset: $seedOffset)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$PetPatternDnaDtoCopyWith<$Res> implements $PetPatternDnaDtoCopyWith<$Res> {
-  factory _$PetPatternDnaDtoCopyWith(_PetPatternDnaDto value, $Res Function(_PetPatternDnaDto) _then) = __$PetPatternDnaDtoCopyWithImpl;
-@override @useResult
-$Res call({
- String patternType, double density, double scale, int seedOffset
-});
-
-
-
-
-}
-/// @nodoc
-class __$PetPatternDnaDtoCopyWithImpl<$Res>
-    implements _$PetPatternDnaDtoCopyWith<$Res> {
-  __$PetPatternDnaDtoCopyWithImpl(this._self, this._then);
-
-  final _PetPatternDnaDto _self;
-  final $Res Function(_PetPatternDnaDto) _then;
-
-/// Create a copy of PetPatternDnaDto
-/// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? patternType = null,Object? density = null,Object? scale = null,Object? seedOffset = null,}) {
-  return _then(_PetPatternDnaDto(
-patternType: null == patternType ? _self.patternType : patternType // ignore: cast_nullable_to_non_nullable
-as String,density: null == density ? _self.density : density // ignore: cast_nullable_to_non_nullable
-as double,scale: null == scale ? _self.scale : scale // ignore: cast_nullable_to_non_nullable
-as double,seedOffset: null == seedOffset ? _self.seedOffset : seedOffset // ignore: cast_nullable_to_non_nullable
-as int,
   ));
 }
 

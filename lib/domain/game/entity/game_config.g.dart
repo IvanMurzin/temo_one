@@ -115,6 +115,7 @@ _ShopItem _$ShopItemFromJson(Map<String, dynamic> json) => _ShopItem(
   priceSoft: (json['priceSoft'] as num).toInt(),
   slot: json['slot'] as String,
   accessoryKey: json['accessoryKey'] as String,
+  assetPath: json['assetPath'] as String?,
 );
 
 Map<String, dynamic> _$ShopItemToJson(_ShopItem instance) => <String, dynamic>{
@@ -123,6 +124,7 @@ Map<String, dynamic> _$ShopItemToJson(_ShopItem instance) => <String, dynamic>{
   'priceSoft': instance.priceSoft,
   'slot': instance.slot,
   'accessoryKey': instance.accessoryKey,
+  'assetPath': instance.assetPath,
 };
 
 _ShopConfig _$ShopConfigFromJson(Map<String, dynamic> json) => _ShopConfig(
