@@ -305,7 +305,7 @@ class GameCubit extends Cubit<GameCubitState> {
     final currentGameState = state.maybeMap(ready: (state) => state.gameState, orElse: () => null);
     if (currentGameState == null) return;
 
-    final newWallet = Wallet(softCurrency: currentGameState.wallet.softCurrency + 10);
+    final newWallet = Wallet(softCurrency: currentGameState.wallet.softCurrency + 100);
     final updatedGameState = currentGameState.copyWith(wallet: newWallet);
 
     final saved = await _repo.write(updatedGameState);
@@ -940,14 +940,13 @@ class GameCubit extends Cubit<GameCubitState> {
       orElse: () => throw StateError("Shop item not found: $itemId"),
     );
 
-    // Convert slot string to CosmeticSlot enum
+    // Convert AccessorySlot to CosmeticSlot enum
     final slot = switch (shopItem.slot) {
-      "head" => CosmeticSlot.head,
-      "face" => CosmeticSlot.face,
-      "back" => CosmeticSlot.back,
-      "paws" => CosmeticSlot.paws,
-      "hand" => CosmeticSlot.hand,
-      _ => throw StateError("Invalid slot: ${shopItem.slot}"),
+      AccessorySlot.head => CosmeticSlot.head,
+      AccessorySlot.face => CosmeticSlot.face,
+      AccessorySlot.back => CosmeticSlot.back,
+      AccessorySlot.hand => CosmeticSlot.hand,
+      AccessorySlot.neck => CosmeticSlot.neck,
     };
 
     // Check if item is equipped in this slot
@@ -957,6 +956,7 @@ class GameCubit extends Cubit<GameCubitState> {
       CosmeticSlot.back => currentGameState.pet.cosmetics.back,
       CosmeticSlot.paws => currentGameState.pet.cosmetics.paws,
       CosmeticSlot.hand => currentGameState.pet.cosmetics.hand,
+      CosmeticSlot.neck => currentGameState.pet.cosmetics.neck,
     };
 
     final walletBefore = currentGameState.wallet.softCurrency;
@@ -1223,14 +1223,13 @@ class GameCubit extends Cubit<GameCubitState> {
       orElse: () => throw StateError("Shop item not found: $itemId"),
     );
 
-    // Convert slot string to CosmeticSlot enum
+    // Convert AccessorySlot to CosmeticSlot enum
     final slot = switch (shopItem.slot) {
-      "head" => CosmeticSlot.head,
-      "face" => CosmeticSlot.face,
-      "back" => CosmeticSlot.back,
-      "paws" => CosmeticSlot.paws,
-      "hand" => CosmeticSlot.hand,
-      _ => throw StateError("Invalid slot: ${shopItem.slot}"),
+      AccessorySlot.head => CosmeticSlot.head,
+      AccessorySlot.face => CosmeticSlot.face,
+      AccessorySlot.back => CosmeticSlot.back,
+      AccessorySlot.hand => CosmeticSlot.hand,
+      AccessorySlot.neck => CosmeticSlot.neck,
     };
 
     // Create CosmeticItemId
@@ -1403,6 +1402,7 @@ class GameCubit extends Cubit<GameCubitState> {
       (CosmeticSlot.paws, cosmetics.paws),
       (CosmeticSlot.back, cosmetics.back),
       (CosmeticSlot.hand, cosmetics.hand),
+      (CosmeticSlot.neck, cosmetics.neck),
     ];
 
     for (final (slot, item) in slots) {
@@ -1413,6 +1413,7 @@ class GameCubit extends Cubit<GameCubitState> {
         CosmeticSlot.paws => pet.cosmetics.paws,
         CosmeticSlot.back => pet.cosmetics.back,
         CosmeticSlot.hand => pet.cosmetics.hand,
+        CosmeticSlot.neck => pet.cosmetics.neck,
       };
       if (currentItem?.value != item?.value) {
         final res = await _applyCosmetic(ApplyCosmeticParams(pet: pet, slot: slot, item: item));

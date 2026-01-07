@@ -29,68 +29,164 @@
   "shop": {
     "items": [
       {
-        "id": "bow.cute",
+        "id": "back.wings_angel_plush",
+        "title": "Angel Wings",
+        "priceSoft": 120,
+        "slot": "back",
+        "accessoryKey": "back.wings_angel_plush",
+        "assetPath": "assets/pet/accessories/back/back_wings_angel_plush.png"
+      },
+      {
+        "id": "back.wings_butterfly_plush",
+        "title": "Butterfly Wings",
+        "priceSoft": 120,
+        "slot": "back",
+        "accessoryKey": "back.wings_butterfly_plush",
+        "assetPath": "assets/pet/accessories/back/back_wings_butterfly_plush.png"
+      },
+      {
+        "id": "back.wings_fairy_leaf_plush",
+        "title": "Fairy Leaf Wings",
+        "priceSoft": 120,
+        "slot": "back",
+        "accessoryKey": "back.wings_fairy_leaf_plush",
+        "assetPath": "assets/pet/accessories/back/back_wings_fairy_leaf_plush.png"
+      },
+      {
+        "id": "back.wings_heart_plush",
+        "title": "Heart Wings",
+        "priceSoft": 120,
+        "slot": "back",
+        "accessoryKey": "back.wings_heart_plush",
+        "assetPath": "assets/pet/accessories/back/back_wings_heart_plush.png"
+      },
+      {
+        "id": "head.bow_cute",
         "title": "Cute Bow",
         "priceSoft": 50,
         "slot": "head",
-        "accessoryKey": "bow.cute",
-        "assetPath": "assets/pet/accessories/bow_cute.png"
+        "accessoryKey": "head.bow_cute",
+        "assetPath": "assets/pet/accessories/head/head_bow_cute.png"
       },
       {
-        "id": "glasses.round",
-        "title": "Round Glasses",
+        "id": "head.antenna_spring",
+        "title": "Antenna Spring",
+        "priceSoft": 50,
+        "slot": "head",
+        "accessoryKey": "head.antenna_spring",
+        "assetPath": "assets/pet/accessories/head/head_antenna_spring.png"
+      },
+      {
+        "id": "head.star_hairclip",
+        "title": "Star Hairclip",
+        "priceSoft": 50,
+        "slot": "head",
+        "accessoryKey": "head.star_hairclip",
+        "assetPath": "assets/pet/accessories/head/head_star_hairclip.png"
+      },
+      {
+        "id": "head.tiny_crown",
+        "title": "Tiny Crown",
+        "priceSoft": 50,
+        "slot": "head",
+        "accessoryKey": "head.tiny_crown",
+        "assetPath": "assets/pet/accessories/head/head_tiny_crown.png"
+      },
+      {
+        "id": "face.glasses_round_clear",
+        "title": "Round Clear Glasses",
         "priceSoft": 75,
         "slot": "face",
-        "accessoryKey": "glasses.round",
-        "assetPath": "assets/pet/accessories/glasses_round.png"
+        "accessoryKey": "face.glasses_round_clear",
+        "assetPath": "assets/pet/accessories/face/face_glasses_round_clear.png"
       },
       {
-        "id": "paws.wristbands",
-        "title": "Wristbands",
-        "priceSoft": 30,
-        "slot": "paws",
-        "accessoryKey": "paws.wristbands",
-        "assetPath": "assets/pet/accessories/wristbands.png"
+        "id": "face.glasses_cat_eye_pastel",
+        "title": "Cat Eye Glasses",
+        "priceSoft": 75,
+        "slot": "face",
+        "accessoryKey": "face.glasses_cat_eye_pastel",
+        "assetPath": "assets/pet/accessories/face/face_glasses_cat_eye_pastel.png"
       },
       {
-        "id": "bow.elegant",
-        "title": "Elegant Bow",
-        "priceSoft": 80,
-        "slot": "head",
-        "accessoryKey": "bow.elegant",
-        "assetPath": "assets/pet/accessories/bow_elegant.png"
+        "id": "face.glasses_square_soft",
+        "title": "Square Glasses",
+        "priceSoft": 75,
+        "slot": "face",
+        "accessoryKey": "face.glasses_square_soft",
+        "assetPath": "assets/pet/accessories/face/face_glasses_square_soft.png"
       },
       {
-        "id": "glasses.sunglasses",
-        "title": "Sunglasses",
+        "id": "face.sunglasses_aviator_soft",
+        "title": "Aviator Sunglasses",
         "priceSoft": 100,
         "slot": "face",
-        "accessoryKey": "glasses.sunglasses",
-        "assetPath": "assets/pet/accessories/glasses_sunglasses.png"
+        "accessoryKey": "face.sunglasses_aviator_soft",
+        "assetPath": "assets/pet/accessories/face/face_sunglasses_aviator_soft.png"
       },
       {
-        "id": "paws.anklets",
-        "title": "Anklets",
-        "priceSoft": 40,
-        "slot": "paws",
-        "accessoryKey": "paws.anklets",
-        "assetPath": "assets/pet/accessories/anklets.png"
+        "id": "neck.bell_charm",
+        "title": "Bell Charm",
+        "priceSoft": 60,
+        "slot": "neck",
+        "accessoryKey": "neck.bell_charm",
+        "assetPath": "assets/pet/accessories/neck/neck_bell_charm.png"
       },
       {
-        "id": "back.cape",
-        "title": "Cape",
-        "priceSoft": 120,
-        "slot": "back",
-        "accessoryKey": "back.cape",
-        "assetPath": "assets/pet/accessories/cape.png"
+        "id": "neck.bowtie_cute",
+        "title": "Cute Bowtie",
+        "priceSoft": 60,
+        "slot": "neck",
+        "accessoryKey": "neck.bowtie_cute",
+        "assetPath": "assets/pet/accessories/neck/neck_bowtie_cute.png"
       },
       {
-        "id": "hand.ring",
-        "title": "Ring",
+        "id": "neck.flower_brooch",
+        "title": "Flower Brooch",
+        "priceSoft": 60,
+        "slot": "neck",
+        "accessoryKey": "neck.flower_brooch",
+        "assetPath": "assets/pet/accessories/neck/neck_flower_brooch.png"
+      },
+      {
+        "id": "neck.medal_round",
+        "title": "Round Medal",
+        "priceSoft": 60,
+        "slot": "neck",
+        "accessoryKey": "neck.medal_round",
+        "assetPath": "assets/pet/accessories/neck/neck_medal_round.png"
+      },
+      {
+        "id": "hand.ball_small",
+        "title": "Ball",
         "priceSoft": 60,
         "slot": "hand",
-        "accessoryKey": "hand.ring",
-        "assetPath": "assets/pet/accessories/ring.png"
+        "accessoryKey": "hand.ball_small",
+        "assetPath": "assets/pet/accessories/hand/hand_ball_small.png"
+      },
+      {
+        "id": "hand.lollipop",
+        "title": "Lollipop",
+        "priceSoft": 60,
+        "slot": "hand",
+        "accessoryKey": "hand.lollipop",
+        "assetPath": "assets/pet/accessories/hand/hand_lollipop.png"
+      },
+      {
+        "id": "hand.teddy_mini",
+        "title": "Teddy",
+        "priceSoft": 60,
+        "slot": "hand",
+        "accessoryKey": "hand.teddy_mini",
+        "assetPath": "assets/pet/accessories/hand/hand_teddy_mini.png"
+      },
+      {
+        "id": "hand.flower",
+        "title": "Flower",
+        "priceSoft": 60,
+        "slot": "hand",
+        "accessoryKey": "hand.flower",
+        "assetPath": "assets/pet/accessories/hand/hand_flower.png"
       }
     ]
   },

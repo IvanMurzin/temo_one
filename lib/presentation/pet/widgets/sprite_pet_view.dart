@@ -1,15 +1,17 @@
+import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 
 import "../../../domain/game/entity/game_config.dart";
 import "../../../domain/pet/entity/pet.dart";
 import "../sprite/pet_palettes.dart";
+import "../sprite/slot_guide_overlay.dart";
 import "../sprite/sprite_pet_assets.dart";
 import "../sprite/sprite_pet_stack_config.dart";
 
 /// Renders pet as a stack of sprite images (PNG parts) using PetDna (morphology/face/appearance).
-/// Layer order: tail (back) → body → ears → eyes → mouth (front).
+/// Z-order (canon v1): accBack → tail → body → ears → eyes → mouth → accFace → accHead → accNeck → accHand
 /// All transforms come from SpritePetStackConfig.
-/// Renders equipped accessories as overlays based on shop config.
+/// Renders equipped accessories as overlays based on shop config (no hardcoded lists).
 class SpritePetView extends StatelessWidget {
   final Pet pet;
   final double size;
@@ -45,6 +47,9 @@ class SpritePetView extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
+            // Z-order (canon v1): accBack → tail → body → ears → eyes → mouth → accFace → accHead → accNeck → accHand
+            // Back accessories (behind pet)
+            ..._buildAccessoryLayer(AccessorySlot.back, config.accBack),
             // Tail (back) - tinted
             if (assets.tail != null) _buildTintedPart(assets.tail!, config.tailBack, paletteColor),
             // Body - tinted
@@ -55,65 +60,68 @@ class SpritePetView extends StatelessWidget {
             _buildPart(assets.eyes, config.eyes),
             // Mouth - no tint
             _buildPart(assets.mouth, config.mouth),
-            // Accessories overlays (after all pet parts)
-            ..._buildAccessoryOverlays(),
+            // Face accessories (after mouth)
+            ..._buildAccessoryLayer(AccessorySlot.face, config.accFace),
+            // Head accessories
+            ..._buildAccessoryLayer(AccessorySlot.head, config.accHead),
+            // Neck accessories
+            ..._buildAccessoryLayer(AccessorySlot.neck, config.accNeck),
+            // Hand accessories (front)
+            ..._buildAccessoryLayer(AccessorySlot.hand, config.accHand),
+            // Debug slot guides overlay (only in debug mode)
+            SlotGuideOverlay(config: config, size: size),
           ],
         ),
       ),
     );
   }
 
-  List<Widget> _buildAccessoryOverlays() {
-    final overlays = <Widget>[];
+  /// Builds accessory layer for a specific slot.
+  /// Returns empty list if no accessory equipped for this slot.
+  List<Widget> _buildAccessoryLayer(AccessorySlot slot, SpritePartXform slotXform) {
     final cosmetics = pet.cosmetics;
 
-    // Helper to find shop item by accessoryKey
-    ShopItem? findItem(String? accessoryKey) {
-      if (accessoryKey == null) return null;
-      try {
-        return shopItems.firstWhere((item) => item.accessoryKey == accessoryKey);
-      } catch (_) {
-        return null;
-      }
+    // Map AccessorySlot to cosmetic field
+    final equippedId = switch (slot) {
+      AccessorySlot.back => cosmetics.back,
+      AccessorySlot.head => cosmetics.head,
+      AccessorySlot.face => cosmetics.face,
+      AccessorySlot.neck => cosmetics.neck,
+      AccessorySlot.hand => cosmetics.hand,
+    };
+
+    if (equippedId == null) return [];
+
+    // Find shop item by accessoryKey
+    ShopItem? shopItem;
+    try {
+      shopItem = shopItems.firstWhere((item) => item.accessoryKey == equippedId.value);
+    } catch (_) {
+      return [];
     }
 
-    // Render accessories by slot order (back → paws → body → head → face → hand)
-    // Back accessories (behind body)
-    final backItem = findItem(cosmetics.back?.value);
-    if (backItem?.assetPath != null) {
-      overlays.add(_buildAccessoryOverlay(backItem!.assetPath!, config.body));
-    }
+    final assetPath = shopItem.assetPath;
+    if (assetPath == null || assetPath.isEmpty) return [];
 
-    // Paws accessories (before face)
-    final pawsItem = findItem(cosmetics.paws?.value);
-    if (pawsItem?.assetPath != null) {
-      overlays.add(_buildAccessoryOverlay(pawsItem!.assetPath!, config.body));
-    }
-
-    // Head accessories (after ears)
-    final headItem = findItem(cosmetics.head?.value);
-    if (headItem?.assetPath != null) {
-      overlays.add(_buildAccessoryOverlay(headItem!.assetPath!, config.ears));
-    }
-
-    // Face accessories (after eyes)
-    final faceItem = findItem(cosmetics.face?.value);
-    if (faceItem?.assetPath != null) {
-      overlays.add(_buildAccessoryOverlay(faceItem!.assetPath!, config.eyes));
-    }
-
-    // Hand accessories (after mouth)
-    final handItem = findItem(cosmetics.hand?.value);
-    if (handItem?.assetPath != null) {
-      overlays.add(_buildAccessoryOverlay(handItem!.assetPath!, config.mouth));
-    }
-
-    return overlays;
+    return [_buildAccessoryLayerWidget(assetPath, slotXform)];
   }
 
-  Widget _buildAccessoryOverlay(String assetPath, SpritePartXform xform) {
-    final overlayImage = _buildImage(assetPath);
-    final transformed = _applyTransforms(overlayImage, xform);
+  Widget _buildAccessoryLayerWidget(String assetPath, SpritePartXform slotXform) {
+    final image = Image.asset(
+      assetPath,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
+      gaplessPlayback: true,
+      errorBuilder: (context, error, stack) {
+        // In release: return empty widget
+        // In debug: show marker
+        if (kDebugMode) {
+          return _buildErrorPlaceholder(assetPath);
+        }
+        return const SizedBox.shrink();
+      },
+    );
+    final transformed = _applyTransforms(image, slotXform);
     return Positioned.fill(child: Center(child: transformed));
   }
 

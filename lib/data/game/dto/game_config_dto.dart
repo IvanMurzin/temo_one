@@ -1,5 +1,8 @@
 import "package:freezed_annotation/freezed_annotation.dart";
 
+import "accessory_slot_converter.dart";
+import "../../../domain/game/entity/game_config.dart";
+
 part "game_config_dto.freezed.dart";
 part "game_config_dto.g.dart";
 
@@ -18,7 +21,7 @@ abstract class GameConfigDto with _$GameConfigDto {
   factory GameConfigDto.fromJson(Map<String, dynamic> json) => _$GameConfigDtoFromJson(json);
 
   /// Default configuration DTO (matches GameConfig.defaults()).
-  factory GameConfigDto.defaults() => const GameConfigDto(
+  factory GameConfigDto.defaults() => GameConfigDto(
     decay: DecayConfigDto(hungerPerHour: 5.0, dirtinessPerHour: 3.0, boredomPerHour: 4.0),
     thresholds: ThresholdsConfigDto(
       isHungry: 60,
@@ -36,14 +39,12 @@ abstract class GameConfigDto with _$GameConfigDto {
     ),
     shop: ShopConfigDto(
       items: [
-        ShopItemDto(id: "bow.cute", title: "Cute Bow", priceSoft: 50, slot: "head", accessoryKey: "bow.cute"),
-        ShopItemDto(id: "glasses.round", title: "Round Glasses", priceSoft: 75, slot: "face", accessoryKey: "glasses.round"),
-        ShopItemDto(id: "paws.wristbands", title: "Wristbands", priceSoft: 30, slot: "paws", accessoryKey: "paws.wristbands"),
-        ShopItemDto(id: "bow.elegant", title: "Elegant Bow", priceSoft: 80, slot: "head", accessoryKey: "bow.elegant"),
-        ShopItemDto(id: "glasses.sunglasses", title: "Sunglasses", priceSoft: 100, slot: "face", accessoryKey: "glasses.sunglasses"),
-        ShopItemDto(id: "paws.anklets", title: "Anklets", priceSoft: 40, slot: "paws", accessoryKey: "paws.anklets"),
-        ShopItemDto(id: "back.cape", title: "Cape", priceSoft: 120, slot: "back", accessoryKey: "back.cape"),
-        ShopItemDto(id: "hand.ring", title: "Ring", priceSoft: 60, slot: "hand", accessoryKey: "hand.ring"),
+        ShopItemDto(id: "bow.cute", title: "Cute Bow", priceSoft: 50, slot: AccessorySlot.head, accessoryKey: "bow.cute"),
+        ShopItemDto(id: "glasses.round", title: "Round Glasses", priceSoft: 75, slot: AccessorySlot.face, accessoryKey: "glasses.round"),
+        ShopItemDto(id: "bow.elegant", title: "Elegant Bow", priceSoft: 80, slot: AccessorySlot.head, accessoryKey: "bow.elegant"),
+        ShopItemDto(id: "glasses.sunglasses", title: "Sunglasses", priceSoft: 100, slot: AccessorySlot.face, accessoryKey: "glasses.sunglasses"),
+        ShopItemDto(id: "back.cape", title: "Cape", priceSoft: 120, slot: AccessorySlot.back, accessoryKey: "back.cape"),
+        ShopItemDto(id: "hand.ring", title: "Ring", priceSoft: 60, slot: AccessorySlot.hand, accessoryKey: "hand.ring"),
       ],
     ),
     actions: ActionsConfigDto(
@@ -120,7 +121,7 @@ abstract class ShopItemDto with _$ShopItemDto {
     required String id,
     required String title,
     required int priceSoft,
-    required String slot,
+    @AccessorySlotConverter() required AccessorySlot slot,
     required String accessoryKey,
     String? assetPath,
   }) = _ShopItemDto;

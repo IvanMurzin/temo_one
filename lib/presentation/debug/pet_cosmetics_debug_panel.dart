@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
 
+import "package:temo_one/domain/game/entity/game_config.dart";
 import "package:temo_one/presentation/game/bloc/game_cubit.dart";
 import "package:temo_one/presentation/game/bloc/game_state.dart";
 import "package:temo_one/presentation/pet/preview/pet_cosmetics_preview_cubit.dart";
@@ -24,21 +25,14 @@ class PetCosmeticsDebugPanel extends StatelessWidget {
                 final headOptions = [
                   const DropdownMenuItem<String?>(value: null, child: Text("None")),
                   ...shopItems
-                      .where((item) => item.slot == "head")
+                      .where((item) => item.slot == AccessorySlot.head)
                       .map((item) => DropdownMenuItem<String?>(value: item.accessoryKey, child: Text(item.accessoryKey))),
                 ];
 
                 final faceOptions = [
                   const DropdownMenuItem<String?>(value: null, child: Text("None")),
                   ...shopItems
-                      .where((item) => item.slot == "face")
-                      .map((item) => DropdownMenuItem<String?>(value: item.accessoryKey, child: Text(item.accessoryKey))),
-                ];
-
-                final pawsOptions = [
-                  const DropdownMenuItem<String?>(value: null, child: Text("None")),
-                  ...shopItems
-                      .where((item) => item.slot == "paws")
+                      .where((item) => item.slot == AccessorySlot.face)
                       .map((item) => DropdownMenuItem<String?>(value: item.accessoryKey, child: Text(item.accessoryKey))),
                 ];
 
@@ -86,21 +80,6 @@ class PetCosmeticsDebugPanel extends StatelessWidget {
                         value: st.cosmetics.face?.value,
                         items: faceOptions,
                         onChanged: st.enabled ? c.setFace : null,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    const Text("Paws:", style: TextStyle(fontWeight: FontWeight.w700)),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: DropdownButton<String?>(
-                        isExpanded: true,
-                        value: st.cosmetics.paws?.value,
-                        items: pawsOptions,
-                        onChanged: st.enabled ? c.setPaws : null,
                       ),
                     ),
                   ],

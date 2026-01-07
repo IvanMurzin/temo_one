@@ -1,4 +1,6 @@
+import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
+import "package:temo_one/core/utils/logger.dart";
 
 /// Widget that displays an accessory preview (sprite-first).
 /// Shows Image.asset if assetPath is provided, otherwise shows placeholder.
@@ -11,26 +13,30 @@ class AccessoryPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // If assetPath is provided, try to load sprite image
-    if (assetPath != null && assetPath!.isNotEmpty) {
-      return SizedBox(
+    // If assetPath is null or empty, show placeholder
+    if (assetPath == null || assetPath!.isEmpty) {
+      return _buildPlaceholder(context);
+    }
+    // Try to load sprite image
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Image.asset(
+        assetPath!,
         width: size,
         height: size,
-        child: Image.asset(
-          assetPath!,
-          width: size,
-          height: size,
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) {
-            // Fallback to placeholder if asset fails to load
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stackTrace) {
+          logger.wtf("error: $error, stackTrace: $stackTrace");
+          // In release: return empty widget (no visual error)
+          // In debug: show placeholder for debugging
+          if (kDebugMode) {
             return _buildPlaceholder(context);
-          },
-        ),
-      );
-    }
-
-    // No assetPath: show placeholder
-    return _buildPlaceholder(context);
+          }
+          return const SizedBox.shrink();
+        },
+      ),
+    );
   }
 
   Widget _buildPlaceholder(BuildContext context) {

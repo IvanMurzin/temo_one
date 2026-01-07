@@ -78,7 +78,7 @@ class GameMapper {
                 id: item.id,
                 title: item.title,
                 priceSoft: item.priceSoft,
-                slot: item.slot,
+                slot: item.slot, // Already AccessorySlot from DTO converter
                 accessoryKey: item.accessoryKey,
                 assetPath: item.assetPath,
               ),

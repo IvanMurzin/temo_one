@@ -1773,7 +1773,7 @@ $MinigameRewardsConfigCopyWith<$Res> get minigame {
 /// @nodoc
 mixin _$ShopItem {
 
- String get id; String get title; int get priceSoft; String get slot; String get accessoryKey; String? get assetPath;
+ String get id; String get title; int get priceSoft; AccessorySlot get slot; String get accessoryKey; String? get assetPath;
 /// Create a copy of ShopItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1806,7 +1806,7 @@ abstract mixin class $ShopItemCopyWith<$Res>  {
   factory $ShopItemCopyWith(ShopItem value, $Res Function(ShopItem) _then) = _$ShopItemCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, int priceSoft, String slot, String accessoryKey, String? assetPath
+ String id, String title, int priceSoft, AccessorySlot slot, String accessoryKey, String? assetPath
 });
 
 
@@ -1829,7 +1829,7 @@ id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,priceSoft: null == priceSoft ? _self.priceSoft : priceSoft // ignore: cast_nullable_to_non_nullable
 as int,slot: null == slot ? _self.slot : slot // ignore: cast_nullable_to_non_nullable
-as String,accessoryKey: null == accessoryKey ? _self.accessoryKey : accessoryKey // ignore: cast_nullable_to_non_nullable
+as AccessorySlot,accessoryKey: null == accessoryKey ? _self.accessoryKey : accessoryKey // ignore: cast_nullable_to_non_nullable
 as String,assetPath: freezed == assetPath ? _self.assetPath : assetPath // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -1916,7 +1916,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  int priceSoft,  String slot,  String accessoryKey,  String? assetPath)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  int priceSoft,  AccessorySlot slot,  String accessoryKey,  String? assetPath)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ShopItem() when $default != null:
 return $default(_that.id,_that.title,_that.priceSoft,_that.slot,_that.accessoryKey,_that.assetPath);case _:
@@ -1937,7 +1937,7 @@ return $default(_that.id,_that.title,_that.priceSoft,_that.slot,_that.accessoryK
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  int priceSoft,  String slot,  String accessoryKey,  String? assetPath)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  int priceSoft,  AccessorySlot slot,  String accessoryKey,  String? assetPath)  $default,) {final _that = this;
 switch (_that) {
 case _ShopItem():
 return $default(_that.id,_that.title,_that.priceSoft,_that.slot,_that.accessoryKey,_that.assetPath);case _:
@@ -1957,7 +1957,7 @@ return $default(_that.id,_that.title,_that.priceSoft,_that.slot,_that.accessoryK
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  int priceSoft,  String slot,  String accessoryKey,  String? assetPath)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  int priceSoft,  AccessorySlot slot,  String accessoryKey,  String? assetPath)?  $default,) {final _that = this;
 switch (_that) {
 case _ShopItem() when $default != null:
 return $default(_that.id,_that.title,_that.priceSoft,_that.slot,_that.accessoryKey,_that.assetPath);case _:
@@ -1978,7 +1978,7 @@ class _ShopItem implements ShopItem {
 @override final  String id;
 @override final  String title;
 @override final  int priceSoft;
-@override final  String slot;
+@override final  AccessorySlot slot;
 @override final  String accessoryKey;
 @override final  String? assetPath;
 
@@ -2015,7 +2015,7 @@ abstract mixin class _$ShopItemCopyWith<$Res> implements $ShopItemCopyWith<$Res>
   factory _$ShopItemCopyWith(_ShopItem value, $Res Function(_ShopItem) _then) = __$ShopItemCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title, int priceSoft, String slot, String accessoryKey, String? assetPath
+ String id, String title, int priceSoft, AccessorySlot slot, String accessoryKey, String? assetPath
 });
 
 
@@ -2038,7 +2038,7 @@ id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,priceSoft: null == priceSoft ? _self.priceSoft : priceSoft // ignore: cast_nullable_to_non_nullable
 as int,slot: null == slot ? _self.slot : slot // ignore: cast_nullable_to_non_nullable
-as String,accessoryKey: null == accessoryKey ? _self.accessoryKey : accessoryKey // ignore: cast_nullable_to_non_nullable
+as AccessorySlot,accessoryKey: null == accessoryKey ? _self.accessoryKey : accessoryKey // ignore: cast_nullable_to_non_nullable
 as String,assetPath: freezed == assetPath ? _self.assetPath : assetPath // ignore: cast_nullable_to_non_nullable
 as String?,
   ));

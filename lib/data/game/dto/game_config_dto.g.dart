@@ -117,7 +117,7 @@ _ShopItemDto _$ShopItemDtoFromJson(Map<String, dynamic> json) => _ShopItemDto(
   id: json['id'] as String,
   title: json['title'] as String,
   priceSoft: (json['priceSoft'] as num).toInt(),
-  slot: json['slot'] as String,
+  slot: const AccessorySlotConverter().fromJson(json['slot'] as String),
   accessoryKey: json['accessoryKey'] as String,
   assetPath: json['assetPath'] as String?,
 );
@@ -127,7 +127,7 @@ Map<String, dynamic> _$ShopItemDtoToJson(_ShopItemDto instance) =>
       'id': instance.id,
       'title': instance.title,
       'priceSoft': instance.priceSoft,
-      'slot': instance.slot,
+      'slot': const AccessorySlotConverter().toJson(instance.slot),
       'accessoryKey': instance.accessoryKey,
       'assetPath': instance.assetPath,
     };

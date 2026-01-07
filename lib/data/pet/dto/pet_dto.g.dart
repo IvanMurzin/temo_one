@@ -74,6 +74,7 @@ _EquippedCosmeticsDto _$EquippedCosmeticsDtoFromJson(
   back: json['back'] as String?,
   paws: json['paws'] as String?,
   hand: json['hand'] as String?,
+  neck: json['neck'] as String?,
 );
 
 Map<String, dynamic> _$EquippedCosmeticsDtoToJson(
@@ -84,6 +85,7 @@ Map<String, dynamic> _$EquippedCosmeticsDtoToJson(
   'back': instance.back,
   'paws': instance.paws,
   'hand': instance.hand,
+  'neck': instance.neck,
 };
 
 _PetDnaDto _$PetDnaDtoFromJson(Map<String, dynamic> json) => _PetDnaDto(

@@ -51,3 +51,8 @@ flutter:
     - assets/pet/eyes/
     - assets/pet/mouth/
     - assets/pet/tail/
+    - assets/pet/accessories/back/
+    - assets/pet/accessories/head/
+    - assets/pet/accessories/face/
+    - assets/pet/accessories/neck/
+    - assets/pet/accessories/hand/

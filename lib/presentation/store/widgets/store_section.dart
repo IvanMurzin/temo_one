@@ -11,7 +11,7 @@ class StoreSection extends StatelessWidget {
     super.key,
   });
 
-  final AccessorySlot slot;
+  final AccessorySlotUi slot;
   final List<ShopItem> items;
 
   @override

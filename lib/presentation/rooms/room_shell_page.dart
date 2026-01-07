@@ -58,8 +58,26 @@ class _RoomShellPageState extends State<RoomShellPage> with WidgetsBindingObserv
       if (!_didPrecache && mounted) {
         _didPrecache = true;
         precacheAllRoomBackgrounds(context);
+        _precacheAccessories(context);
       }
     });
+  }
+
+  Future<void> _precacheAccessories(BuildContext context) async {
+    final state = context.read<GameCubit>().state;
+    final readyState = state.maybeMap(
+      ready: (s) => s,
+      orElse: () => null,
+    );
+    if (readyState == null) return;
+
+    final items = readyState.gameState.configSnapshot.shop.items;
+    for (final item in items) {
+      final assetPath = item.assetPath;
+      if (assetPath != null && assetPath.isNotEmpty) {
+        await precacheImage(AssetImage(assetPath), context);
+      }
+    }
   }
 
   @override

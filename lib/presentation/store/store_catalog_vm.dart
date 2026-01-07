@@ -1,14 +1,8 @@
 import "package:temo_one/domain/game/entity/game_config.dart";
 
 /// Accessory slot type for catalog grouping.
-enum AccessorySlot {
-  head,
-  face,
-  back,
-  paws,
-  hand,
-  other,
-}
+/// Maps directly to domain AccessorySlot enum (all 5 slots covered).
+enum AccessorySlotUi { back, head, face, neck, hand }
 
 /// View model for store catalog with items grouped by slot.
 ///
@@ -16,16 +10,15 @@ enum AccessorySlot {
 /// Items within each slot are sorted by price (ascending) then by title (ascending).
 class StoreCatalogVm {
   /// Items grouped by slot.
-  final Map<AccessorySlot, List<ShopItem>> groupedItems;
+  final Map<AccessorySlotUi, List<ShopItem>> groupedItems;
 
   /// Slot order for display (stable order for UI).
-  static const List<AccessorySlot> slotOrder = [
-    AccessorySlot.head,
-    AccessorySlot.face,
-    AccessorySlot.back,
-    AccessorySlot.paws,
-    AccessorySlot.hand,
-    AccessorySlot.other,
+  static const List<AccessorySlotUi> slotOrder = [
+    AccessorySlotUi.back,
+    AccessorySlotUi.head,
+    AccessorySlotUi.face,
+    AccessorySlotUi.neck,
+    AccessorySlotUi.hand,
   ];
 
   StoreCatalogVm(this.groupedItems);
@@ -34,10 +27,10 @@ class StoreCatalogVm {
   ///
   /// Groups items by slot and sorts them by price (ascending) then by title (ascending).
   factory StoreCatalogVm.fromItems(List<ShopItem> items) {
-    final grouped = <AccessorySlot, List<ShopItem>>{};
+    final grouped = <AccessorySlotUi, List<ShopItem>>{};
 
     for (final item in items) {
-      final slot = _parseSlot(item.slot);
+      final slot = _mapSlot(item.slot);
       grouped.putIfAbsent(slot, () => []).add(item);
     }
 
@@ -54,40 +47,35 @@ class StoreCatalogVm {
     return StoreCatalogVm(grouped);
   }
 
-  /// Parses slot string to AccessorySlot enum.
-  ///
-  /// Returns [AccessorySlot.other] for unknown slot values.
-  static AccessorySlot _parseSlot(String slot) {
-    return switch (slot.toLowerCase()) {
-      "head" => AccessorySlot.head,
-      "face" => AccessorySlot.face,
-      "back" => AccessorySlot.back,
-      "paws" => AccessorySlot.paws,
-      "hand" => AccessorySlot.hand,
-      _ => AccessorySlot.other,
+  /// Maps domain AccessorySlot to UI AccessorySlotUi enum.
+  static AccessorySlotUi _mapSlot(AccessorySlot slot) {
+    return switch (slot) {
+      AccessorySlot.back => AccessorySlotUi.back,
+      AccessorySlot.head => AccessorySlotUi.head,
+      AccessorySlot.face => AccessorySlotUi.face,
+      AccessorySlot.neck => AccessorySlotUi.neck,
+      AccessorySlot.hand => AccessorySlotUi.hand,
     };
   }
 
   /// Gets display title for slot.
-  static String slotTitle(AccessorySlot slot) {
+  static String slotTitle(AccessorySlotUi slot) {
     return switch (slot) {
-      AccessorySlot.head => "Head",
-      AccessorySlot.face => "Glasses",
-      AccessorySlot.back => "Back",
-      AccessorySlot.paws => "Paws",
-      AccessorySlot.hand => "Hand",
-      AccessorySlot.other => "Other",
+      AccessorySlotUi.back => "Back",
+      AccessorySlotUi.head => "Head",
+      AccessorySlotUi.face => "Glasses",
+      AccessorySlotUi.neck => "Neck",
+      AccessorySlotUi.hand => "Hand",
     };
   }
 
   /// Gets items for a slot (empty list if slot not present).
-  List<ShopItem> itemsForSlot(AccessorySlot slot) {
+  List<ShopItem> itemsForSlot(AccessorySlotUi slot) {
     return groupedItems[slot] ?? [];
   }
 
   /// Gets all slots that have items, in display order.
-  List<AccessorySlot> get slotsWithItems {
+  List<AccessorySlotUi> get slotsWithItems {
     return slotOrder.where((slot) => groupedItems.containsKey(slot)).toList();
   }
 }
-

@@ -55,12 +55,11 @@ class StoreItemCard extends StatelessWidget {
 
   bool _isItemEquipped(ShopItem item, EquippedCosmetics cosmetics) {
     final equippedAccessory = switch (item.slot) {
-      "head" => cosmetics.head?.value,
-      "face" => cosmetics.face?.value,
-      "back" => cosmetics.back?.value,
-      "paws" => cosmetics.paws?.value,
-      "hand" => cosmetics.hand?.value,
-      _ => null,
+      AccessorySlot.back => cosmetics.back?.value,
+      AccessorySlot.head => cosmetics.head?.value,
+      AccessorySlot.face => cosmetics.face?.value,
+      AccessorySlot.neck => cosmetics.neck?.value,
+      AccessorySlot.hand => cosmetics.hand?.value,
     };
     return equippedAccessory == item.accessoryKey;
   }

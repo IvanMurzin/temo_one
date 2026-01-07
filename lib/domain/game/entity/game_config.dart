@@ -1,7 +1,22 @@
 import "package:freezed_annotation/freezed_annotation.dart";
+import "package:json_annotation/json_annotation.dart";
 
 part "game_config.freezed.dart";
 part "game_config.g.dart";
+
+/// Accessory slot enum (pure domain, no Flutter dependencies).
+enum AccessorySlot {
+  @JsonValue("back")
+  back,
+  @JsonValue("head")
+  head,
+  @JsonValue("face")
+  face,
+  @JsonValue("neck")
+  neck,
+  @JsonValue("hand")
+  hand,
+}
 
 /// Game configuration for economy, progression, and tuning.
 @freezed
@@ -21,7 +36,7 @@ abstract class GameConfig with _$GameConfig {
 
   /// Default configuration values (matches assets/config/game_config.json).
   /// Used as fallback when config loading fails.
-  factory GameConfig.defaults() => const GameConfig(
+  factory GameConfig.defaults() => GameConfig(
     decay: DecayConfig(hungerPerHour: 5.0, dirtinessPerHour: 3.0, boredomPerHour: 4.0),
     thresholds: ThresholdsConfig(
       isHungry: 60,
@@ -43,56 +58,42 @@ abstract class GameConfig with _$GameConfig {
           id: "bow.cute",
           title: "Cute Bow",
           priceSoft: 50,
-          slot: "head",
+          slot: AccessorySlot.head,
           accessoryKey: "bow.cute",
         ),
         ShopItem(
           id: "glasses.round",
           title: "Round Glasses",
           priceSoft: 75,
-          slot: "face",
+          slot: AccessorySlot.face,
           accessoryKey: "glasses.round",
-        ),
-        ShopItem(
-          id: "paws.wristbands",
-          title: "Wristbands",
-          priceSoft: 30,
-          slot: "paws",
-          accessoryKey: "paws.wristbands",
         ),
         ShopItem(
           id: "bow.elegant",
           title: "Elegant Bow",
           priceSoft: 80,
-          slot: "head",
+          slot: AccessorySlot.head,
           accessoryKey: "bow.elegant",
         ),
         ShopItem(
           id: "glasses.sunglasses",
           title: "Sunglasses",
           priceSoft: 100,
-          slot: "face",
+          slot: AccessorySlot.face,
           accessoryKey: "glasses.sunglasses",
-        ),
-        ShopItem(
-          id: "paws.anklets",
-          title: "Anklets",
-          priceSoft: 40,
-          slot: "paws",
-          accessoryKey: "paws.anklets",
         ),
         ShopItem(
           id: "back.cape",
           title: "Cape",
           priceSoft: 120,
-          slot: "back",
+          slot: AccessorySlot.back,
           accessoryKey: "back.cape",
         ),
         ShopItem(
           id: "hand.ring",
           title: "Ring",
           priceSoft: 60,
-          slot: "hand",
+          slot: AccessorySlot.hand,
           accessoryKey: "hand.ring",
         ),
       ],
@@ -170,7 +171,7 @@ abstract class ShopItem with _$ShopItem {
     required String id,
     required String title,
     required int priceSoft,
-    required String slot,
+    required AccessorySlot slot,
     required String accessoryKey,
     String? assetPath,
   }) = _ShopItem;

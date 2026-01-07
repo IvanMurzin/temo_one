@@ -917,7 +917,7 @@ as int,
 /// @nodoc
 mixin _$EquippedCosmeticsDto {
 
- String? get head; String? get face; String? get back; String? get paws; String? get hand;
+ String? get head; String? get face; String? get back; String? get paws; String? get hand; String? get neck;
 /// Create a copy of EquippedCosmeticsDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -930,16 +930,16 @@ $EquippedCosmeticsDtoCopyWith<EquippedCosmeticsDto> get copyWith => _$EquippedCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EquippedCosmeticsDto&&(identical(other.head, head) || other.head == head)&&(identical(other.face, face) || other.face == face)&&(identical(other.back, back) || other.back == back)&&(identical(other.paws, paws) || other.paws == paws)&&(identical(other.hand, hand) || other.hand == hand));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EquippedCosmeticsDto&&(identical(other.head, head) || other.head == head)&&(identical(other.face, face) || other.face == face)&&(identical(other.back, back) || other.back == back)&&(identical(other.paws, paws) || other.paws == paws)&&(identical(other.hand, hand) || other.hand == hand)&&(identical(other.neck, neck) || other.neck == neck));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,head,face,back,paws,hand);
+int get hashCode => Object.hash(runtimeType,head,face,back,paws,hand,neck);
 
 @override
 String toString() {
-  return 'EquippedCosmeticsDto(head: $head, face: $face, back: $back, paws: $paws, hand: $hand)';
+  return 'EquippedCosmeticsDto(head: $head, face: $face, back: $back, paws: $paws, hand: $hand, neck: $neck)';
 }
 
 
@@ -950,7 +950,7 @@ abstract mixin class $EquippedCosmeticsDtoCopyWith<$Res>  {
   factory $EquippedCosmeticsDtoCopyWith(EquippedCosmeticsDto value, $Res Function(EquippedCosmeticsDto) _then) = _$EquippedCosmeticsDtoCopyWithImpl;
 @useResult
 $Res call({
- String? head, String? face, String? back, String? paws, String? hand
+ String? head, String? face, String? back, String? paws, String? hand, String? neck
 });
 
 
@@ -967,13 +967,14 @@ class _$EquippedCosmeticsDtoCopyWithImpl<$Res>
 
 /// Create a copy of EquippedCosmeticsDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? head = freezed,Object? face = freezed,Object? back = freezed,Object? paws = freezed,Object? hand = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? head = freezed,Object? face = freezed,Object? back = freezed,Object? paws = freezed,Object? hand = freezed,Object? neck = freezed,}) {
   return _then(_self.copyWith(
 head: freezed == head ? _self.head : head // ignore: cast_nullable_to_non_nullable
 as String?,face: freezed == face ? _self.face : face // ignore: cast_nullable_to_non_nullable
 as String?,back: freezed == back ? _self.back : back // ignore: cast_nullable_to_non_nullable
 as String?,paws: freezed == paws ? _self.paws : paws // ignore: cast_nullable_to_non_nullable
 as String?,hand: freezed == hand ? _self.hand : hand // ignore: cast_nullable_to_non_nullable
+as String?,neck: freezed == neck ? _self.neck : neck // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -1059,10 +1060,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? head,  String? face,  String? back,  String? paws,  String? hand)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? head,  String? face,  String? back,  String? paws,  String? hand,  String? neck)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _EquippedCosmeticsDto() when $default != null:
-return $default(_that.head,_that.face,_that.back,_that.paws,_that.hand);case _:
+return $default(_that.head,_that.face,_that.back,_that.paws,_that.hand,_that.neck);case _:
   return orElse();
 
 }
@@ -1080,10 +1081,10 @@ return $default(_that.head,_that.face,_that.back,_that.paws,_that.hand);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? head,  String? face,  String? back,  String? paws,  String? hand)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? head,  String? face,  String? back,  String? paws,  String? hand,  String? neck)  $default,) {final _that = this;
 switch (_that) {
 case _EquippedCosmeticsDto():
-return $default(_that.head,_that.face,_that.back,_that.paws,_that.hand);case _:
+return $default(_that.head,_that.face,_that.back,_that.paws,_that.hand,_that.neck);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1100,10 +1101,10 @@ return $default(_that.head,_that.face,_that.back,_that.paws,_that.hand);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? head,  String? face,  String? back,  String? paws,  String? hand)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? head,  String? face,  String? back,  String? paws,  String? hand,  String? neck)?  $default,) {final _that = this;
 switch (_that) {
 case _EquippedCosmeticsDto() when $default != null:
-return $default(_that.head,_that.face,_that.back,_that.paws,_that.hand);case _:
+return $default(_that.head,_that.face,_that.back,_that.paws,_that.hand,_that.neck);case _:
   return null;
 
 }
@@ -1115,7 +1116,7 @@ return $default(_that.head,_that.face,_that.back,_that.paws,_that.hand);case _:
 @JsonSerializable()
 
 class _EquippedCosmeticsDto implements EquippedCosmeticsDto {
-  const _EquippedCosmeticsDto({this.head, this.face, this.back, this.paws, this.hand});
+  const _EquippedCosmeticsDto({this.head, this.face, this.back, this.paws, this.hand, this.neck});
   factory _EquippedCosmeticsDto.fromJson(Map<String, dynamic> json) => _$EquippedCosmeticsDtoFromJson(json);
 
 @override final  String? head;
@@ -1123,6 +1124,7 @@ class _EquippedCosmeticsDto implements EquippedCosmeticsDto {
 @override final  String? back;
 @override final  String? paws;
 @override final  String? hand;
+@override final  String? neck;
 
 /// Create a copy of EquippedCosmeticsDto
 /// with the given fields replaced by the non-null parameter values.
@@ -1137,16 +1139,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _EquippedCosmeticsDto&&(identical(other.head, head) || other.head == head)&&(identical(other.face, face) || other.face == face)&&(identical(other.back, back) || other.back == back)&&(identical(other.paws, paws) || other.paws == paws)&&(identical(other.hand, hand) || other.hand == hand));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _EquippedCosmeticsDto&&(identical(other.head, head) || other.head == head)&&(identical(other.face, face) || other.face == face)&&(identical(other.back, back) || other.back == back)&&(identical(other.paws, paws) || other.paws == paws)&&(identical(other.hand, hand) || other.hand == hand)&&(identical(other.neck, neck) || other.neck == neck));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,head,face,back,paws,hand);
+int get hashCode => Object.hash(runtimeType,head,face,back,paws,hand,neck);
 
 @override
 String toString() {
-  return 'EquippedCosmeticsDto(head: $head, face: $face, back: $back, paws: $paws, hand: $hand)';
+  return 'EquippedCosmeticsDto(head: $head, face: $face, back: $back, paws: $paws, hand: $hand, neck: $neck)';
 }
 
 
@@ -1157,7 +1159,7 @@ abstract mixin class _$EquippedCosmeticsDtoCopyWith<$Res> implements $EquippedCo
   factory _$EquippedCosmeticsDtoCopyWith(_EquippedCosmeticsDto value, $Res Function(_EquippedCosmeticsDto) _then) = __$EquippedCosmeticsDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String? head, String? face, String? back, String? paws, String? hand
+ String? head, String? face, String? back, String? paws, String? hand, String? neck
 });
 
 
@@ -1174,13 +1176,14 @@ class __$EquippedCosmeticsDtoCopyWithImpl<$Res>
 
 /// Create a copy of EquippedCosmeticsDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? head = freezed,Object? face = freezed,Object? back = freezed,Object? paws = freezed,Object? hand = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? head = freezed,Object? face = freezed,Object? back = freezed,Object? paws = freezed,Object? hand = freezed,Object? neck = freezed,}) {
   return _then(_EquippedCosmeticsDto(
 head: freezed == head ? _self.head : head // ignore: cast_nullable_to_non_nullable
 as String?,face: freezed == face ? _self.face : face // ignore: cast_nullable_to_non_nullable
 as String?,back: freezed == back ? _self.back : back // ignore: cast_nullable_to_non_nullable
 as String?,paws: freezed == paws ? _self.paws : paws // ignore: cast_nullable_to_non_nullable
 as String?,hand: freezed == hand ? _self.hand : hand // ignore: cast_nullable_to_non_nullable
+as String?,neck: freezed == neck ? _self.neck : neck // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

@@ -51,6 +51,7 @@ abstract class EquippedCosmeticsDto with _$EquippedCosmeticsDto {
     String? back,
     String? paws,
     String? hand,
+    String? neck,
   }) = _EquippedCosmeticsDto;
 
   factory EquippedCosmeticsDto.fromJson(Map<String, dynamic> json) =>

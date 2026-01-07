@@ -15,8 +15,7 @@ T _$identity<T>(T value) => value;
 mixin _$StoreReport {
 
  String get operation;// "buy", "equip", or "unequip"
- String get itemId; String get slot;// "head", "face", "back", "paws", "hand"
- int get walletBefore; int get walletAfter; bool get success; String? get errorMessage;
+ String get itemId; AccessorySlot get slot; int get walletBefore; int get walletAfter; bool get success; String? get errorMessage;
 /// Create a copy of StoreReport
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -47,7 +46,7 @@ abstract mixin class $StoreReportCopyWith<$Res>  {
   factory $StoreReportCopyWith(StoreReport value, $Res Function(StoreReport) _then) = _$StoreReportCopyWithImpl;
 @useResult
 $Res call({
- String operation, String itemId, String slot, int walletBefore, int walletAfter, bool success, String? errorMessage
+ String operation, String itemId, AccessorySlot slot, int walletBefore, int walletAfter, bool success, String? errorMessage
 });
 
 
@@ -69,7 +68,7 @@ class _$StoreReportCopyWithImpl<$Res>
 operation: null == operation ? _self.operation : operation // ignore: cast_nullable_to_non_nullable
 as String,itemId: null == itemId ? _self.itemId : itemId // ignore: cast_nullable_to_non_nullable
 as String,slot: null == slot ? _self.slot : slot // ignore: cast_nullable_to_non_nullable
-as String,walletBefore: null == walletBefore ? _self.walletBefore : walletBefore // ignore: cast_nullable_to_non_nullable
+as AccessorySlot,walletBefore: null == walletBefore ? _self.walletBefore : walletBefore // ignore: cast_nullable_to_non_nullable
 as int,walletAfter: null == walletAfter ? _self.walletAfter : walletAfter // ignore: cast_nullable_to_non_nullable
 as int,success: null == success ? _self.success : success // ignore: cast_nullable_to_non_nullable
 as bool,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
@@ -158,7 +157,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String operation,  String itemId,  String slot,  int walletBefore,  int walletAfter,  bool success,  String? errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String operation,  String itemId,  AccessorySlot slot,  int walletBefore,  int walletAfter,  bool success,  String? errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _StoreReport() when $default != null:
 return $default(_that.operation,_that.itemId,_that.slot,_that.walletBefore,_that.walletAfter,_that.success,_that.errorMessage);case _:
@@ -179,7 +178,7 @@ return $default(_that.operation,_that.itemId,_that.slot,_that.walletBefore,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String operation,  String itemId,  String slot,  int walletBefore,  int walletAfter,  bool success,  String? errorMessage)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String operation,  String itemId,  AccessorySlot slot,  int walletBefore,  int walletAfter,  bool success,  String? errorMessage)  $default,) {final _that = this;
 switch (_that) {
 case _StoreReport():
 return $default(_that.operation,_that.itemId,_that.slot,_that.walletBefore,_that.walletAfter,_that.success,_that.errorMessage);case _:
@@ -199,7 +198,7 @@ return $default(_that.operation,_that.itemId,_that.slot,_that.walletBefore,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String operation,  String itemId,  String slot,  int walletBefore,  int walletAfter,  bool success,  String? errorMessage)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String operation,  String itemId,  AccessorySlot slot,  int walletBefore,  int walletAfter,  bool success,  String? errorMessage)?  $default,) {final _that = this;
 switch (_that) {
 case _StoreReport() when $default != null:
 return $default(_that.operation,_that.itemId,_that.slot,_that.walletBefore,_that.walletAfter,_that.success,_that.errorMessage);case _:
@@ -220,8 +219,7 @@ class _StoreReport implements StoreReport {
 @override final  String operation;
 // "buy", "equip", or "unequip"
 @override final  String itemId;
-@override final  String slot;
-// "head", "face", "back", "paws", "hand"
+@override final  AccessorySlot slot;
 @override final  int walletBefore;
 @override final  int walletAfter;
 @override final  bool success;
@@ -257,7 +255,7 @@ abstract mixin class _$StoreReportCopyWith<$Res> implements $StoreReportCopyWith
   factory _$StoreReportCopyWith(_StoreReport value, $Res Function(_StoreReport) _then) = __$StoreReportCopyWithImpl;
 @override @useResult
 $Res call({
- String operation, String itemId, String slot, int walletBefore, int walletAfter, bool success, String? errorMessage
+ String operation, String itemId, AccessorySlot slot, int walletBefore, int walletAfter, bool success, String? errorMessage
 });
 
 
@@ -279,7 +277,7 @@ class __$StoreReportCopyWithImpl<$Res>
 operation: null == operation ? _self.operation : operation // ignore: cast_nullable_to_non_nullable
 as String,itemId: null == itemId ? _self.itemId : itemId // ignore: cast_nullable_to_non_nullable
 as String,slot: null == slot ? _self.slot : slot // ignore: cast_nullable_to_non_nullable
-as String,walletBefore: null == walletBefore ? _self.walletBefore : walletBefore // ignore: cast_nullable_to_non_nullable
+as AccessorySlot,walletBefore: null == walletBefore ? _self.walletBefore : walletBefore // ignore: cast_nullable_to_non_nullable
 as int,walletAfter: null == walletAfter ? _self.walletAfter : walletAfter // ignore: cast_nullable_to_non_nullable
 as int,success: null == success ? _self.success : success // ignore: cast_nullable_to_non_nullable
 as bool,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable

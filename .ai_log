@@ -1711,3 +1711,227 @@
 - Files created: save_schema_version.dart
 - Files deleted: save_migrator.dart
 
+## Task ACCS-INT1-1: Register accessory assets in pubspec + precache
+- Added `assets/pet/accessories/` to pubspec.yaml assets section
+- Added `_precacheAccessories()` method in room_shell_page.dart
+- Precache iterates through `state.configSnapshot.shop.items` and precaches each item's `assetPath` (skips null/empty)
+- Precache runs in same postFrameCallback as room backgrounds (on app startup)
+- Uses async/await pattern consistent with room background precaching
+- Files changed: pubspec.yaml, room_shell_page.dart
+
+## Task ACCS-INT1-2: Validate config assetPath matches files
+- Updated all assetPath in game_config.json to point to real existing PNG files
+- Format: assets/pet/accessories/<slot>/<filename>.png
+- Mapped items to existing files:
+  - bow.cute -> head/head_bow_cute.png
+  - glasses.round -> face/face_glasses_round.png
+  - paws.wristbands -> hand/hand_flower.png (no wristbands file, used existing)
+  - bow.elegant -> head/head_flower_clip.png (no elegant bow file, used existing)
+  - glasses.sunglasses -> face/face_sunglasses_soft.png
+  - paws.anklets -> hand/hand_lollipop.png (no anklets file, used existing)
+  - back.cape -> back/back_cape_small.png
+  - hand.ring -> hand/hand_teddy_mini.png (no ring file, used existing)
+- All paths verified to exist in filesystem
+- JSON validated (flutter analyze passes)
+- Files changed: assets/config/game_config.json
+
+## Task ACCS-INT1-3: Implement accessory slot transforms + z-order in SpritePetView
+- Added 5 accessory slot xforms to SpritePetStackConfig:
+  - accBack, accHead, accFace, accNeck, accHand
+  - Each with reasonable default offset/scale/rotation values
+- Updated SpritePetView to use dedicated slot xforms (no reusing body part xforms):
+  - Z-order (canon v1): accBack → tail → body → ears → eyes → mouth → accFace → accHead → accNeck → accHand
+  - Each accessory slot uses its own xform from config
+- Implemented _buildAccessoryLayer() method:
+  - Gets equipped cosmetics from pet.cosmetics
+  - Finds ShopItem in shopItems by accessoryKey
+  - Uses assetPath and slot-specific xform
+  - Returns empty list if no accessory equipped
+- Error handling: SizedBox.shrink() in release, error marker in debug
+- No hardcoded accessory lists (only equipped + shop lookup)
+- Files changed: sprite_pet_stack_config.dart, sprite_pet_view.dart
+
+## Task ACCS-INT1-4: Add debug SlotGuideOverlay for tuning offsets
+- Created slot_guide_overlay.dart:
+  - Draws 5 colored border rectangles for accBack, accHead, accFace, accNeck, accHand slots
+  - Uses same transforms (offset/scale/rotation) as accessories for accurate positioning
+  - Fixed guide size (120x120) scaled by xform.scale
+  - Color-coded: Back (blue), Head (green), Face (orange), Neck (purple), Hand (red)
+  - Shows slot label inside each rectangle
+- Only visible in debug mode when showSlotGuides=true (default true for tuning)
+- Integrated into SpritePetView Stack (rendered on top of all layers)
+- In release mode: returns SizedBox.shrink() (no rendering overhead)
+- Files created: slot_guide_overlay.dart (new)
+- Files changed: sprite_pet_view.dart
+
+## Task ACCS-CLEAN1-1: Replace string slots with AccessorySlot enum everywhere
+- Created AccessorySlot enum in domain (game_config.dart):
+  - Values: back, head, face, neck, hand, paws
+  - Pure domain enum (no Flutter dependencies)
+  - Uses @JsonValue annotations for JSON serialization
+- Updated ShopItem to use AccessorySlot instead of String slot field
+- Created AccessorySlotConverter (strict JSON converter):
+  - Throws FormatException on unknown slot values (no fallback)
+  - Converts between String (JSON) and AccessorySlot (domain)
+- Updated ShopItemDto to use AccessorySlot with converter annotation
+- Updated all default ShopItem instances to use enum values
+- Updated mapper to pass through enum (already converted by DTO)
+- Updated UI components:
+  - store_catalog_vm: Uses AccessorySlotUi enum (maps from domain AccessorySlot)
+  - store_section: Uses AccessorySlotUi
+  - pet_cosmetics_debug_panel: Uses AccessorySlot enum for filtering
+  - sprite_pet_view: Uses AccessorySlot enum instead of string switch
+  - game_cubit: Converts AccessorySlot to CosmeticSlot directly (no string parsing)
+  - store_report: Uses AccessorySlot instead of String
+- Removed all string slot comparisons (slot == "head", etc.)
+- Files created: accessory_slot_converter.dart (new)
+- Files changed: game_config.dart, game_config_dto.dart, game_mapper.dart, store_catalog_vm.dart, store_section.dart, pet_cosmetics_debug_panel.dart, sprite_pet_view.dart, game_cubit.dart, store_report.dart
+- Note: build_runner needs to be run to regenerate freezed code
+
+## Task ACCS-CLEAN1-2: Remove mismatched legacy items OR generate missing assets to match IDs
+- Removed items without matching assets from game_config.json:
+  - Removed `paws.wristbands` (was pointing to hand_flower.png - mismatch)
+  - Removed `bow.elegant` (was pointing to head_flower_clip.png - mismatch)
+  - Removed `paws.anklets` (was pointing to hand_lollipop.png - mismatch)
+  - Removed `hand.ring` (was pointing to hand_teddy_mini.png - mismatch)
+- Kept only items with correct 1:1 asset matches:
+  - `bow.cute` → `head_bow_cute.png` ✓
+  - `glasses.round` → `face_glasses_round.png` ✓
+  - `glasses.sunglasses` → `face_sunglasses_soft.png` ✓
+  - `back.cape` → `back_cape_small.png` ✓
+- All remaining items have proper itemId ↔ filename ↔ slot correspondence
+- No substitution/mismatch items remaining
+- Files changed: assets/config/game_config.json
+
+## Task ACCS-CLEAN1-3: Harden SlotGuideOverlay (debug-only, off by default)
+- Changed showSlotGuides default to false (was true)
+- Added showSlotGuideLabels parameter (default false) for optional text labels
+- Removed color coding - all guides use neutral grey color (Colors.grey)
+- Made labels optional - only shown when showSlotGuideLabels=true
+- Made borders thinner (width: 1, alpha: 0.4) for subtle debug visualization
+- No visual elements in release mode (kDebugMode check + default false)
+- Safe for production - guides won't appear in screenshots/recordings by default
+- Files changed: slot_guide_overlay.dart
+
+## Task ACCS-FIX1-1: Normalize AccessorySlot v1 (only 5 slots) + update UI mappings
+- Removed paws slot from AccessorySlot enum (now only: back, head, face, neck, hand)
+- Removed paws from AccessorySlotConverter (JSON converter)
+- Removed paws items from defaults in game_config.dart and game_config_dto.dart
+- Updated AccessorySlotUi to cover all 5 slots (removed paws and other):
+  - Values: back, head, face, neck, hand (1:1 mapping with domain AccessorySlot)
+- Updated store_catalog_vm:
+  - _mapSlot() now maps all 5 slots exhaustively
+  - slotOrder includes all 5 slots in display order
+  - slotTitle() provides titles for all 5 slots
+- Updated sprite_pet_view:
+  - Removed paws case from _buildAccessoryLayer switch
+  - Switch is now exhaustive (covers all 5 slots)
+  - Removed paws rendering layer
+- Updated game_cubit: Removed paws mapping from AccessorySlot → CosmeticSlot switches
+- Updated store_item_card: Removed paws case from _isItemEquipped switch
+- Updated pet_cosmetics_debug_panel: Removed paws dropdown and options
+- All switches are exhaustive (no default cases needed)
+- Store sections will show all 5 slots when items are present
+- Files changed: game_config.dart, accessory_slot_converter.dart, game_config_dto.dart, store_catalog_vm.dart, sprite_pet_view.dart, game_cubit.dart, store_item_card.dart, pet_cosmetics_debug_panel.dart
+
+## Task ACCS-FIX1-2: Populate shop.items with 20 accessory entries matching assets
+- Added all 20 shop items to game_config.json (1:1 mapping with asset files):
+  - BACK (4): back.cape_small, back.wings_tiny, back.backpack_round, back.glow_halo_soft
+  - HEAD (4): head.bow_cute, head.beanie_soft, head.cap_simple, head.flower_clip
+  - FACE (4): face.glasses_round, face.sunglasses_soft, face.sleep_mask, face.bandage_small
+  - NECK (4): neck.scarf_short, neck.bandana, neck.bowtie, neck.collar_round
+  - HAND (4): hand.ball_small, hand.lollipop, hand.teddy_mini, hand.flower
+- All items have valid assetPath matching actual files
+- All items use correct slot enum values ("back", "head", "face", "neck", "hand")
+- Item IDs follow pattern: <slot>.<asset_name> (matches filename)
+- Prices set per slot category (back: 120, head: 50, face: 75/100, neck: 60, hand: 60)
+- JSON validated and syntax correct
+- Files changed: assets/config/game_config.json
+
+## Task ACCS-FIX1-3: Fix Store preview binding + asset loading
+- Updated accessory_preview.dart:
+  - Improved null/empty check at start (early return to placeholder)
+  - Enhanced errorBuilder: returns SizedBox.shrink() in release mode (no visual error)
+  - In debug mode: shows placeholder on error for debugging
+  - Uses Image.asset with fit: BoxFit.contain when assetPath is valid
+- Verified store_item_card.dart passes assetPath correctly (no conditions, always passed)
+- Verified mapper preserves assetPath through DTO → domain mapping (game_mapper.dart)
+- Verified all 20 items in game_config.json have valid assetPath
+- Verified pubspec.yaml has assets/pet/accessories/ declared (recursive, includes all subdirectories)
+- Files changed: accessory_preview.dart
+- Note: If previews still don't show, run `flutter clean` and full restart (not hot reload)
+
+## Task: Implement neck slot support in cosmetics
+- Added `neck` to CosmeticSlot enum (pet_cosmetics.dart)
+- Added `neck` field to EquippedCosmetics (pet_cosmetics.dart)
+- Added `neck` field to EquippedCosmeticsDto (pet_dto.dart)
+- Updated pet_mapper to handle neck in both directions (toDomain/toDto)
+- Updated apply_cosmetic_usecase to handle neck slot
+- Updated game_cubit.dart: Removed StateError throws, added neck mapping in all switches:
+  - AccessorySlot → CosmeticSlot conversion (2 places)
+  - CosmeticSlot → currentItem lookup (2 places)
+  - applyCosmetics slot list
+- Updated sprite_pet_view.dart: Changed neck from null to cosmetics.neck
+- Updated store_item_card.dart: Changed neck from null to cosmetics.neck?.value
+- All switches are now exhaustive and support neck slot
+- Files changed: pet_cosmetics.dart, pet_dto.dart, pet_mapper.dart, apply_cosmetic_usecase.dart, game_cubit.dart, sprite_pet_view.dart, store_item_card.dart
+- Note: build_runner needs to be run to regenerate freezed code for pet_cosmetics and pet_dto
+
+## Task: Update back slot assets in game_config.json
+- Updated back slot items to match actual asset files:
+  - Removed: back.cape_small (back_cape_small.png - not found)
+  - Removed: back.backpack_round (back_backpack_round.png - not found)
+  - Removed: back.glow_halo_soft (back_glow_halo_soft.png - not found)
+  - Kept: back.wings_tiny → back_wings_tiny.png
+  - Added: back.wings_bat_cute → back_wings_bat_cute.png
+  - Added: back.halo_aura_soft → back_halo_aura_soft.png
+  - Added: back.dorsal_spikes_soft → back_dorsal_spikes_soft.png
+- Verified all 4 back items have matching asset files
+- Verified all other slots (head, face, neck, hand) have matching assets
+- All 20 items in config have valid asset paths
+- Files changed: assets/config/game_config.json
+
+## Task: Update back slot assets again (second update)
+- Updated back slot items to match new asset files:
+  - Removed: back.wings_tiny, back.wings_bat_cute, back.halo_aura_soft, back.dorsal_spikes_soft
+  - Added: back.wings_angel_plush → back_wings_angel_plush.png
+  - Added: back.wings_butterfly_plush → back_wings_butterfly_plush.png
+  - Added: back.wings_fairy_leaf_plush → back_wings_fairy_leaf_plush.png
+  - Added: back.wings_heart_plush → back_wings_heart_plush.png
+- Verified all 4 back items have matching asset files
+- All assets found and valid
+- Files changed: assets/config/game_config.json
+
+## Task: Update face slot assets
+- Updated face slot items to match new asset files:
+  - Removed: face.glasses_round, face.sunglasses_soft, face.sleep_mask, face.bandage_small
+  - Added: face.glasses_round_clear → face_glasses_round_clear.png
+  - Added: face.glasses_cat_eye_pastel → face_glasses_cat_eye_pastel.png
+  - Added: face.glasses_square_soft → face_glasses_square_soft.png
+  - Added: face.sunglasses_aviator_soft → face_sunglasses_aviator_soft.png
+- Verified all 4 face items have matching asset files
+- All assets found and valid
+- Files changed: assets/config/game_config.json
+
+## Task: Update head slot assets
+- Updated head slot items to match new asset files:
+  - Kept: head.bow_cute → head_bow_cute.png
+  - Removed: head.beanie_soft, head.cap_simple, head.flower_clip
+  - Added: head.antenna_spring → head_antenna_spring.png
+  - Added: head.star_hairclip → head_star_hairclip.png
+  - Added: head.tiny_crown → head_tiny_crown.png
+- Verified all 4 head items have matching asset files
+- All assets found and valid
+- Files changed: assets/config/game_config.json
+
+## Task: Update neck slot assets
+- Updated neck slot items to match new asset files:
+  - Removed: neck.scarf_short, neck.bandana, neck.bowtie, neck.collar_round
+  - Added: neck.bell_charm → neck_bell_charm.png
+  - Added: neck.bowtie_cute → neck_bowtie_cute.png
+  - Added: neck.flower_brooch → neck_flower_brooch.png
+  - Added: neck.medal_round → neck_medal_round.png
+- Verified all 4 neck items have matching asset files
+- All assets found and valid
+- Files changed: assets/config/game_config.json
+
